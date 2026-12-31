@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 58;
+var VERSAO_ATUAL = 59;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -604,7 +604,7 @@ function telaRevelar() {
         '<span>' + esc(j.nome) + (viu[j.id] ? " ✓" : "") + '</span></span>';
     }).join("") + '</div>' +
     '<p class="dica" style="margin:2px 0">' + (todos ? "Todos já viram! 🎉" :
-      Object.keys(viu).length + " de " + ui.jogadores.length + " já viram o segredo.") + '</p>' +
+      ui.jogadores.filter(function (j) { return viu[j.id]; }).length + " de " + ui.jogadores.length + " já viram o segredo.") + '</p>' +
     '<div class="revelar-centro">' +
       (eu ? imgAvatar(eu, "avatar-grande") : "") +
       (priv
@@ -854,6 +854,12 @@ function publicar(topico, msg, retido) {
 }
 function estadoPublico() {
   var r = ui.rodada;
+  if (r) {
+    var ids = {}; ui.jogadores.forEach(function (j) { ids[j.id] = true; });
+    ["viu", "votos"].forEach(function (campo) {
+      if (r[campo]) Object.keys(r[campo]).forEach(function (id) { if (!ids[id]) delete r[campo][id]; });
+    });
+  }
   return {
     tipo: "estado", anfitriaoId: ui.sala.anfitriaoId,
     jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
