@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 7;
+var VERSAO_ATUAL = 8;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -230,9 +230,21 @@ function abrirSeletor(opcoes) {
     cor: opcoes.cor != null ? opcoes.cor : 0,
     nome: opcoes.nome || "",
     ocupados: opcoes.ocupados || [],   // [{personagem,cor}]
+    online: !!opcoes.online,           // online: escolhe personagem, depois a cor
+    passo: 1,
     aoConfirmar: opcoes.aoConfirmar
   };
   renderModal();
+}
+function corLivre(ocupados) {
+  for (var i = 0; i < CORES.length; i++) {
+    if (!ocupados.some(function (o) { return o.cor === i; })) return i;
+  }
+  return 0;
+}
+function corOcupada(corIdx) {
+  if (!ui.seletor) return false;
+  return ui.seletor.ocupados.some(function (o) { return o.cor === corIdx; });
 }
 function fecharModal() {
   ui.seletor = null;
@@ -263,6 +275,30 @@ function renderModal() {
   var turma = PERSONAGENS.filter(function (x) { return !x.generico; });
   var genericos = PERSONAGENS.filter(function (x) { return x.generico; });
   var previaJogador = { personagem: s.personagem, cor: s.cor };
+  if (s.online && s.passo === 2) {
+    modal.innerHTML =
+      '<div class="modal-fundo"><div class="modal-caixa">' +
+        '<h3>Agora escolha sua cor</h3>' +
+        '<div class="modal-conteudo">' +
+          '<div class="previa">' + imgAvatar(previaJogador, "avatar-grande") +
+            '<div class="nome-previa" style="color:' + cor(s.cor).hex + '">' +
+              esc(p.generico ? (s.nome || "Escreva seu nome") : p.nome) + '</div></div>' +
+          '<p class="dica">Cor escolhida: <strong>' + esc(cor(s.cor).nome) + '</strong>. ' +
+          'As cores com ✕ já foram escolhidas por alguém da sala.</p>' +
+          '<div class="paleta">' + CORES.map(function (c, i) {
+            var oc = corOcupada(i);
+            return '<button class="cor' + (s.cor === i ? " selecionada" : "") + (oc ? " ocupada" : "") +
+              '" data-action="sel-cor" data-id="' + i + '" style="background:' + c.hex + '" aria-label="' + esc(c.nome) + (oc ? " (já escolhida)" : "") + '"' +
+              (oc ? " disabled" : "") + '>' + (oc ? "✕" : "") + '</button>';
+          }).join("") + '</div>' +
+        '</div>' +
+        '<div class="rodape-acoes">' +
+          ('<button class="btn" data-action="sel-confirmar">' + (s.online ? "Escolher a cor" : "Confirmar") + '</button>') +
+          '<button class="btn btn-claro btn-pequeno" data-action="sel-voltar">Voltar ao personagem</button>' +
+        '</div>' +
+      '</div></div>';
+    return;
+  }
   modal.innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa">' +
       '<h3>Escolha seu personagem</h3>' +
@@ -274,18 +310,12 @@ function renderModal() {
           ? '<label class="rotulo" for="nome-generico">Seu nome</label>' +
             '<input id="nome-generico" class="campo" maxlength="20" placeholder="Escreva seu nome" value="' + esc(s.nome) + '" autocomplete="off">'
           : '') +
-        '<div class="secao-titulo">Sua cor</div>' +
-        '<div class="paleta">' + CORES.map(function (c, i) {
-          var oc = ocupado(s.personagem, i) && i !== s.cor;
-          return '<button class="cor' + (s.cor === i ? " selecionada" : "") + (oc ? " ocupada" : "") +
-            '" data-action="sel-cor" data-id="' + i + '" style="background:' + c.hex + '" aria-label="' + esc(c.nome) + '"' +
-            (oc ? " disabled" : "") + '></button>';
-        }).join("") + '</div>' +
+        (s.online ? '<p class="dica">Depois de escolher o personagem, você escolhe a sua cor.</p>' : '') +
         '<div class="secao-titulo">Turma da praia</div>' + grade(turma) +
         '<div class="secao-titulo">Personagens genéricos</div>' + grade(genericos) +
       '</div>' +
       '<div class="rodape-acoes">' +
-        '<button class="btn" data-action="sel-confirmar">Confirmar</button>' +
+        ('<button class="btn" data-action="sel-confirmar">' + (s.online ? "Escolher a cor" : "Confirmar") + '</button>') +
         '<button class="btn btn-claro btn-pequeno" data-action="sel-cancelar">Cancelar</button>' +
       '</div>' +
     '</div></div>';
@@ -348,7 +378,10 @@ function telaCategoria() {
   return '<div class="tela tela-areia">' + topo("Escolha a categoria", ui.modo === "solo" ? "voltar-solo" : "voltar-lobby") +
     '<div class="conteudo">' +
       '<p class="dica">O impostor só vai saber a categoria. Todo o resto vai saber a palavra secreta.</p>' +
-      '<div class="grade-categorias">' + CATEGORIAS.map(function (c, i) {
+      '<div class="grade-categorias">' +
+        '<button class="categoria' + (ui.categoriaSel === -1 ? " selecionada" : "") +
+          '" data-action="categoria" data-id="-1"><span class="emoji">🎲</span>Todas</button>' +
+        CATEGORIAS.map(function (c, i) {
         return '<button class="categoria' + (ui.categoriaSel === i ? " selecionada" : "") +
           '" data-action="categoria" data-id="' + i + '"><span class="emoji">' + c.emoji + '</span>' + esc(c.nome) + '</button>';
       }).join("") + '</div>' +
@@ -358,7 +391,9 @@ function telaCategoria() {
   '</div>';
 }
 function novaRodada(categoriaIdx) {
-  var cat = CATEGORIAS[categoriaIdx];
+  var cat = categoriaIdx === -1
+    ? CATEGORIAS[Math.floor(Math.random() * CATEGORIAS.length)]
+    : CATEGORIAS[categoriaIdx];
   var palavra = cat.palavras[Math.floor(Math.random() * cat.palavras.length)];
   var menor = Math.min.apply(null, ui.jogadores.map(function (j) { return j.vezesImpostor || 0; }));
   var candidatos = ui.jogadores.filter(function (j) { return (j.vezesImpostor || 0) === menor; });
@@ -474,7 +509,6 @@ function segredoHTML(ehImpostor, palavra, categoria) {
       '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>';
   }
   return '<button class="carta-segredo" data-action="revelar-toque">' +
-    '<span class="categoria-nome">Categoria: ' + esc(categoria) + '</span>' +
     '<span class="palavra">' + esc(palavra) + '</span>' +
     '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>';
 }
@@ -800,13 +834,15 @@ function receberAcao(msg) {
     }
     var dados = msg.jogador || {};
     var p = personagem(dados.personagem);
-    var conflito = ui.jogadores.some(function (j) {
-      if (!p.generico) return j.personagem === dados.personagem;
-      return j.personagem === dados.personagem && j.cor === dados.cor;
-    });
+    var corUsada = ui.jogadores.some(function (j) { return j.cor === dados.cor; });
+    var conflito = corUsada || (!p.generico && ui.jogadores.some(function (j) {
+      return j.personagem === dados.personagem;
+    }));
     if (conflito) {
       publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
-        { tipo: "recusado", motivo: "Esse personagem com essa cor já está na sala. Escolha outro!" });
+        { tipo: "recusado", motivo: corUsada
+          ? "Essa cor já foi escolhida por alguém da sala. Escolha outra cor!"
+          : "Esse personagem já está na sala. Escolha outro!" });
       return;
     }
     ui.jogadores.push({
@@ -870,7 +906,23 @@ function confirmarEscolha() {
   var p = personagem(s.personagem);
   var nome = p.generico ? (s.nome || "").trim() : p.nome;
   if (p.generico && !nome) { toast("Escreva seu nome pra continuar."); return; }
-  if (ocupado(s.personagem, s.cor)) { toast("Esse personagem com essa cor já foi escolhido."); return; }
+  if (s.online && s.passo === 1) {
+    if (!p.generico && s.ocupados.some(function (o) { return o.personagem === s.personagem; })) {
+      toast("Esse personagem já foi escolhido."); return;
+    }
+    if (corOcupada(s.cor)) s.cor = corLivre(s.ocupados);
+    s.passo = 2;
+    renderModal();
+    return;
+  }
+  if (s.online) {
+    if (corOcupada(s.cor)) { toast("Essa cor já foi escolhida por alguém da sala."); return; }
+  } else {
+    s.cor = corLivre(s.ocupados);   // offline: cor automatica, uma pra cada um
+  }
+  if (!p.generico && s.ocupados.some(function (o) { return o.personagem === s.personagem; })) {
+    toast("Esse personagem já foi escolhido."); return;
+  }
   var escolha = { nome: nome.slice(0, 20), personagem: s.personagem, cor: s.cor };
   var aoConfirmar = s.aoConfirmar;
   fecharModal();
@@ -896,6 +948,7 @@ document.addEventListener("click", function (ev) {
   else if (acao === "sel-cor") { ui.seletor.cor = parseInt(id, 10); renderModal(); }
   else if (acao === "sel-confirmar") confirmarEscolha();
   else if (acao === "sel-cancelar") fecharModal();
+  else if (acao === "sel-voltar") { ui.seletor.passo = 1; renderModal(); }
 
   else if (acao === "solo-menos" || acao === "solo-mais") {
     var nova = ui.soloQtd + (acao === "solo-mais" ? 1 : -1);
@@ -1013,7 +1066,7 @@ document.addEventListener("click", function (ev) {
   }
   else if (acao === "criar-sala") {
     abrirSeletor({
-      ocupados: [],
+      ocupados: [], online: true,
       aoConfirmar: function (escolha) {
         conectarSala(gerarCodigo(), true, escolha);
       }
@@ -1025,7 +1078,7 @@ document.addEventListener("click", function (ev) {
     if (codigo === "XXX") {
       ui.entradaCodigo = codigo;
       abrirSeletor({
-        ocupados: [],
+        ocupados: [], online: true,
         aoConfirmar: function (escolha) { iniciarSalaTeste(escolha); }
       });
       return;
@@ -1033,7 +1086,7 @@ document.addEventListener("click", function (ev) {
     if (codigo.length !== 4) { toast("Digite o código de 4 letras da sala."); return; }
     ui.entradaCodigo = codigo;
     abrirSeletor({
-      ocupados: [],
+      ocupados: [], online: true,
       aoConfirmar: function (escolha) {
         conectarSala(codigo, false, escolha);
       }

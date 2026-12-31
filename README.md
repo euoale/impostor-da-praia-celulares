@@ -24,3 +24,6 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v5** — botões da capa sem ícones, só texto.
 - **v6** — ícone oficial: personagem de óculos espelhados, dedos cruzados e lupa inclinada sobre a interrogação, sem borda branca.
 - **v7** — sala de teste digitando XXX no código: entra sozinho com 5 jogadores da turma e controla todos, trocando de personagem na barra de cima pra ver segredo e votar por cada um.
+- **v8** — categoria “Todas” mistura as palavras de todas as categorias (a categoria sorteada é a que aparece na rodada).
+- **v8** — escolha em duas etapas no online: primeiro o personagem, depois a cor (cor já escolhida por alguém fica bloqueada e a sala recusa cor repetida). No offline a cor é automática, uma pra cada jogador, sem tela de escolha de cor.
+- Na carta da palavra secreta não aparece mais a categoria (só o impostor vê a categoria).
