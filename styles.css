@@ -1,0 +1,97 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e7c86;color:#173a3f;overflow:hidden;touch-action:none}
+#app{position:fixed;inset:0;height:100dvh}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit;font-size:16px}
+.tela{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.tela-areia{background:linear-gradient(180deg,#bfeef2 0,#fff3d6 34%,#ffe9bd 100%);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.topo{display:flex;align-items:center;gap:10px;min-height:44px}
+.topo h2{margin:0;font-size:24px;flex:1;text-align:center;color:#0b5a63}
+.voltar{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#0b5a63;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.15);flex:none}
+.espaco-topo{width:44px;flex:none}
+.conteudo{flex:1;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:10px 2px 16px;min-height:0}
+.rodape-acoes{display:flex;flex-direction:column;gap:10px;padding-top:8px}
+.btn{border:0;border-radius:18px;padding:16px 18px;font-size:19px;font-weight:800;background:#ff8a3d;color:#fff;box-shadow:0 4px 0 #d96a1e,0 8px 18px rgba(0,0,0,.18);width:100%}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #d96a1e}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn-azul{background:#0e9aa7;box-shadow:0 4px 0 #0b7580,0 8px 18px rgba(0,0,0,.18)}
+.btn-azul:active{box-shadow:0 2px 0 #0b7580}
+.btn-claro{background:#fff;color:#0b5a63;box-shadow:0 4px 0 #d8c9a3,0 8px 18px rgba(0,0,0,.12)}
+.btn-claro:active{box-shadow:0 2px 0 #d8c9a3}
+.btn-pequeno{padding:12px 14px;font-size:16px;border-radius:14px}
+.texto-centro{text-align:center}
+.dica{color:#5a6d5e;font-size:15px;line-height:1.45;text-align:center;margin:8px 6px}
+.cartao{background:rgba(255,255,255,.92);border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(90,60,0,.14);margin:10px 0}
+.campo{width:100%;border:2px solid #ead9ae;border-radius:14px;padding:14px;background:#fff;color:#173a3f;outline:none}
+.campo:focus{border-color:#0e9aa7}
+.rotulo{display:block;font-weight:800;margin:14px 2px 8px;color:#0b5a63}
+/* home */
+.home-bg{position:absolute;inset:0;background-color:#8fd8e8;background-size:100% auto;background-position:center top;background-repeat:no-repeat}
+.home-veu{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,60,70,.42) 0,rgba(6,60,70,0) 26%,rgba(6,60,70,0) 58%,rgba(255,233,189,.88) 88%,#ffe9bd 100%)}
+.home-conteudo{position:relative;flex:1;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.titulo{margin:0;text-align:center;color:#fff;font-size:clamp(38px,11vw,58px);line-height:1.02;text-shadow:0 3px 0 rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.45);letter-spacing:.5px}
+.titulo .praia{color:#ffd23f}
+.subtitulo{text-align:center;color:#fff;font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,.6);margin:10px 8px 0;font-size:17px}
+.home-botoes{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+.versao{text-align:center;color:#7a6a45;font-size:13px;margin-top:12px;}
+/* jogadores */
+.lista-jogadores{display:flex;flex-direction:column;gap:10px}
+.jogador{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.94);border-radius:18px;padding:8px 12px 8px 8px;box-shadow:0 4px 14px rgba(90,60,0,.12);border:3px solid transparent;text-align:left;width:100%}
+.jogador .nome{font-weight:800;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jogador .pontos{font-weight:900;color:#d96a1e;font-size:18px;white-space:nowrap}
+.jogador .selo{font-size:11px;font-weight:800;background:#0e9aa7;color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.jogador.selecionado{border-color:#ff8a3d;background:#fff7e8}
+.jogador:disabled{opacity:.55}
+.avatar{width:58px;height:72px;border-radius:14px;object-fit:cover;object-position:center 18%;border:3px solid #ccc;background:#dff3f5;flex:none}
+.avatar-grande{width:min(58vw,240px);aspect-ratio:4/5;border-radius:26px;object-fit:cover;object-position:center 16%;border:6px solid #ccc;background:#dff3f5;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 14px}
+.stepper button{width:52px;height:52px;border-radius:50%;border:0;background:#0e9aa7;color:#fff;font-size:28px;font-weight:900;box-shadow:0 4px 0 #0b7580}
+.stepper .num{font-size:36px;font-weight:900;min-width:56px;text-align:center;color:#0b5a63}
+/* seletor de personagem */
+.grade-personagens{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(min-width:700px){.grade-personagens{grid-template-columns:repeat(5,1fr)}}
+.personagem{border:3px solid transparent;background:rgba(255,255,255,.94);border-radius:18px;padding:6px 4px 8px;box-shadow:0 4px 12px rgba(90,60,0,.12)}
+.personagem img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 16%;border-radius:13px;background:#dff3f5;display:block}
+.personagem .pnome{display:block;font-size:13px;font-weight:800;margin-top:6px;line-height:1.15;color:#173a3f}
+.personagem.selecionado{border-color:#ff8a3d;background:#fff3df}
+.personagem.ocupado{opacity:.38}
+.secao-titulo{font-size:18px;font-weight:900;color:#0b5a63;margin:18px 2px 10px}
+.paleta{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cor{height:48px;border-radius:14px;border:3px solid rgba(255,255,255,.9);box-shadow:0 3px 8px rgba(0,0,0,.18);position:relative}
+.cor.selecionada{border-color:#173a3f;transform:scale(1.06)}
+.cor.ocupada{opacity:.25}
+.previa{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 2px}
+.previa .nome-previa{font-size:22px;font-weight:900}
+/* categorias */
+.grade-categorias{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.categoria{border:3px solid transparent;background:rgba(255,255,255,.94);border-radius:20px;padding:20px 10px;font-size:20px;font-weight:900;color:#0b5a63;box-shadow:0 4px 14px rgba(90,60,0,.12)}
+.categoria .emoji{display:block;font-size:38px;margin-bottom:8px}
+.categoria.selecionada{border-color:#ff8a3d;background:#fff3df}
+/* revelar */
+.revelar-centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:10px}
+.carta-segredo{width:min(86vw,360px);min-height:300px;border-radius:28px;background:linear-gradient(160deg,#0e9aa7,#0b5a63);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px 20px;box-shadow:0 16px 36px rgba(0,0,0,.28);border:0}
+.carta-segredo .interrogacao{font-size:96px;font-weight:900;line-height:1;color:#ffd23f;text-shadow:0 4px 0 rgba(0,0,0,.2)}
+.carta-segredo .palavra{font-size:40px;font-weight:900;line-height:1.1;word-break:break-word}
+.carta-segredo .categoria-nome{font-size:18px;font-weight:700;opacity:.92}
+.carta-segredo.impostor{background:linear-gradient(160deg,#e64545,#8f1d1d)}
+.carta-segredo .toque{font-size:15px;opacity:.9;font-weight:700}
+.passe-nome{font-size:30px;font-weight:900;color:#0b5a63;margin:0}
+.progresso{font-weight:800;color:#5a6d5e}
+/* lobby */
+.codigo-sala{font-size:54px;font-weight:900;letter-spacing:8px;text-align:center;color:#0b5a63;margin:4px 0}
+.qr-caixa{display:flex;justify-content:center;margin:10px 0}
+.qr-caixa table,.qr-caixa canvas,.qr-caixa img{background:#fff;padding:10px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+/* resultado */
+.resultado-emoji{font-size:64px;text-align:center;line-height:1.1}
+.resultado-titulo{font-size:30px;font-weight:900;text-align:center;color:#0b5a63;margin:8px 0}
+.placar-linha{display:flex;align-items:center;gap:12px;padding:6px 2px}
+.placar-linha .pos{font-weight:900;width:30px;text-align:center;color:#d96a1e;font-size:19px}
+/* modal */
+.modal-fundo{position:fixed;inset:0;background:rgba(6,40,48,.62);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal-caixa{background:#fff8e8;width:100%;max-width:640px;max-height:92dvh;border-radius:26px 26px 0 0;display:flex;flex-direction:column;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+.modal-caixa h3{margin:0 0 6px;font-size:23px;color:#0b5a63;text-align:center}
+.modal-conteudo{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;min-height:0;padding-bottom:8px}
+.regras p{line-height:1.55;margin:10px 2px;font-size:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);background:#173a3f;color:#fff;padding:13px 20px;border-radius:999px;font-weight:800;z-index:80;box-shadow:0 10px 26px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+@media(max-height:640px){.avatar-grande{width:min(44vw,180px)}.carta-segredo{min-height:240px}.titulo{font-size:36px}}

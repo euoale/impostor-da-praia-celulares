@@ -1,5 +1,20 @@
 # Impostor da Praia
 
-Jogo para jogar em turma presencial.
+Jogo para jogar em turma presencial. Todo mundo sabe a palavra secreta — menos o impostor, que só sabe a categoria e precisa descobrir a palavra ouvindo as dicas da turma sem se entregar.
 
-Em construção.
+## Como jogar
+
+- **Cada um no seu celular:** uma pessoa cria a sala e a turma entra pelo código de 4 letras ou pelo QR Code.
+- **Um celular só:** o celular passa de mão em mão; cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.
+- A turma escolhe uma categoria (Praia, Comidas, Lugares, Animais, Profissões, Objetos, Esportes, Natureza) e o jogo sorteia a palavra e o impostor.
+- Na ordem da tela, cada um fala uma palavra ligada à palavra secreta.
+- Depois a turma vota em quem acha que é o impostor. Se acertarem, o impostor ainda tem uma chance de adivinhar a palavra.
+- **Pontos:** impostor que escapa ou adivinha ganha 2; descoberto e errando o palpite, cada um dos outros ganha 1. Empate na votação: ninguém é acusado.
+
+## Personagens
+
+A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, Sol da Praia, Fernanda beach, Rê na pose, Lu sei lá, Gi que viaja e Maurício shoven) mais 14 personagens genéricos. Quem escolhe um genérico escreve o próprio nome e escolhe uma cor numa paleta de 20 — a cor pinta um detalhe da roupa do personagem. Dá pra jogar com até 24 pessoas.
+
+## Versões
+
+- **v1** — primeira versão completa: os dois modos, sala com código e QR Code, 24 personagens com cores, 8 categorias, votação, palpite do impostor e placar entre rodadas.
