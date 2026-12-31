@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 27;
+var VERSAO_ATUAL = 28;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -205,7 +205,7 @@ function render() {
   app.innerHTML = html;
   if (ui.tela === "lobby") desenharQR();
   var meta = document.querySelector('meta[name="theme-color"]');
-  var corTopo = ui.tela === "home" ? "#2e7fc0" : "#bfeef2";
+  var corTopo = "#bfeef2";   /* mesma cor no topo de todas as telas */
   if (meta) meta.setAttribute("content", corTopo);
   document.documentElement.style.backgroundColor = corTopo;
 }

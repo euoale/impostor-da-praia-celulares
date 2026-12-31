@@ -158,3 +158,4 @@ html,body{background:#bfeef2}
 .grade-categorias{grid-template-columns:repeat(3,1fr);gap:10px}
 .categoria{padding:14px 6px;font-size:15px;border-radius:16px}
 .categoria .emoji{font-size:30px}
+.home-veu{background:linear-gradient(180deg,#bfeef2 0,rgba(191,238,242,0) 16%,rgba(6,60,70,0) 58%,rgba(255,233,189,.88) 88%,#ffe9bd 100%)}
