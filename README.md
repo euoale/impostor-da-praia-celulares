@@ -55,3 +55,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v31** — sem categoria no resultado; tela do segredo cabe inteira com o botão.
 - **v32** — sem palpite: votou errado, o impostor vence; descoberto, a turma vence.
 - **v33** — vários celulares: mostra quem já viu o segredo; todos viram, a borda brilha e toca som.
+- **v34** — votação online em grade de avatares que diminui com a turma; acima de 15, desliza.

@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 33;
+var VERSAO_ATUAL = 34;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -590,10 +590,11 @@ function telaVotacao() {
   return '<div class="tela tela-areia">' + topo("Quem é o impostor?", null) + barraPerspectiva() +
     '<div class="conteudo"><p class="dica">Vote em quem você acha que é o impostor. ' +
       totalVotos + ' de ' + ui.jogadores.length + ' já votaram.</p>' +
-    '<div class="lista-jogadores">' + r.ordem.map(function (id) {
+    '<div class="grade-votos cols-' + (ui.jogadores.length <= 6 ? 3 : ui.jogadores.length <= 12 ? 4 : 5) +
+      (ui.jogadores.length > 15 ? " rolando" : "") + '">' + r.ordem.map(function (id) {
       var j = jogadorPorId(id);
       var eu = id === meuIdEfetivo;
-      return '<button class="jogador' + (meuVoto === id ? " selecionado" : "") +
+      return '<button class="voto-card' + (meuVoto === id ? " selecionado" : "") + (eu ? " eu" : "") +
         '" data-action="voto-sala" data-id="' + id + '"' + (eu || meuVoto ? " disabled" : "") + '>' +
         imgAvatar(j) + '<span class="nome">' + esc(j.nome) + (eu ? " (você)" : "") + '</span>' +
         (meuVoto === id ? '<span class="selo">seu voto</span>' : '') + '</button>';
@@ -1180,4 +1181,4 @@ document.addEventListener("click", function (ev) {
   render();
 })();
 
-window.__impostor = { ui: ui, PERSONAGENS: PERSONAGENS, CORES: CORES, CATEGORIAS: CATEGORIAS, VERSAO_ATUAL: VERSAO_ATUAL, receberAcao: receberAcao, transmitirEstado: transmitirEstado };
+window.__impostor = { ui: ui, PERSONAGENS: PERSONAGENS, CORES: CORES, CATEGORIAS: CATEGORIAS, VERSAO_ATUAL: VERSAO_ATUAL, receberAcao: receberAcao, transmitirEstado: transmitirEstado, render: render };

@@ -170,3 +170,23 @@ html,body{background:#bfeef2}
 .viu-chip.sim img{filter:none}
 @keyframes brilho-borda{0%,100%{box-shadow:inset 0 0 0 4px rgba(255,170,0,.25)}50%{box-shadow:inset 0 0 0 8px rgba(255,170,0,.95),inset 0 0 42px rgba(255,190,40,.75)}}
 .tela.brilha{animation:brilho-borda 1s ease-in-out 4}
+.grade-votos{display:grid;gap:10px}
+.grade-votos.cols-3{grid-template-columns:repeat(3,1fr)}
+.grade-votos.cols-4{grid-template-columns:repeat(4,1fr)}
+.grade-votos.cols-5{grid-template-columns:repeat(5,1fr)}
+.grade-votos.rolando{overflow-y:auto;max-height:100%;padding-bottom:8px;touch-action:pan-y}
+.voto-card{border:3px solid transparent;background:rgba(255,255,255,.94);border-radius:16px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 3px 10px rgba(90,60,0,.12)}
+.voto-card img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 16%;border-radius:12px}
+.voto-card .nome{font-size:13px;font-weight:900;color:#17323a;line-height:1.15;text-align:center}
+.cols-5 .voto-card .nome{font-size:11px}
+.voto-card.selecionado{border-color:#ff8a3d;background:#fff3df}
+.voto-card.eu{opacity:.55}
+.voto-card:disabled{color:inherit}
+.voto-card img{height:auto}
+.tela .conteudo:has(.grade-votos){display:flex;flex-direction:column}
+.grade-votos{flex:1;grid-auto-rows:1fr;min-height:0}
+.grade-votos.rolando{grid-auto-rows:23dvh;overflow-y:auto}
+.voto-card{position:relative;padding:0;background:none;box-shadow:none;overflow:hidden;border-radius:16px;min-height:0}
+.voto-card img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center 16%;border-radius:16px}
+.voto-card .nome{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 5px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.65);background:linear-gradient(180deg,transparent,rgba(0,40,50,.55))}
+.voto-card .selo{position:absolute;top:6px;right:6px}
