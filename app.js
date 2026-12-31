@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 68;
+var VERSAO_ATUAL = 69;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1229,7 +1229,10 @@ document.addEventListener("click", function (ev) {
     finalizarRodada();
     render();
   }
-  else if (acao === "perspectiva") { ui.perspectiva = id; ui.revelado = false; render(); }
+  else if (acao === "perspectiva") {
+    ui.perspectiva = id; ui.revelado = false; render();
+    if (ui.fase === "discussao" && ui.rodada && ui.rodada.comecaId) mostrarQuemComeca();
+  }
   else if (acao === "voto-sala") {
     if (ui.votandoPor) {
       if (id !== ui.votandoPor) {
