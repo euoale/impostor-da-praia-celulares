@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 36;
+var VERSAO_ATUAL = 37;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -500,8 +500,8 @@ function telaJogo() {
     return '<div class="tela tela-areia">' + topo("Hora de falar", null) + barraPerspectiva() +
       '<div class="conteudo">' +
         '<p class="dica">Categoria: <strong>' + esc(r.categoria) + '</strong><br>' +
-        'Na ordem abaixo, cada um fala <strong>uma palavra</strong> ligada à palavra secreta. ' +
-        'O impostor tenta descobrir qual é sem se entregar!</p>' + listaOrdem(false) +
+        'Cada um fala <strong>uma palavra</strong> ligada à palavra secreta. ' +
+        'O impostor tenta descobrir qual é sem se entregar!</p>' +
       '</div><div class="rodape-acoes">' + acoes + '</div></div>';
   }
   if (ui.fase === "votacao") return telaVotacao();
