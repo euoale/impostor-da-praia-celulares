@@ -233,3 +233,4 @@ html,body{background:#bfeef2}
 @keyframes frase-acende{0%,10%,16%,100%{color:#4a2c10;text-shadow:none}12%,14%{color:#fff7d6;text-shadow:0 0 6px #ffb300,0 0 16px #ff9500,0 0 30px #ff7b00,0 0 46px rgba(255,140,0,.85)}}
 .btn{border-radius:50%/50%;border-left:0;border-right:0}
 .btn-claro,.btn[data-action="modo-solo"]{border-radius:50%/50%}
+.btn::before{background:rgba(190,150,95,.22);height:3px}

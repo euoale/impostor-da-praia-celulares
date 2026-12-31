@@ -64,3 +64,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v40** — botões em formato de prancha de surfe, cores diferentes.
 - **v41** — pranchas elaboradas cor de areia, opostas, frase acende a cada 10s com pausa de 1min.
 - **v42** — formato de prancha corrigido.
+- **v43** — linha das pranchas mais clara.
