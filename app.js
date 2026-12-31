@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 66;
+var VERSAO_ATUAL = 67;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -174,7 +174,7 @@ function souAnfitriao() { return ui.modo === "solo" || ui.modo === "teste" || (u
 function meuJogador() { if (ui.modo === "teste") return jogadorPorId(ui.perspectiva); return ui.sala ? jogadorPorId(ui.sala.meuId) : null; }
 function botaoCodigo() {
   if (ui.modo !== "sala" || !ui.sala) return "";
-  return '<button class="codigo-sala" data-action="ver-codigo">Código da sala: <strong>' + esc(ui.sala.codigo) + '</strong></button>';
+  return '<button class="codigo-botao" data-action="ver-codigo">Código da sala: <strong>' + esc(ui.sala.codigo) + '</strong></button>';
 }
 function barraPerspectiva() {
   if (ui.modo !== "teste") return "";
@@ -643,7 +643,11 @@ function telaVotacao() {
   var totalVotos = Object.keys(r.votos).length;
   var porQuem = ui.votandoPor ? jogadorPorId(ui.votandoPor) : null;
   return '<div class="tela tela-areia">' + topo(porQuem ? "Votando por " + porQuem.nome : "Quem é o impostor?", null) + botaoCodigo() + barraPerspectiva() +
-    '<div class="conteudo"><p class="dica">' + (porQuem ? "Escolha como se fosse " + esc(porQuem.nome) + ". " : "Vote em quem você acha que é o impostor. ") +
+    '<div class="conteudo"><div class="quem-viu">' + ui.jogadores.map(function (j) {
+      var votou = !!r.votos[j.id];
+      return '<span class="viu-chip' + (votou ? " sim" : "") + '">' + imgAvatar(j) +
+        '<span>' + esc(j.nome) + (votou ? " ✓" : "") + '</span></span>';
+    }).join("") + '</div><p class="dica">' + (porQuem ? "Escolha como se fosse " + esc(porQuem.nome) + ". " : "Vote em quem você acha que é o impostor. ") +
       totalVotos + ' de ' + ui.jogadores.length + ' já votaram.</p>' +
     '<div class="grade-votos cols-' + (ui.jogadores.length <= 6 ? 3 : ui.jogadores.length <= 12 ? 4 : 5) +
       (ui.jogadores.length > 15 ? " rolando" : "") + '">' + r.ordem.map(function (id) {
@@ -915,6 +919,10 @@ function receberEstado(msg) {
     var entrouDiscussao = msg.fase === "discussao" && ui.fase !== "discussao";
     ui.fase = msg.fase;
     ui.tela = "jogo";
+    if (msg.fase === "votacao" && ui._meuVoto && ui.rodada.votos[ui.sala.meuId] !== ui._meuVoto) {
+      ui.rodada.votos[ui.sala.meuId] = ui._meuVoto;
+      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "votar", de: ui.sala.meuId, alvo: ui._meuVoto });
+    }
     conferirTodosViram();
     if (entrouDiscussao) setTimeout(mostrarQuemComeca, 50);
     if (msg.fase === "revelar" && !ui.sala.privado) {
@@ -1250,6 +1258,7 @@ document.addEventListener("click", function (ev) {
       }
     } else {
       ui.rodada.votos[ui.sala.meuId] = id;
+      ui._meuVoto = id;
       aguardarServidor("Registrando seu voto…"); publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "votar", de: ui.sala.meuId, alvo: id });
       render();
     }

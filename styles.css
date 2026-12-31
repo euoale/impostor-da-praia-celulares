@@ -251,3 +251,5 @@ html,body{background:#bfeef2}
 .voto-card .selo{top:auto;bottom:34px;right:50%;transform:translateX(50%);background:#ff8a3d;color:#fff;font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;white-space:nowrap;z-index:3}
 .codigo-sala{display:block;margin:2px auto 6px;background:rgba(255,255,255,.75);border:2px solid #e5cf9a;color:#0b5a63;font:inherit;font-size:14px;font-weight:700;padding:5px 16px;border-radius:999px;cursor:pointer;touch-action:manipulation}
 .codigo-grande{font-size:56px;font-weight:900;letter-spacing:8px;color:#0b5a63;text-align:center}
+.codigo-botao{display:block;margin:2px auto 6px;background:rgba(255,255,255,.75);border:2px solid #e5cf9a;color:#0b5a63;font:inherit;font-size:14px;font-weight:700;padding:5px 16px;border-radius:999px;cursor:pointer;touch-action:manipulation}
+.codigo-sala{font-size:54px;font-weight:900;letter-spacing:8px;text-align:center;color:#0b5a63;margin:4px 0;background:none;border:none}
