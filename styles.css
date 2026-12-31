@@ -259,3 +259,5 @@ html,body{background:#bfeef2}
 .viu-chip img{width:26px;height:26px}
 .avatar-grande{display:block;margin:8px auto;width:auto;height:min(44dvh,340px);max-width:78vw;object-fit:contain;background:transparent}
 .modal-caixa .avatar-grande{height:min(38dvh,300px)}
+.avatar-grande{aspect-ratio:auto}
+.revelar-centro .avatar-grande{width:auto}
