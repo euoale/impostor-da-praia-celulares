@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 72;
+var VERSAO_ATUAL = 73;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -53,20 +53,40 @@ var CORES = [
 function cor(i) { return CORES[((i % CORES.length) + CORES.length) % CORES.length]; }
 
 var CATEGORIAS = [
-  { nome: "Praia", emoji: "🏖️", palavras: ["Guarda-sol", "Cadeira de praia", "Protetor solar", "Sunga", "Biquíni", "Chinelo", "Castelo de areia", "Onda", "Prancha de surfe", "Raquete de beach tennis", "Água de coco", "Picolé", "Canga", "Óculos de sol", "Chapéu", "Bola de futevôlei", "Caranguejo", "Concha", "Estrela-do-mar", "Quiosque", "Rede de vôlei", "Boia", "Toalha", "Sorvete de casquinha"] },
-  { nome: "Comidas", emoji: "🍕", palavras: ["Pizza", "Feijoada", "Churrasco", "Brigadeiro", "Açaí", "Pastel", "Coxinha", "Sushi", "Hambúrguer", "Macarrão", "Pão de queijo", "Tapioca", "Moqueca", "Farofa", "Pudim", "Milho cozido", "Queijo coalho", "Empada", "Esfiha", "Bolo de cenoura", "Salada de frutas", "Camarão", "Lasanha", "Pipoca"] },
-  { nome: "Lugares", emoji: "🗺️", palavras: ["Praia", "Cinema", "Escola", "Hospital", "Aeroporto", "Shopping", "Parque", "Museu", "Estádio", "Igreja", "Mercado", "Farmácia", "Biblioteca", "Zoológico", "Cachoeira", "Montanha", "Fazenda", "Ilha", "Hotel", "Restaurante", "Academia", "Teatro", "Porto", "Feira livre"] },
-  { nome: "Animais", emoji: "🦜", palavras: ["Arara", "Tucano", "Pinguim", "Cachorro", "Gato", "Cavalo", "Elefante", "Girafa", "Leão", "Macaco", "Tartaruga", "Golfinho", "Tubarão", "Borboleta", "Abelha", "Coruja", "Flamingo", "Jacaré", "Coelho", "Pavão", "Periquito", "Águia", "Baleia", "Polvo"] },
-  { nome: "Profissões", emoji: "👩‍⚕️", palavras: ["Médico", "Professor", "Bombeiro", "Policial", "Padeiro", "Motorista", "Cantor", "Jogador de futebol", "Dentista", "Cabeleireiro", "Pedreiro", "Advogado", "Cozinheiro", "Salva-vidas", "Vendedor de praia", "Pescador", "Astronauta", "Fotógrafo", "Mecânico", "Enfermeiro", "Juiz", "Artista", "Carteiro", "Veterinário"] },
-  { nome: "Objetos", emoji: "🎒", palavras: ["Celular", "Chave", "Relógio", "Mochila", "Guarda-chuva", "Bicicleta", "Violão", "Livro", "Cadeira", "Espelho", "Tesoura", "Garrafa", "Boné", "Carteira", "Fone de ouvido", "Câmera", "Vassoura", "Panela", "Travesseiro", "Escova de dente", "Lanterna", "Mala", "Bola", "Patins"] },
-  { nome: "Esportes", emoji: "⚽", palavras: ["Futebol", "Vôlei de praia", "Surfe", "Beach tennis", "Natação", "Corrida", "Basquete", "Tênis", "Skate", "Ciclismo", "Judô", "Boxe", "Golfe", "Futevôlei", "Stand up paddle", "Mergulho", "Pesca", "Escalada", "Patinação", "Ginástica", "Remo", "Handebol", "Atletismo", "Capoeira"] },
-  { nome: "Natureza", emoji: "🌴", palavras: ["Coqueiro", "Sol", "Lua", "Chuva", "Arco-íris", "Rio", "Floresta", "Vulcão", "Neve", "Deserto", "Lago", "Pedra", "Flor", "Árvore", "Nuvem", "Estrela", "Maré", "Areia", "Grama", "Montanha", "Caverna", "Geleira", "Trovão", "Brisa"] }
+  { nome: "Praia", emoji: "🏖️", icone: "praia", palavras: ["Guarda-sol", "Cadeira de praia", "Protetor solar", "Sunga", "Biquíni", "Chinelo", "Castelo de areia", "Onda", "Prancha de surfe", "Raquete de beach tennis", "Água de coco", "Picolé", "Canga", "Óculos de sol", "Chapéu", "Bola de futevôlei", "Caranguejo", "Concha", "Estrela-do-mar", "Quiosque", "Rede de vôlei", "Boia", "Toalha", "Sorvete de casquinha"] },
+  { nome: "Comidas", emoji: "🍕", icone: "comidas", palavras: ["Pizza", "Feijoada", "Churrasco", "Brigadeiro", "Açaí", "Pastel", "Coxinha", "Sushi", "Hambúrguer", "Macarrão", "Pão de queijo", "Tapioca", "Moqueca", "Farofa", "Pudim", "Milho cozido", "Queijo coalho", "Empada", "Esfiha", "Bolo de cenoura", "Salada de frutas", "Camarão", "Lasanha", "Pipoca"] },
+  { nome: "Lugares", emoji: "🗺️", icone: "lugares", palavras: ["Praia", "Cinema", "Escola", "Hospital", "Aeroporto", "Shopping", "Parque", "Museu", "Estádio", "Igreja", "Mercado", "Farmácia", "Biblioteca", "Zoológico", "Cachoeira", "Montanha", "Fazenda", "Ilha", "Hotel", "Restaurante", "Academia", "Teatro", "Porto", "Feira livre"] },
+  { nome: "Animais", emoji: "🦜", icone: "animais", palavras: ["Arara", "Tucano", "Pinguim", "Cachorro", "Gato", "Cavalo", "Elefante", "Girafa", "Leão", "Macaco", "Tartaruga", "Golfinho", "Tubarão", "Borboleta", "Abelha", "Coruja", "Flamingo", "Jacaré", "Coelho", "Pavão", "Periquito", "Águia", "Baleia", "Polvo"] },
+  { nome: "Profissões", emoji: "👩‍⚕️", icone: "profissoes", palavras: ["Médico", "Professor", "Bombeiro", "Policial", "Padeiro", "Motorista", "Cantor", "Jogador de futebol", "Dentista", "Cabeleireiro", "Pedreiro", "Advogado", "Cozinheiro", "Salva-vidas", "Vendedor de praia", "Pescador", "Astronauta", "Fotógrafo", "Mecânico", "Enfermeiro", "Juiz", "Artista", "Carteiro", "Veterinário"] },
+  { nome: "Objetos", emoji: "🎒", icone: "objetos", palavras: ["Celular", "Chave", "Relógio", "Mochila", "Guarda-chuva", "Bicicleta", "Violão", "Livro", "Cadeira", "Espelho", "Tesoura", "Garrafa", "Boné", "Carteira", "Fone de ouvido", "Câmera", "Vassoura", "Panela", "Travesseiro", "Escova de dente", "Lanterna", "Mala", "Bola", "Patins"] },
+  { nome: "Esportes", emoji: "⚽", icone: "esportes", palavras: ["Futebol", "Vôlei de praia", "Surfe", "Beach tennis", "Natação", "Corrida", "Basquete", "Tênis", "Skate", "Ciclismo", "Judô", "Boxe", "Golfe", "Futevôlei", "Stand up paddle", "Mergulho", "Pesca", "Escalada", "Patinação", "Ginástica", "Remo", "Handebol", "Atletismo", "Capoeira"] },
+  { nome: "Natureza", emoji: "🌴", icone: "natureza", palavras: ["Coqueiro", "Sol", "Lua", "Chuva", "Arco-íris", "Rio", "Floresta", "Vulcão", "Neve", "Deserto", "Lago", "Pedra", "Flor", "Árvore", "Nuvem", "Estrela", "Maré", "Areia", "Grama", "Montanha", "Caverna", "Geleira", "Trovão", "Brisa"] }  ,
+  { nome: "Filmes e séries", emoji: "🎬", icone: "filmes", palavras: ["Cinema","Pipoca","Herói","Vilão","Romance","Terror","Comédia","Desenho animado","Novela","Série","Ator","Atriz","Diretor","Roteiro","Estreia","Bilheteria","Oscar","Dublagem","Legenda","Episódio","Temporada","Final feliz","Suspense","Aventura"] },
+  { nome: "Tecnologia", emoji: "📱", icone: "tecnologia", palavras: ["Celular","Computador","Internet","Wi-Fi","Aplicativo","Senha","Foto","Vídeo","Mensagem","E-mail","Robô","Drone","Impressora","Teclado","Mouse","Tela","Bateria","Carregador","Jogo eletrônico","Rede social","Inteligência artificial","Satélite","Relógio inteligente","Fone sem fio"] },
+  { nome: "Escola", emoji: "🎒", icone: "escola", palavras: ["Professor","Aluno","Caderno","Lápis","Borracha","Mochila","Prova","Recreio","Biblioteca","Quadro","Giz","Uniforme","Merenda","Ônibus escolar","Diretor","Matemática","Português","História","Geografia","Ciências","Educação física","Trabalho em grupo","Formatura","Sinal"] },
+  { nome: "Roupas", emoji: "👕", icone: "roupas", palavras: ["Camiseta","Calça jeans","Vestido","Saia","Shorts","Casaco","Tênis","Sandália","Boné","Chapéu","Óculos de sol","Relógio","Pulseira","Colar","Brinco","Mochila","Pijama","Terno","Gravata","Meia","Luva","Cachecol","Biquíni","Sunga"] },
+  { nome: "Transporte", emoji: "🚌", icone: "transporte", palavras: ["Ônibus","Carro","Moto","Bicicleta","Avião","Barco","Trem","Metrô","Caminhão","Helicóptero","Navio","Patinete","Skate","Táxi","Ambulância","Viatura","Trator","Balão","Submarino","Canoa","Jet ski","Caminhonete","Van","Foguete"] },
+  { nome: "Música", emoji: "🎵", icone: "musica", palavras: ["Violão","Piano","Bateria","Flauta","Saxofone","Trompete","Violino","Cantor","Show","Palco","Microfone","Caixa de som","Fones","Dança","Samba","Forró","Rock","Pagode","Sertanejo","Funk","MPB","Coral","Orquestra","Karaokê"] }
 ];
+// amplia as categorias originais
+CATEGORIAS[0].palavras.push("Altinha","Jet ski","Caiaque","Snorkel","Esteira","Quiosque de praia","Bola de altinha","Mar calmo");
+CATEGORIAS[1].palavras.push("Arroz e feijão","Bife acebolado","Salada","Sopa","Sorvete","Chocolate","Café da manhã","Suco natural");
+CATEGORIAS[2].palavras.push("Padaria","Praça","Sítio","Chácara","Mirante","Calçadão","Orla","Feirinha");
+CATEGORIAS[3].palavras.push("Capivara","Mico","Sagui","Onça","Anta","Tamanduá","Preguiça","Quati");
+CATEGORIAS[4].palavras.push("Garçom","Recepcionista","Guia turístico","Barqueiro","Quiosqueiro","Professora","Dançarino","Músico");
+CATEGORIAS[5].palavras.push("Óculos","Guarda-sol","Cadeira de praia","Caixa de som","Toalha","Protetor solar","Chinelo","Bolsa de praia");
+CATEGORIAS[6].palavras.push("Altinha","Frescobol","Bodyboard","Kitesurf","Caiaque","Corrida na areia","Peteca","Slackline");
+CATEGORIAS[7].palavras.push("Cachoeira","Nascente","Duna","Restinga","Manguezal","Pôr do sol","Nascer do sol","Maré baixa");
 
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
+}
+function emojiImg(chave, cls) {
+  var src = (window.EMOJIS_3D || {})[chave];
+  if (!src) return "";
+  return '<img class="emoji3d' + (cls ? " " + cls : "") + '" src="' + src + '" alt="" draggable="false">';
 }
 function normalizar(s) {
   return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
@@ -157,6 +177,8 @@ var ui = {
   revelado: false,
   votoSelecionado: null,
   categoriaSel: null,
+  modoJogo: "classico",
+  qtdImpostores: 1,
   soloQtd: 6,
   soloSlots: [],
   seletor: null,            // {personagem,cor,nome,aoConfirmar,ocupados}
@@ -169,6 +191,41 @@ var ui = {
 function jogadorPorId(id) {
   for (var i = 0; i < ui.jogadores.length; i++) if (ui.jogadores[i].id === id) return ui.jogadores[i];
   return null;
+}
+function ehImpostor(id) {
+  if (!ui.rodada) return false;
+  var lista = ui.rodada.impostores || (ui.rodada.impostorId ? [ui.rodada.impostorId] : []);
+  return lista.indexOf(id) >= 0;
+}
+function segredoDe(id) {
+  var r = ui.rodada;
+  if (ehImpostor(id) && r.modo !== "infiltrado") return { impostor: true, palavra: null, categoria: r.categoria };
+  if (ehImpostor(id) && r.modo === "infiltrado") return { impostor: false, palavra: r.palavraFalsa, categoria: r.categoria };
+  return { impostor: false, palavra: r.palavra, categoria: r.categoria };
+}
+function garantirStats(j) {
+  if (j.vezesImpostor == null) j.vezesImpostor = 0;
+  if (j.escapou == null) j.escapou = 0;
+  if (j.votosCertos == null) j.votosCertos = 0;
+  return j;
+}
+/* Historico de 30 dias: palavras e impostores, guardado no aparelho. */
+var HIST_MS = 30 * 24 * 60 * 60 * 1000;
+function historico() {
+  try {
+    var h = JSON.parse(localStorage.getItem("impostor-historico") || "[]");
+    var corte = Date.now() - HIST_MS;
+    h = h.filter(function (e) { return e && e.t > corte; });
+    localStorage.setItem("impostor-historico", JSON.stringify(h));
+    return h;
+  } catch (e) { return []; }
+}
+function registrarHistorico(palavra, impostores) {
+  try {
+    var h = historico();
+    h.push({ t: Date.now(), palavra: palavra, impostores: impostores.map(function (j) { return j.personagem + "|" + j.nome; }) });
+    localStorage.setItem("impostor-historico", JSON.stringify(h.slice(-500)));
+  } catch (e) {}
 }
 function souAnfitriao() { return ui.modo === "solo" || ui.modo === "teste" || (ui.sala && ui.sala.anfitriao); }
 function meuJogador() { if (ui.modo === "teste") return jogadorPorId(ui.perspectiva); return ui.sala ? jogadorPorId(ui.sala.meuId) : null; }
@@ -186,8 +243,8 @@ function iniciarSalaTeste(escolha) {
   var meuId = uid();
   var turma = embaralhar(PERSONAGENS.filter(function (p) { return !p.generico && p.id !== escolha.personagem; })).slice(0, 5);
   var coresTeste = embaralhar(CORES.map(function (_, i) { return i; }).filter(function (i) { return i !== escolha.cor; }));
-  ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0 }, escolha)].concat(turma.map(function (p, i) {
-    return { id: uid(), nome: p.nome, personagem: p.id, cor: coresTeste[i], pontos: 0, vezesImpostor: 0 };
+  ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 }, escolha)].concat(turma.map(function (p, i) {
+    return { id: uid(), nome: p.nome, personagem: p.id, cor: coresTeste[i], pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 };
   }));
   ui.sala = { codigo: "XXX", meuId: meuId, anfitriao: true, anfitriaoId: meuId, cliente: null, conectado: true, privado: null, brokerIdx: 0 };
   ui.modo = "teste";
@@ -215,7 +272,14 @@ function render() {
 }
 
 function ultimaSala() {
-  try { return JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null"); } catch (e) { return null; }
+  try {
+    var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
+    if (u && u.quando && Date.now() - u.quando > 6 * 60 * 60 * 1000) {
+      localStorage.removeItem("impostor-ultima-sala");
+      return null;
+    }
+    return u;
+  } catch (e) { return null; }
 }
 function telaHome() {
   return '<div class="tela">' +
@@ -376,15 +440,29 @@ function escolherSlotSolo(i) {
 
 /* ---------- categoria e rodada ---------- */
 function telaCategoria() {
-  return '<div class="tela tela-areia">' + topo("Escolha a categoria", ui.modo === "solo" ? "voltar-solo" : "voltar-lobby") +
+  var maxImp = Math.max(1, Math.min(3, ui.jogadores.length - 1));
+  if (ui.qtdImpostores > maxImp) ui.qtdImpostores = maxImp;
+  var infiltrado = ui.modoJogo === "infiltrado";
+  return '<div class="tela tela-areia tela-categoria">' + topo("Escolha a categoria", ui.modo === "solo" ? "voltar-solo" : "voltar-lobby") +
     '<div class="conteudo">' +
-      '<p class="dica">O impostor só vai saber a categoria. Todo o resto vai saber a palavra secreta.</p>' +
+      '<div class="opcoes-rodada">' +
+        '<div class="opcao-linha"><span class="opcao-rotulo">Modo</span>' +
+          '<button class="opcao-btn' + (!infiltrado ? " selecionada" : "") + '" data-action="modo-jogo" data-id="classico">Clássico</button>' +
+          '<button class="opcao-btn' + (infiltrado ? " selecionada" : "") + '" data-action="modo-jogo" data-id="infiltrado">Infiltrado</button></div>' +
+        '<div class="opcao-linha"><span class="opcao-rotulo">' + (infiltrado ? "Infiltrados" : "Impostores") + '</span>' +
+          [1,2,3].map(function (n) {
+            return '<button class="opcao-btn' + (ui.qtdImpostores === n ? " selecionada" : "") + '" data-action="qtd-impostores" data-id="' + n + '"' + (n > maxImp ? " disabled" : "") + '>' + n + '</button>';
+          }).join("") + '</div>' +
+      '</div>' +
+      '<p class="dica">' + (infiltrado
+        ? "No Infiltrado, quem é o impostor recebe outra palavra parecida e nem sabe que é o impostor!"
+        : "O impostor não sabe a palavra. Todo o resto vai saber a palavra secreta.") + '</p>' +
       '<div class="grade-categorias">' +
         '<button class="categoria' + (ui.categoriaSel === -1 ? " selecionada" : "") +
-          '" data-action="categoria" data-id="-1"><span class="emoji">🎲</span>Todas</button>' +
+          '" data-action="categoria" data-id="-1"><span class="emoji">' + emojiImg("todas") + '</span>Todas</button>' +
         CATEGORIAS.map(function (c, i) {
         return '<button class="categoria' + (ui.categoriaSel === i ? " selecionada" : "") +
-          '" data-action="categoria" data-id="' + i + '"><span class="emoji">' + c.emoji + '</span>' + esc(c.nome) + '</button>';
+          '" data-action="categoria" data-id="' + i + '"><span class="emoji">' + emojiImg(c.icone) + '</span>' + esc(c.nome) + '</button>';
       }).join("") + '</div>' +
     '</div>' +
     '<div class="rodape-acoes"><button class="btn" data-action="comecar-rodada"' +
@@ -395,13 +473,30 @@ function novaRodada(categoriaIdx) {
   var cat = categoriaIdx === -1
     ? CATEGORIAS[Math.floor(Math.random() * CATEGORIAS.length)]
     : CATEGORIAS[categoriaIdx];
-  var palavra = cat.palavras[Math.floor(Math.random() * cat.palavras.length)];
-  var menor = Math.min.apply(null, ui.jogadores.map(function (j) { return j.vezesImpostor || 0; }));
-  var candidatos = ui.jogadores.filter(function (j) { return (j.vezesImpostor || 0) === menor; });
-  var impostor = candidatos[Math.floor(Math.random() * candidatos.length)];
-  impostor.vezesImpostor = (impostor.vezesImpostor || 0) + 1;
+  var hist = historico();
+  var palavrasRecentes = {};
+  hist.forEach(function (e) { palavrasRecentes[e.palavra] = true; });
+  var livres = cat.palavras.filter(function (p) { return !palavrasRecentes[p]; });
+  var pool = livres.length ? livres : cat.palavras;
+  var palavra = pool[Math.floor(Math.random() * pool.length)];
+  var falsas = cat.palavras.filter(function (p) { return p !== palavra; });
+  var palavraFalsa = falsas[Math.floor(Math.random() * falsas.length)];
+  var qtd = Math.max(1, Math.min(3, ui.qtdImpostores || 1, ui.jogadores.length - 1));
+  var contagemHist = {};
+  hist.forEach(function (e) { (e.impostores || []).forEach(function (k) { contagemHist[k] = (contagemHist[k] || 0) + 1; }); });
+  var ordenados = embaralhar(ui.jogadores.slice()).sort(function (a, b) {
+    var pa = (a.vezesImpostor || 0) * 100 + (contagemHist[a.personagem + "|" + a.nome] || 0);
+    var pb = (b.vezesImpostor || 0) * 100 + (contagemHist[b.personagem + "|" + b.nome] || 0);
+    return pa - pb;
+  });
+  var impostores = ordenados.slice(0, qtd);
+  impostores.forEach(function (j) { garantirStats(j); j.vezesImpostor++; });
+  registrarHistorico(palavra, impostores);
   ui.rodada = {
-    categoria: cat.nome, palavra: palavra, impostorId: impostor.id,
+    categoria: cat.nome, palavra: palavra, palavraFalsa: palavraFalsa,
+    modo: ui.modoJogo || "classico",
+    impostores: impostores.map(function (j) { return j.id; }),
+    impostorId: impostores[0].id,
     ordem: embaralhar(ui.jogadores.map(function (j) { return j.id; })),
     votos: {}, viu: {}, acusadoId: null, palpite: null, empate: false, pontosRodada: {}
   };
@@ -411,6 +506,7 @@ function novaRodada(categoriaIdx) {
   ui.votoSelecionado = null;
   ui.palpiteTexto = "";
   ui._brilhou = false;
+  ui._meuVoto = null;
   ui.tela = "jogo";
 }
 function tocarSom() {
@@ -487,16 +583,36 @@ function encerrarVotacao() {
 }
 function finalizarRodada() {
   var r = ui.rodada;
+  if (r._finalizada) { ui.fase = "resultado"; return; }
+  r._finalizada = true;
   r.pontosRodada = {};
   function dar(id, pts) {
     r.pontosRodada[id] = (r.pontosRodada[id] || 0) + pts;
     var j = jogadorPorId(id);
     if (j) j.pontos += pts;
   }
-  var descoberto = r.acusadoId === r.impostorId;
-  var acertouPalpite = r.palpite != null && normalizar(r.palpite) === normalizar(r.palavra);
-  if (!descoberto || acertouPalpite) dar(r.impostorId, 2);
-  else ui.jogadores.forEach(function (j) { if (j.id !== r.impostorId) dar(j.id, 1); });
+  ui.jogadores.forEach(garantirStats);
+  var descoberto = ehImpostor(r.acusadoId);
+  var temVotos = Object.keys(r.votos || {}).length > 0;
+  if (temVotos) {
+    Object.keys(r.votos).forEach(function (vid) {
+      if (ehImpostor(r.votos[vid])) {
+        dar(vid, 2);
+        var votante = jogadorPorId(vid);
+        if (votante) votante.votosCertos++;
+      }
+    });
+  } else if (descoberto) {
+    /* um celular: a turma acertou junta, cada nao-impostor ganha 2 */
+    ui.jogadores.forEach(function (j) { if (!ehImpostor(j.id)) dar(j.id, 2); });
+  }
+  if (!descoberto) {
+    (r.impostores || [r.impostorId]).forEach(function (id) {
+      dar(id, 4);
+      var j = jogadorPorId(id);
+      if (j) j.escapou++;
+    });
+  }
   ui.fase = "resultado";
 }
 
@@ -513,6 +629,15 @@ function listaOrdem(mostrarVotos) {
     return '<div class="jogador">' + imgAvatar(j) +
       '<span class="nome">' + (i + 1) + '. ' + esc(j.nome) + '</span>' + extra + '</div>';
   }).join("") + '</div>';
+}
+function estatisticasHTML() {
+  return '<div class="cartao"><div class="secao-titulo" style="margin-top:0">Estatísticas da turma</div>' +
+    ui.jogadores.slice().sort(function (a, b) { return b.pontos - a.pontos; }).map(function (j) {
+      garantirStats(j);
+      return '<div class="placar-linha">' + imgAvatar(j) +
+        '<span class="nome" style="flex:1;font-weight:800">' + esc(j.nome) + '</span>' +
+        '<span class="estat">' + emojiImg("detetive", "emoji-inline") + ' ' + j.vezesImpostor + 'x · escapou ' + j.escapou + ' · votos certos ' + j.votosCertos + '</span></div>';
+    }).join("") + '</div>';
 }
 function placarHTML() {
   var ordenados = ui.jogadores.slice().sort(function (a, b) { return b.pontos - a.pontos; });
@@ -574,7 +699,7 @@ function segredoHTML(ehImpostor, palavra, categoria) {
   }
   if (ehImpostor) {
     return '<button class="carta-segredo impostor" data-action="revelar-toque">' +
-      '<span style="font-size:56px">🕵️</span>' +
+      '<span>' + emojiImg("detetive", "emoji-grande") + '</span>' +
       '<span class="palavra">Você é o impostor!</span>' +
       (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma.<br>Toque de novo pra esconder.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma.<br>Toque pra esconder.</span></button>');
   }
@@ -593,7 +718,7 @@ function telaRevelar() {
         (ui.rever ? '' : '<div class="progresso">' + (ui.revelarIdx + 1) + ' de ' + r.ordem.length + '</div>') +
         imgAvatar(atual, "avatar-grande") +
         '<p class="passe-nome">Passe o celular para<br>' + esc(atual.nome) + '</p>' +
-        segredoHTML(atual.id === r.impostorId, r.palavra, r.categoria) +
+        segredoHTML(segredoDe(atual.id).impostor, segredoDe(atual.id).palavra, r.categoria) +
         (ui.revelado
           ? '<button class="btn" data-action="revelar-proximo">' + (ui.rever ? "Esconder e voltar" : ultimo ? "Todos viram — começar!" : "Esconder e passar adiante") + '</button>'
           : '<p class="dica">Só ' + esc(atual.nome) + ' pode olhar agora.</p>') +
@@ -602,9 +727,7 @@ function telaRevelar() {
           : '') +
       '</div></div>';
   }
-  var priv = ui.modo === "teste"
-    ? { impostor: ui.perspectiva === r.impostorId, palavra: r.palavra, categoria: r.categoria }
-    : ui.sala.privado;
+  var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : ui.sala.privado;
   var eu = meuJogador();
   var viu = r.viu || {};
   var todos = todosViram();
@@ -613,7 +736,7 @@ function telaRevelar() {
       return '<span class="viu-chip' + (viu[j.id] ? " sim" : "") + '">' + imgAvatar(j) +
         '<span>' + esc(j.nome) + (viu[j.id] ? " ✓" : "") + '</span></span>';
     }).join("") + '</div>' +
-    '<p class="dica" style="margin:2px 0">' + (todos ? "Todos já viram! 🎉" :
+    '<p class="dica" style="margin:2px 0">' + (todos ? "Todos já viram! " + emojiImg("festa", "emoji-inline") :
       ui.jogadores.filter(function (j) { return viu[j.id]; }).length + " de " + ui.jogadores.length + " já viram o segredo.") + '</p>' +
     '<div class="revelar-centro">' +
       (eu ? imgAvatar(eu, "avatar-grande") : "") +
@@ -674,7 +797,7 @@ function telaPalpite() {
   var possoPalpitar = ui.modo === "solo" || ui.modo === "teste" || ui.sala.meuId === r.impostorId;
   return '<div class="tela tela-areia">' + topo("Descoberto!", null) + barraPerspectiva() +
     '<div class="conteudo"><div class="revelar-centro" style="padding-top:18px">' +
-      '<div class="resultado-emoji">🕵️</div>' +
+      '<div class="resultado-emoji">' + emojiImg("detetive", "emoji-grande") + '</div>' +
       (impostor ? imgAvatar(impostor, "avatar-grande") : "") +
       '<p class="passe-nome">' + esc(impostor ? impostor.nome : "") + ' era o impostor!</p>' +
       (possoPalpitar
@@ -690,15 +813,13 @@ function telaPalpite() {
 
 function telaResultado() {
   var r = ui.rodada;
-  var impostor = jogadorPorId(r.impostorId);
+  var impostores = (r.impostores || [r.impostorId]).map(jogadorPorId).filter(Boolean);
   var acusado = r.acusadoId ? jogadorPorId(r.acusadoId) : null;
-  var descoberto = r.acusadoId === r.impostorId;
-  var acertou = r.palpite != null && normalizar(r.palpite) === normalizar(r.palavra);
+  var descoberto = ehImpostor(r.acusadoId);
   var titulo, texto;
-  if (r.empate) { titulo = "Empate na votação!"; texto = "Ninguém foi acusado, e o impostor escapou."; }
-  else if (!descoberto) { titulo = "Acusaram a pessoa errada!"; texto = (acusado ? acusado.nome : "") + " não era o impostor."; }
-  else if (acertou) { titulo = "O impostor adivinhou!"; texto = "Mesmo descoberto, ele acertou a palavra."; }
-  else { titulo = "A turma venceu!"; texto = "O impostor foi descoberto."; }
+  if (r.empate) { titulo = "Empate na votação!"; texto = "Ninguém foi acusado, e " + (impostores.length > 1 ? "os impostores escaparam." : "o impostor escapou."); }
+  else if (!descoberto) { titulo = "Acusaram a pessoa errada!"; texto = (acusado ? acusado.nome : "") + " não era " + (impostores.length > 1 ? "um dos impostores." : "o impostor."); }
+  else { titulo = "A turma venceu!"; texto = impostores.length > 1 ? "Um dos impostores foi descoberto." : "O impostor foi descoberto."; }
   var acoes = "";
   if (souAnfitriao()) {
     acoes = '<button class="btn" data-action="nova-rodada">Nova rodada</button>' +
@@ -706,18 +827,20 @@ function telaResultado() {
   } else {
     acoes = '<p class="dica">Esperando quem criou a sala chamar a próxima rodada…</p>';
   }
+  var nomes = impostores.map(function (j) { return j.nome; }).join(", ");
   return '<div class="tela tela-areia">' + topo("Resultado", null) + barraPerspectiva() +
     '<div class="conteudo">' +
-      '<div class="resultado-emoji">' + (descoberto && !acertou ? "🎉" : "🕵️") + '</div>' +
+      '<div class="resultado-emoji">' + emojiImg(descoberto ? "trofeu" : "detetive", "emoji-grande") + '</div>' +
       '<div class="resultado-titulo">' + esc(titulo) + '</div>' +
       '<p class="dica">' + esc(texto) + '</p>' +
       '<div class="cartao texto-centro">' +
-        (impostor ? imgAvatar(impostor, "avatar-grande") : "") +
-        '<p style="font-size:20px;font-weight:900;margin:10px 0 2px">O impostor era ' + esc(impostor ? impostor.nome : "") + '</p>' +
+        '<div class="impostores-resultado">' + impostores.map(function (j) { return imgAvatar(j, "avatar-grande"); }).join("") + '</div>' +
+        '<p style="font-size:20px;font-weight:900;margin:10px 0 2px">' + (impostores.length > 1 ? "Os impostores eram " : "O impostor era ") + esc(nomes) + '</p>' +
         '<p style="margin:2px 0">A palavra secreta era <strong style="font-size:22px">' + esc(r.palavra) + '</strong></p>' +
-        (r.palpite != null ? '<p style="margin:2px 0">Palpite do impostor: <strong>' + esc(r.palpite || "—") + '</strong></p>' : '') +
+        (r.modo === "infiltrado" ? '<p style="margin:2px 0">A palavra do infiltrado era <strong>' + esc(r.palavraFalsa || "") + '</strong></p>' : '') +
       '</div>' +
       placarHTML() +
+      estatisticasHTML() +
     '</div><div class="rodape-acoes">' + acoes + '</div></div>';
 }
 
@@ -755,9 +878,9 @@ function telaLobby() {
     '<div class="conteudo">' +
       '<p class="dica" style="margin-bottom:0">Código da sala</p>' +
       '<div class="codigo-sala">' + esc(s.codigo) + '</div>' +
-      (ui.modo === "teste" ? '<p class="dica">🧪 Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<div class="qr-caixa" id="qr"></div>') +
+      (ui.modo === "teste" ? '<p class="dica">' + emojiImg("teste", "emoji-inline") + ' Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<div class="qr-caixa" id="qr"></div>') +
       '<p class="dica">' +
-        (ui.modo === "teste" ? "🧪 Sala teste" : (s.conectado ? "🟢 Conectado" : "🟡 Conectando…")) + ' · ' + ui.jogadores.length + ' na sala</p>' +
+        (ui.modo === "teste" ? emojiImg("teste", "emoji-inline") + " Sala teste" : (s.conectado ? "🟢 Conectado" : "🟡 Conectando…")) + ' · ' + ui.jogadores.length + ' na sala</p>' +
       '<div class="grade-lobby">' + ui.jogadores.map(function (j) {
         return '<div class="lobby-jogador">' + imgAvatar(j) +
           '<span class="pts">' + j.pontos + ' pts</span></div>';
@@ -793,9 +916,9 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
     cliente: null, conectado: false, privado: null, brokerIdx: 0
   };
   ui.modo = "sala";
-  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao })); } catch (e) {}
+  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao, quando: Date.now() })); } catch (e) {}
   if (anfitriao) {
-    ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0 }, meuJogadorDados)];
+    ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 }, meuJogadorDados)];
   } else {
     ui.jogadores = [];
   }
@@ -814,7 +937,7 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
       cliente.subscribe(topicoSala(codigo) + "/estado");
       cliente.subscribe(topicoSala(codigo) + "/acao");
       cliente.subscribe(topicoSala(codigo) + "/jogador/" + meuId);
-      if (anfitriao) transmitirEstado();
+      if (anfitriao) { transmitirEstado(); if (ui.rodada) enviarPrivados(); }
       else {
         pedirEntrada();
         clearInterval(ui.sala._presencaTimer);
@@ -851,6 +974,14 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
     }, 4000);
   }
   ligar();
+  if (!ui._onlineHandler) {
+    ui._onlineHandler = true;
+    window.addEventListener("online", function () {
+      if (ui.sala && ui.sala.cliente && !ui.sala.conectado) {
+        try { ui.sala.cliente.reconnect(); } catch (e) {}
+      }
+    });
+  }
 }
 function aguardarServidor(texto) {
   var el = document.getElementById("aguardando");
@@ -882,14 +1013,16 @@ function estadoPublico() {
     });
   }
   return {
-    tipo: "estado", anfitriaoId: ui.sala.anfitriaoId,
+    tipo: "estado", quando: Date.now(), anfitriaoId: ui.sala.anfitriaoId,
     jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
     rodada: r ? {
-      categoria: r.categoria, ordem: r.ordem, votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
+      categoria: r.categoria, modo: r.modo || "classico", ordem: r.ordem, votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
       acusadoId: ui.fase === "palpite" || ui.fase === "resultado" ? r.acusadoId : null,
       empate: r.empate,
       palavra: ui.fase === "resultado" ? r.palavra : null,
-      impostorId: ui.fase === "palpite" || ui.fase === "resultado" ? r.impostorId : null,
+      palavraFalsa: ui.fase === "resultado" ? (r.palavraFalsa || null) : null,
+      impostores: ui.fase === "resultado" ? (r.impostores || [r.impostorId]) : null,
+      impostorId: ui.fase === "resultado" ? r.impostorId : null,
       palpite: ui.fase === "resultado" ? r.palpite : null,
       pontosRodada: r.pontosRodada
     } : null
@@ -900,20 +1033,18 @@ function transmitirEstado() {
   publicar(topicoSala(ui.sala.codigo) + "/estado", estadoPublico(), true);
 }
 function enviarPrivados() {
-  var r = ui.rodada;
+  if (!ui.rodada) return;
   ui.jogadores.forEach(function (j) {
+    var seg = segredoDe(j.id);
     publicar(topicoSala(ui.sala.codigo) + "/jogador/" + j.id, {
-      tipo: "segredo", impostor: j.id === r.impostorId,
-      palavra: j.id === r.impostorId ? null : r.palavra, categoria: r.categoria
+      tipo: "segredo", impostor: seg.impostor, palavra: seg.palavra, categoria: seg.categoria
     }, true);
   });
-  ui.sala.privado = {
-    impostor: ui.sala.meuId === r.impostorId,
-    palavra: ui.sala.meuId === r.impostorId ? null : r.palavra, categoria: r.categoria
-  };
+  ui.sala.privado = segredoDe(ui.sala.meuId);
 }
 function receberEstado(msg) {
   if (!ui.sala || ui.sala.anfitriao) return;
+  if (msg.quando && Date.now() - msg.quando > 6 * 60 * 60 * 1000) return; // estado retido velho
   pararAguardar();
   ui.sala.anfitriaoId = msg.anfitriaoId;
   ui.jogadores = msg.jogadores || [];
@@ -991,6 +1122,7 @@ function receberAcao(msg) {
         if (ui.rodada.viu && ui.rodada.viu[antigo]) { ui.rodada.viu[msg.de] = true; delete ui.rodada.viu[antigo]; }
         ui.rodada.ordem = ui.rodada.ordem.map(function (id) { return id === antigo ? msg.de : id; });
         if (ui.rodada.impostorId === antigo) ui.rodada.impostorId = msg.de;
+        if (ui.rodada.impostores) ui.rodada.impostores = ui.rodada.impostores.map(function (x) { return x === antigo ? msg.de : x; });
         if (ui.rodada.acusadoId === antigo) ui.rodada.acusadoId = msg.de;
         enviarPrivados();
       }
@@ -1008,7 +1140,7 @@ function receberAcao(msg) {
     }
     ui.jogadores.push({
       id: msg.de, nome: String(dados.nome || "Jogador").slice(0, 20),
-      personagem: dados.personagem, cor: dados.cor, pontos: 0, vezesImpostor: 0
+      personagem: dados.personagem, cor: dados.cor, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0
     });
     transmitirEstado();
     render();
@@ -1038,10 +1170,17 @@ function receberAcao(msg) {
     }
   } else if (msg.tipo === "sair") {
     ui.jogadores = ui.jogadores.filter(function (j) { return j.id !== msg.de; });
-    if (ui.rodada && ui.jogadores.length && !jogadorPorId(ui.rodada.impostorId)) {
-      var novo = ui.jogadores[Math.floor(Math.random() * ui.jogadores.length)];
-      ui.rodada.impostorId = novo.id;
-      novo.vezesImpostor = (novo.vezesImpostor || 0) + 1;
+    if (ui.rodada && ui.jogadores.length) {
+      ui.rodada.impostores = (ui.rodada.impostores || [ui.rodada.impostorId]).filter(function (id) { return jogadorPorId(id); });
+      var alvoQtd = Math.min(ui.qtdImpostores || 1, ui.jogadores.length - 1);
+      while (ui.rodada.impostores.length < Math.max(1, alvoQtd)) {
+        var livres = ui.jogadores.filter(function (j) { return ui.rodada.impostores.indexOf(j.id) < 0; });
+        if (!livres.length) break;
+        var novo = livres[Math.floor(Math.random() * livres.length)];
+        ui.rodada.impostores.push(novo.id);
+        garantirStats(novo); novo.vezesImpostor++;
+      }
+      ui.rodada.impostorId = ui.rodada.impostores[0];
       enviarPrivados();
     }
     transmitirEstado();
@@ -1065,13 +1204,14 @@ function abrirComoJogar() {
   document.getElementById("modal").innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa"><h3>Como jogar</h3>' +
     '<div class="modal-conteudo regras">' +
-      '<p>🏖️ A turma escolhe uma <strong>categoria</strong> e o jogo sorteia uma <strong>palavra secreta</strong>. Todo mundo vê a palavra — menos o <strong>impostor</strong>, que só sabe a categoria.</p>' +
-      '<p>🗣️ Na ordem da tela, cada um fala <strong>uma palavra</strong> ligada à palavra secreta, sem entregar o jogo. O impostor escuta e tenta descobrir qual é a palavra, falando algo que combine sem dar bandeira.</p>' +
-      '<p>🗳️ Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se votarem na pessoa errada, o impostor vence.</p>' +
-      '<p>🏆 <strong>Pontos:</strong> se a turma votar errado, o impostor ganha <strong>2 pontos</strong>. Se for descoberto, cada um dos outros ganha <strong>1 ponto</strong>. Empate na votação: ninguém é acusado e o impostor escapa.</p>' +
-      '<p>📱 <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Vários celulares:</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
+      '<p>' + emojiImg("praia", "emoji-inline") + ' A turma escolhe uma <strong>categoria</strong> e o jogo sorteia uma <strong>palavra secreta</strong>. Todo mundo vê a palavra — menos o <strong>impostor</strong>, que só sabe a categoria.</p>' +
+      '<p>' + emojiImg("fala", "emoji-inline") + ' Na ordem da tela, cada um fala <strong>uma palavra</strong> ligada à palavra secreta, sem entregar o jogo. O impostor escuta e tenta descobrir qual é a palavra, falando algo que combine sem dar bandeira.</p>' +
+      '<p>' + emojiImg("voto", "emoji-inline") + ' Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se votarem na pessoa errada, o impostor vence.</p>' +
+      '<p>' + emojiImg("trofeu", "emoji-inline") + ' <strong>Pontos:</strong> quem votar num impostor ganha <strong>2 pontos</strong>. Se o impostor escapar (votação errada ou empate), ele ganha <strong>4 pontos</strong>. Voto errado não ganha nada.</p>' +
+      '<p>' + emojiImg("detetive", "emoji-inline") + ' <strong>Modo Infiltrado:</strong> o impostor recebe outra palavra parecida e nem sabe que é o impostor. Dá pra escolher de 1 a 3 impostores.</p>' +
+      '<p>' + emojiImg("tecnologia", "emoji-inline") + ' <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Vários celulares:</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
       '<p>🔄 <strong>Um celular:</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
-      '<p>🎨 Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome; a cor de cada jogador é sorteada automaticamente e pinta um detalhe da roupa do genérico.</p>' +
+      '<p>' + emojiImg("paleta", "emoji-inline") + ' Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome; a cor de cada jogador é sorteada automaticamente e pinta um detalhe da roupa do genérico.</p>' +
     '</div>' +
     '<div class="rodape-acoes"><button class="btn" data-action="fechar-modal">Entendi!</button></div>' +
     '</div></div>';
@@ -1123,13 +1263,19 @@ document.addEventListener("click", function (ev) {
   else if (acao === "solo-escolher") escolherSlotSolo(parseInt(id, 10));
   else if (acao === "solo-comecar") {
     ui.jogadores = ui.soloSlots.map(function (s) {
-      return { id: uid(), nome: s.nome, personagem: s.personagem, cor: s.cor, pontos: 0, vezesImpostor: 0 };
+      return { id: uid(), nome: s.nome, personagem: s.personagem, cor: s.cor, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 };
     });
     ui.categoriaSel = null;
     ui.tela = "categoria";
     render();
   }
   else if (acao === "categoria") { ui.categoriaSel = parseInt(id, 10); render(); }
+  else if (acao === "modo-jogo") { ui.modoJogo = id; render(); }
+  else if (acao === "qtd-impostores") { ui.qtdImpostores = parseInt(id, 10); render(); }
+  else if (acao === "voltar-sala") {
+    var u = ultimaSala();
+    if (u) conectarSala(u.codigo, false, u.escolha);
+  }
   else if (acao === "comecar-rodada") {
     if (ui._aguardando) return;
     ui._aguardando = true;
@@ -1340,9 +1486,7 @@ document.addEventListener("click", function (ev) {
     });
   }
   else if (acao === "ver-palavra") {
-    var priv = ui.modo === "teste"
-      ? { impostor: ui.perspectiva === ui.rodada.impostorId, palavra: ui.rodada.palavra }
-      : ui.sala.privado;
+    var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : ui.sala.privado;
     ui.revelado = true;
     document.getElementById("modal").innerHTML =
       '<div class="modal-fundo"><div class="modal-caixa"><h3>Seu segredo</h3>' +
