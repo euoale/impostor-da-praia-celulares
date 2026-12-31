@@ -138,3 +138,10 @@ input{font-family:inherit;font-size:16px}
 .modal-fundo.tela-cheia .carrossel-personagens .personagem{width:min-content}
 .modal-fundo.tela-cheia .personagem .pnome{overflow-wrap:break-word}
 html,body{background:#bfeef2}
+/* v20 */
+.modal-fundo.tela-cheia .personagem{background:transparent;box-shadow:none}
+.modal-fundo.tela-cheia .personagem .pnome{background:transparent}
+.modal-fundo.tela-cheia .personagem img{height:150px;width:84px;object-fit:contain;background:linear-gradient(180deg,#a8dcf0 0,#dff3f5 55%,#fdf3d8 100%);border-radius:14px}
+.modal-fundo.tela-cheia .carrossel-personagens:last-of-type .personagem img{height:128px;width:102px}
+.modal-fundo.tela-cheia .previa .avatar-grande{height:124px}
+@media(min-width:700px){.modal-fundo.tela-cheia .personagem img{height:200px;width:112px}.modal-fundo.tela-cheia .carrossel-personagens:last-of-type .personagem img{height:170px;width:136px}.modal-fundo.tela-cheia .previa .avatar-grande{height:170px}}

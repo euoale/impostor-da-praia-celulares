@@ -40,3 +40,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v18** — borda de seleção certinha na imagem, sem área lateral sobrando.
 - Carta do impostor sem a linha da categoria.
 - **v19** — cor do topo sincronizada com a tela (continuidade de tela cheia), sem faixa azul.
+- **v20** — cards uniformes com céu completando a imagem, nome sem fundo branco, genéricos menores e inteiros.
