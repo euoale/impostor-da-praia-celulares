@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 10;
+var VERSAO_ATUAL = 11;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -168,8 +168,8 @@ function souAnfitriao() { return ui.modo === "solo" || ui.modo === "teste" || (u
 function meuJogador() { if (ui.modo === "teste") return jogadorPorId(ui.perspectiva); return ui.sala ? jogadorPorId(ui.sala.meuId) : null; }
 function barraPerspectiva() {
   if (ui.modo !== "teste") return "";
-  return '<div class="barra-teste"><span>Sala teste · você é:</span>' + ui.jogadores.map(function (j) {
-    return '<button class="chip-teste' + (j.id === ui.perspectiva ? " ativo" : "") + '" data-action="perspectiva" data-id="' + j.id + '">' + imgAvatar(j) + esc(j.nome) + '</button>';
+  return '<div class="barra-teste">' + ui.jogadores.map(function (j) {
+    return '<button class="chip-teste' + (j.id === ui.perspectiva ? " ativo" : "") + '" data-action="perspectiva" data-id="' + j.id + '" aria-label="' + esc(j.nome) + '">' + imgAvatar(j) + '</button>';
   }).join("") + '</div>';
 }
 function iniciarSalaTeste(escolha) {

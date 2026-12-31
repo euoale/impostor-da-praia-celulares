@@ -100,3 +100,6 @@ input{font-family:inherit;font-size:16px}
 .chip-teste{display:flex;align-items:center;gap:5px;border:2px solid #e5cf9a;background:#fff;border-radius:999px;padding:3px 10px 3px 3px;font:inherit;font-size:13px;font-weight:800;color:#5a6d5e;white-space:nowrap;cursor:pointer}
 .chip-teste img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
 .chip-teste.ativo{border-color:#d96a1e;color:#d96a1e;background:#fff7e8}
+.barra-teste{justify-content:center}
+.chip-teste{padding:2px;border-radius:14px}
+.chip-teste img{width:44px;height:44px;border-radius:12px}

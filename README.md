@@ -29,3 +29,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - Na carta da palavra secreta não aparece mais a categoria (só o impostor vê a categoria).
 - **v9** — offline: tocar na carta mostra a palavra, tocar de novo esconde e já passa pro próximo jogador.
 - **v10** — offline: botão pra voltar pro jogador anterior ver o segredo de novo (também da tela de falar), esconder e passar adiante.
+- **v11** — barra da sala teste só com os desenhos dos avatares, sem nomes.
