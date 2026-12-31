@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 44;
+var VERSAO_ATUAL = 45;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -579,7 +579,9 @@ function telaRevelar() {
         ? segredoHTML(priv.impostor, priv.palavra, priv.categoria)
         : '<p class="dica">Recebendo seu segredo…</p>') +
       (souAnfitriao()
-        ? '<button class="btn" data-action="ir-discussao">Todo mundo viu — começar!</button>'
+        ? (todos
+          ? '<button class="btn" data-action="ir-discussao">Todo mundo viu — começar!</button>'
+          : '<p class="dica">Esperando todo mundo ver o segredo pra começar…</p>')
         : '<p class="dica">Quando todo mundo tiver visto, quem criou a sala começa.</p>') +
     '</div></div>';
 }

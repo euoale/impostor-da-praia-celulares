@@ -66,3 +66,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v42** — formato de prancha corrigido.
 - **v43** — linha das pranchas mais clara.
 - **v44** — brilho da cor de cada prancha.
+- **v45** — começar só quando todos viram.
