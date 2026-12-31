@@ -120,3 +120,13 @@ input{font-family:inherit;font-size:16px}
 .modal-fundo.tela-cheia .previa .avatar-grande{width:min(32vw,132px)}
 .modal-fundo.tela-cheia .carrossel-personagens .personagem{width:118px}
 .modal-fundo.tela-cheia .secao-titulo{margin:10px 0 2px}
+/* v17: sem borda branca, avatar inteiro, dois cards por vez */
+.personagem{padding:0;overflow:hidden;background:#fff}
+.personagem img{border-radius:0;object-fit:contain;background:linear-gradient(180deg,#cdeef5,#fdf3d8)}
+.personagem .pnome{padding:6px 4px 8px;margin-top:0;background:#fff}
+.avatar-grande{object-fit:contain;background:linear-gradient(180deg,#cdeef5,#fdf3d8)}
+.modal-fundo.tela-cheia .carrossel-personagens{padding:6px 2px 10px}
+.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:calc(50% - 6px)}
+@media(min-width:700px){.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:calc(25% - 9px)}}
+.modal-fundo.tela-cheia .previa .avatar-grande{width:min(27vw,112px)}
+.modal-fundo.tela-cheia .personagem img{aspect-ratio:1/1}

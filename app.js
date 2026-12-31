@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 16;
+var VERSAO_ATUAL = 17;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -487,11 +487,11 @@ function segredoHTML(ehImpostor, palavra, categoria) {
       '<span style="font-size:56px">🕵️</span>' +
       '<span class="palavra">Você é o impostor!</span>' +
       '<span class="categoria-nome">Categoria: ' + esc(categoria) + '</span>' +
-      ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma. Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>';
+      (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma. Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>');
   }
   return '<button class="carta-segredo" data-action="revelar-toque">' +
     '<span class="palavra">' + esc(palavra) + '</span>' +
-    ui.modo === "solo" ? '<span class="toque">Guarde segredo! Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>';
+    (ui.modo === "solo" ? '<span class="toque">Guarde segredo! Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>');
 }
 
 function telaRevelar() {
