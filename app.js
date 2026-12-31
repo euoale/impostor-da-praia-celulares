@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 73;
+var VERSAO_ATUAL = 74;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -375,7 +375,24 @@ function renderModal() {
       '</div>' +
     '</div></div>';
   var sel = modal.querySelector(".personagem.selecionado");
-  if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
+  if (sel && ui._scrollCarrossel) {
+    var trilho = sel.closest(".carrossel-personagens");
+    if (trilho) {
+      var de = ui._scrollCarrossel[[].indexOf.call(modal.querySelectorAll(".carrossel-personagens"), trilho)] || 0;
+      trilho.scrollLeft = de;
+      var para = sel.offsetLeft - (trilho.clientWidth - sel.offsetWidth) / 2;
+      var inicio = null;
+      var passo = function (t) {
+        if (!inicio) inicio = t;
+        var k = Math.min(1, (t - inicio) / 1600);
+        var e = 1 - Math.pow(1 - k, 3);
+        trilho.scrollLeft = de + (para - de) * e;
+        if (k < 1) requestAnimationFrame(passo);
+      };
+      requestAnimationFrame(passo);
+    }
+    ui._scrollCarrossel = null;
+  } else if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
   var input = document.getElementById("nome-generico");
   if (input) {
     if (ui.seletor.focarNome) input.focus();
@@ -1248,7 +1265,13 @@ document.addEventListener("click", function (ev) {
   else if (acao === "voltar-lobby") { ui.tela = "lobby"; render(); }
   else if (acao === "sair-sala") { sairSala(); ui.modo = null; ui.tela = "home"; render(); }
 
-  else if (acao === "sel-personagem") { ui.seletor.personagem = id; ui.seletor.focarNome = personagem(id).generico; renderModal(); }
+  else if (acao === "sel-personagem") {
+    ui._scrollCarrossel = {};
+    document.querySelectorAll(".carrossel-personagens").forEach(function (t, i) {
+      t.dataset.trilho = i; ui._scrollCarrossel[i] = t.scrollLeft;
+    });
+    ui.seletor.personagem = id; ui.seletor.focarNome = personagem(id).generico; renderModal();
+  }
   else if (acao === "sel-confirmar") confirmarEscolha();
   else if (acao === "sel-cancelar") fecharModal();
 
