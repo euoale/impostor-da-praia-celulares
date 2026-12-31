@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 3;
+var VERSAO_ATUAL = 4;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -189,8 +189,8 @@ function telaHome() {
       '<h1 class="titulo">Impostor<br>da <span class="praia">Praia</span></h1>' +
       '<p class="subtitulo">Descubra quem é!</p>' +
       '<div class="home-botoes">' +
-        '<button class="btn" data-action="modo-sala">📱 Cada um no seu celular</button>' +
-        '<button class="btn btn-azul" data-action="modo-solo">🔄 Um celular só</button>' +
+        '<button class="btn" data-action="modo-sala">📱 Cada um no seu celular · online</button>' +
+        '<button class="btn btn-azul" data-action="modo-solo">🔄 Um celular só · offline</button>' +
         '<button class="btn btn-claro" data-action="como-jogar">Como jogar</button>' +
       '</div>' +
       '<div class="versao">Impostor da Praia · versão ' + VERSAO_ATUAL + '</div>' +
@@ -288,7 +288,7 @@ function iniciarSolo() {
 }
 function telaSoloSetup() {
   var prontos = ui.soloSlots.filter(Boolean).length;
-  return '<div class="tela tela-areia">' + topo("Um celular só", "voltar-home") +
+  return '<div class="tela tela-areia">' + topo("Um celular só · offline", "voltar-home") +
     '<div class="conteudo">' +
       '<p class="dica">Quantas pessoas vão jogar? Depois toque em cada lugar pra escolher o personagem.</p>' +
       '<div class="stepper"><button data-action="solo-menos" aria-label="Menos">−</button>' +
@@ -584,7 +584,7 @@ function gerarCodigo() {
   return c;
 }
 function telaSalaEntrada() {
-  return '<div class="tela tela-areia">' + topo("Cada um no seu celular", "voltar-home") +
+  return '<div class="tela tela-areia">' + topo("Cada um no seu celular · online", "voltar-home") +
     '<div class="conteudo">' +
       '<div class="cartao texto-centro">' +
         '<p style="font-size:19px;font-weight:800;margin:4px 0">Criar uma sala nova</p>' +
@@ -833,8 +833,8 @@ function abrirComoJogar() {
       '<p>🗣️ Na ordem da tela, cada um fala <strong>uma palavra</strong> ligada à palavra secreta, sem entregar o jogo. O impostor escuta e tenta descobrir qual é a palavra, falando algo que combine sem dar bandeira.</p>' +
       '<p>🗳️ Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se acertarem, o impostor ainda tem <strong>uma chance de adivinhar a palavra</strong>.</p>' +
       '<p>🏆 <strong>Pontos:</strong> se o impostor escapar ou adivinhar a palavra, ele ganha <strong>2 pontos</strong>. Se for descoberto e errar o palpite, cada um dos outros ganha <strong>1 ponto</strong>. Empate na votação: ninguém é acusado e o impostor escapa.</p>' +
-      '<p>📱 <strong>Cada um no seu celular:</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
-      '<p>🔄 <strong>Um celular só:</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
+      '<p>📱 <strong>Cada um no seu celular (online):</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
+      '<p>🔄 <strong>Um celular só (offline):</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
       '<p>🎨 Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome e escolhe uma cor, que pinta um detalhe da roupa dele.</p>' +
     '</div>' +
     '<div class="rodape-acoes"><button class="btn" data-action="fechar-modal">Entendi!</button></div>' +
