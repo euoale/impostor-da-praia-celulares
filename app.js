@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 14;
+var VERSAO_ATUAL = 16;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -210,8 +210,8 @@ function telaHome() {
       '<h1 class="titulo">Impostor<br>da <span class="praia">Praia</span></h1>' +
       '<p class="subtitulo">Descubra quem é!</p>' +
       '<div class="home-botoes">' +
-        '<button class="btn" data-action="modo-sala">Cada um no seu celular · online</button>' +
-        '<button class="btn btn-azul" data-action="modo-solo">Um celular só · offline</button>' +
+        '<button class="btn" data-action="modo-sala">Vários celulares</button>' +
+        '<button class="btn btn-azul" data-action="modo-solo">Um celular</button>' +
         '<button class="btn btn-claro" data-action="como-jogar">Como jogar</button>' +
       '</div>' +
       '<div class="versao">Impostor da Praia · versão ' + VERSAO_ATUAL + '</div>' +
@@ -268,7 +268,7 @@ function renderModal() {
       return '<button class="personagem' + (s.personagem === per.id ? " selecionado" : "") + (oc ? " ocupado" : "") +
         '" data-action="sel-personagem" data-id="' + per.id + '"' + (oc ? " disabled" : "") + '>' +
         '<img src="' + avatarSrc(per.id, per.generico ? s.cor : null, function () { renderModal(); }) + '" alt="">' +
-        '<span class="pnome">' + esc(per.nome) + '</span></button>';
+        (per.generico ? '' : '<span class="pnome">' + esc(per.nome) + '</span>') + '</button>';
     }).join("") + '</div>';
   }
   var turma = PERSONAGENS.filter(function (x) { return !x.generico; });
@@ -280,10 +280,10 @@ function renderModal() {
       '<div class="modal-conteudo">' +
         '<div class="previa">' + imgAvatar(previaJogador, "avatar-grande") +
           '<div class="nome-previa" style="color:' + cor(s.cor).hex + '">' +
-            esc(p.generico ? (s.nome || "Escreva seu nome") : p.nome) + '</div></div>' +
+            esc(p.generico ? (s.nome || "Digite seu nome") : p.nome) + '</div></div>' +
         (p.generico
           ? '<label class="rotulo" for="nome-generico">Seu nome</label>' +
-            '<input id="nome-generico" class="campo" maxlength="20" placeholder="Escreva seu nome" value="' + esc(s.nome) + '" autocomplete="off">'
+            '<input id="nome-generico" class="campo" maxlength="20" placeholder="Digite seu nome" value="' + esc(s.nome) + '" autocomplete="off">'
           : '') +
         '<div class="secao-titulo">Turma da praia <span class="arraste-dica">← arraste pro lado →</span></div>' + grade(turma) +
         '<div class="secao-titulo">Personagens genéricos <span class="arraste-dica">← arraste pro lado →</span></div>' + grade(genericos) +
@@ -296,11 +296,14 @@ function renderModal() {
   var sel = modal.querySelector(".personagem.selecionado");
   if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
   var input = document.getElementById("nome-generico");
-  if (input) input.addEventListener("input", function () {
-    ui.seletor.nome = input.value;
+  if (input) {
+    if (ui.seletor.focarNome) input.focus();
+    input.addEventListener("input", function () {
+    ui.seletor.nome = input.value; ui.seletor.focarNome = false;
     var nomeEl = modal.querySelector(".nome-previa");
-    if (nomeEl) nomeEl.textContent = input.value || "Escreva seu nome";
-  });
+    if (nomeEl) nomeEl.textContent = input.value || "Digite seu nome";
+    });
+  }
 }
 
 /* ---------- um celular só: montagem ---------- */
@@ -314,7 +317,7 @@ function iniciarSolo() {
 }
 function telaSoloSetup() {
   var prontos = ui.soloSlots.filter(Boolean).length;
-  return '<div class="tela tela-areia">' + topo("Um celular só · offline", "voltar-home") +
+  return '<div class="tela tela-areia">' + topo("Um celular", "voltar-home") +
     '<div class="conteudo">' +
       '<p class="dica">Quantas pessoas vão jogar? Depois toque em cada lugar pra escolher o personagem.</p>' +
       '<div class="stepper"><button data-action="solo-menos" aria-label="Menos">−</button>' +
@@ -622,7 +625,7 @@ function gerarCodigo() {
   return c;
 }
 function telaSalaEntrada() {
-  return '<div class="tela tela-areia">' + topo("Cada um no seu celular · online", "voltar-home") +
+  return '<div class="tela tela-areia">' + topo("Vários celulares", "voltar-home") +
     '<div class="conteudo">' +
       '<div class="cartao texto-centro">' +
         '<p style="font-size:19px;font-weight:800;margin:4px 0">Criar uma sala nova</p>' +
@@ -870,8 +873,8 @@ function abrirComoJogar() {
       '<p>🗣️ Na ordem da tela, cada um fala <strong>uma palavra</strong> ligada à palavra secreta, sem entregar o jogo. O impostor escuta e tenta descobrir qual é a palavra, falando algo que combine sem dar bandeira.</p>' +
       '<p>🗳️ Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se acertarem, o impostor ainda tem <strong>uma chance de adivinhar a palavra</strong>.</p>' +
       '<p>🏆 <strong>Pontos:</strong> se o impostor escapar ou adivinhar a palavra, ele ganha <strong>2 pontos</strong>. Se for descoberto e errar o palpite, cada um dos outros ganha <strong>1 ponto</strong>. Empate na votação: ninguém é acusado e o impostor escapa.</p>' +
-      '<p>📱 <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Cada um no seu celular (online):</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
-      '<p>🔄 <strong>Um celular só (offline):</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
+      '<p>📱 <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Vários celulares:</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
+      '<p>🔄 <strong>Um celular:</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
       '<p>🎨 Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome; a cor de cada jogador é sorteada automaticamente e pinta um detalhe da roupa do genérico.</p>' +
     '</div>' +
     '<div class="rodape-acoes"><button class="btn" data-action="fechar-modal">Entendi!</button></div>' +
@@ -909,7 +912,7 @@ document.addEventListener("click", function (ev) {
   else if (acao === "voltar-lobby") { ui.tela = "lobby"; render(); }
   else if (acao === "sair-sala") { sairSala(); ui.modo = null; ui.tela = "home"; render(); }
 
-  else if (acao === "sel-personagem") { ui.seletor.personagem = id; renderModal(); }
+  else if (acao === "sel-personagem") { ui.seletor.personagem = id; ui.seletor.focarNome = personagem(id).generico; renderModal(); }
   else if (acao === "sel-confirmar") confirmarEscolha();
   else if (acao === "sel-cancelar") fecharModal();
 

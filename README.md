@@ -33,3 +33,5 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v12** — escolha de personagem em carrossel: arrasta pro lado e toca pra selecionar (turma e genéricos).
 - **v13** — sem escolha de cor: a cor de cada jogador é sorteada automaticamente (online e offline), sem repetir.
 - **v14** — escolha de personagem em tela cheia, sem a tela de trás aparecendo.
+- **v15** — genéricos sem nome pronto: tocar abre o campo pra digitar o próprio nome, já focado.
+- **v16** — botões da capa: “Vários celulares” e “Um celular”.
