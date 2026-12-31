@@ -39,3 +39,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - Correção: a carta do segredo volta a mostrar a palavra / “Você é o impostor!” com a categoria.
 - **v18** — borda de seleção certinha na imagem, sem área lateral sobrando.
 - Carta do impostor sem a linha da categoria.
+- **v19** — cor do topo sincronizada com a tela (continuidade de tela cheia), sem faixa azul.
