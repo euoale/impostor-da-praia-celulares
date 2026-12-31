@@ -159,3 +159,7 @@ html,body{background:#bfeef2}
 .categoria{padding:14px 6px;font-size:15px;border-radius:16px}
 .categoria .emoji{font-size:30px}
 .home-veu{background:linear-gradient(180deg,#bfeef2 0,rgba(191,238,242,0) 16%,rgba(6,60,70,0) 58%,rgba(255,233,189,.88) 88%,#ffe9bd 100%)}
+.revelar-centro .avatar-grande{width:min(42vw,180px)}
+.revelar-centro .carta-segredo{min-height:190px}
+.revelar-centro{gap:10px}
+.passe-nome{font-size:25px}

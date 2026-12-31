@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 30;
+var VERSAO_ATUAL = 31;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -621,7 +621,6 @@ function telaResultado() {
         (impostor ? imgAvatar(impostor, "avatar-grande") : "") +
         '<p style="font-size:20px;font-weight:900;margin:10px 0 2px">O impostor era ' + esc(impostor ? impostor.nome : "") + '</p>' +
         '<p style="margin:2px 0">A palavra secreta era <strong style="font-size:22px">' + esc(r.palavra) + '</strong></p>' +
-        '<p style="margin:2px 0;color:#5a6d5e">Categoria: ' + esc(r.categoria) + '</p>' +
         (r.palpite != null ? '<p style="margin:2px 0">Palpite do impostor: <strong>' + esc(r.palpite || "—") + '</strong></p>' : '') +
       '</div>' +
       listaOrdem(true) + placarHTML() +
