@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 59;
+var VERSAO_ATUAL = 60;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -996,6 +996,12 @@ function receberAcao(msg) {
     }
   } else if (msg.tipo === "sair") {
     ui.jogadores = ui.jogadores.filter(function (j) { return j.id !== msg.de; });
+    if (ui.rodada && ui.jogadores.length && !jogadorPorId(ui.rodada.impostorId)) {
+      var novo = ui.jogadores[Math.floor(Math.random() * ui.jogadores.length)];
+      ui.rodada.impostorId = novo.id;
+      novo.vezesImpostor = (novo.vezesImpostor || 0) + 1;
+      enviarPrivados();
+    }
     transmitirEstado();
     render();
   }

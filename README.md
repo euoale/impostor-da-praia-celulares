@@ -81,3 +81,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v57** — brilho e som a cada 10s pra quem falta ver/votar.
 - **v58** — trocar voto, brilho e selo embaixo.
 - **v59** — contagem de quem viu sem registros antigos.
+- **v60** — sempre um impostor, mesmo se sair.
