@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 56;
+var VERSAO_ATUAL = 57;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -422,6 +422,17 @@ function todosViram() {
   return ui.rodada && ui.jogadores.length > 0 &&
     ui.jogadores.every(function (j) { return (ui.rodada.viu || {})[j.id]; });
 }
+setInterval(function () {
+  if (!ui.rodada || ui.modo === "solo") return;
+  var meuId = ui.modo === "teste" ? ui.perspectiva : (ui.sala && ui.sala.meuId);
+  if (!meuId) return;
+  var pendente = (ui.fase === "revelar" && !(ui.rodada.viu || {})[meuId]) ||
+                 (ui.fase === "votacao" && !ui.rodada.votos[meuId]);
+  if (!pendente) return;
+  var tela = document.querySelector(".tela");
+  if (tela) { tela.classList.remove("brilha"); void tela.offsetWidth; tela.classList.add("brilha"); }
+  tocarSom();
+}, 10000);
 function conferirTodosViram() {
   if (todosViram() && !ui._brilhou) { ui._brilhou = true; tocarSom(); }
 }
