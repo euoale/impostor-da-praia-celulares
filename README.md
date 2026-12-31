@@ -69,3 +69,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v45** — começar só quando todos viram.
 - **v46** — barra de cima sem tampar avatares; toque pra esconder em linha própria.
 - **v47** — “Todos viram”.
+- **v48** — verifica atualização ao abrir.

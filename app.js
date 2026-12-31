@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 47;
+var VERSAO_ATUAL = 48;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1196,3 +1196,19 @@ document.addEventListener("click", function (ev) {
 })();
 
 window.__impostor = { ui: ui, PERSONAGENS: PERSONAGENS, CORES: CORES, CATEGORIAS: CATEGORIAS, VERSAO_ATUAL: VERSAO_ATUAL, receberAcao: receberAcao, transmitirEstado: transmitirEstado, render: render };
+
+// Verifica se ha versao nova ao abrir e recarrega sozinho.
+(function verificarAtualizacao() {
+  try {
+    if (sessionStorage.getItem("impostor-atualizou") === String(VERSAO_ATUAL)) return;
+    fetch(location.pathname + "?verifica=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var m = html.match(/styles\.css\?v=(\d+)/);
+        if (m && Number(m[1]) > VERSAO_ATUAL) {
+          sessionStorage.setItem("impostor-atualizou", m[1]);
+          location.replace(location.pathname + "?v=" + m[1]);
+        }
+      }).catch(function () {});
+  } catch (e) {}
+})();
