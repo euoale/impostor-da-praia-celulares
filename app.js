@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 6;
+var VERSAO_ATUAL = 7;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -156,15 +156,35 @@ var ui = {
   seletor: null,            // {personagem,cor,nome,aoConfirmar,ocupados}
   sala: null,               // {codigo,meuId,anfitriao,cliente,estado,privado,conectado}
   entradaCodigo: "",
-  palpiteTexto: ""
+  palpiteTexto: "",
+  perspectiva: null // sala teste XXX: jogador que voce esta controlando
 };
 
 function jogadorPorId(id) {
   for (var i = 0; i < ui.jogadores.length; i++) if (ui.jogadores[i].id === id) return ui.jogadores[i];
   return null;
 }
-function souAnfitriao() { return ui.modo === "solo" || (ui.sala && ui.sala.anfitriao); }
-function meuJogador() { return ui.sala ? jogadorPorId(ui.sala.meuId) : null; }
+function souAnfitriao() { return ui.modo === "solo" || ui.modo === "teste" || (ui.sala && ui.sala.anfitriao); }
+function meuJogador() { if (ui.modo === "teste") return jogadorPorId(ui.perspectiva); return ui.sala ? jogadorPorId(ui.sala.meuId) : null; }
+function barraPerspectiva() {
+  if (ui.modo !== "teste") return "";
+  return '<div class="barra-teste"><span>Sala teste · você é:</span>' + ui.jogadores.map(function (j) {
+    return '<button class="chip-teste' + (j.id === ui.perspectiva ? " ativo" : "") + '" data-action="perspectiva" data-id="' + j.id + '">' + imgAvatar(j) + esc(j.nome) + '</button>';
+  }).join("") + '</div>';
+}
+function iniciarSalaTeste(escolha) {
+  var meuId = uid();
+  var turma = embaralhar(PERSONAGENS.filter(function (p) { return !p.generico && p.id !== escolha.personagem; })).slice(0, 5);
+  ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0 }, escolha)].concat(turma.map(function (p, i) {
+    return { id: uid(), nome: p.nome, personagem: p.id, cor: (escolha.cor + i + 1) % CORES.length, pontos: 0, vezesImpostor: 0 };
+  }));
+  ui.sala = { codigo: "XXX", meuId: meuId, anfitriao: true, anfitriaoId: meuId, cliente: null, conectado: true, privado: null, brokerIdx: 0 };
+  ui.modo = "teste";
+  ui.perspectiva = meuId;
+  ui.rodada = null; ui.fase = null;
+  ui.tela = "lobby";
+  render();
+}
 
 function render() {
   var app = document.getElementById("app");
@@ -424,10 +444,10 @@ function telaJogo() {
   if (ui.fase === "revelar") return telaRevelar();
   if (ui.fase === "discussao") {
     var acoes = "";
-    if (ui.modo === "solo") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
+    if (ui.modo === "solo" || ui.modo === "teste") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else if (souAnfitriao()) acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else acoes = '<p class="dica">Quando a turma terminar de falar, quem criou a sala chama a votação.</p>';
-    return '<div class="tela tela-areia">' + topo("Hora de falar", null) +
+    return '<div class="tela tela-areia">' + topo("Hora de falar", null) + barraPerspectiva() +
       '<div class="conteudo">' +
         '<p class="dica">Categoria: <strong>' + esc(r.categoria) + '</strong><br>' +
         'Na ordem abaixo, cada um fala <strong>uma palavra</strong> ligada à palavra secreta. ' +
@@ -475,9 +495,11 @@ function telaRevelar() {
           : '<p class="dica">Só ' + esc(atual.nome) + ' pode olhar agora.</p>') +
       '</div></div>';
   }
-  var priv = ui.sala.privado;
+  var priv = ui.modo === "teste"
+    ? { impostor: ui.perspectiva === r.impostorId, palavra: r.palavra, categoria: r.categoria }
+    : ui.sala.privado;
   var eu = meuJogador();
-  return '<div class="tela tela-areia">' + topo("Seu segredo", null) +
+  return '<div class="tela tela-areia">' + topo("Seu segredo", null) + barraPerspectiva() +
     '<div class="revelar-centro">' +
       (eu ? imgAvatar(eu, "avatar-grande") : "") +
       (priv
@@ -503,14 +525,15 @@ function telaVotacao() {
       '<div class="rodape-acoes"><button class="btn" data-action="confirmar-voto-solo"' +
       (ui.votoSelecionado ? "" : " disabled") + '>Confirmar a acusação</button></div></div>';
   }
-  var meuVoto = r.votos[ui.sala.meuId];
+  var meuIdEfetivo = ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId;
+  var meuVoto = r.votos[meuIdEfetivo];
   var totalVotos = Object.keys(r.votos).length;
-  return '<div class="tela tela-areia">' + topo("Quem é o impostor?", null) +
+  return '<div class="tela tela-areia">' + topo("Quem é o impostor?", null) + barraPerspectiva() +
     '<div class="conteudo"><p class="dica">Vote em quem você acha que é o impostor. ' +
       totalVotos + ' de ' + ui.jogadores.length + ' já votaram.</p>' +
     '<div class="lista-jogadores">' + r.ordem.map(function (id) {
       var j = jogadorPorId(id);
-      var eu = id === ui.sala.meuId;
+      var eu = id === meuIdEfetivo;
       return '<button class="jogador' + (meuVoto === id ? " selecionado" : "") +
         '" data-action="voto-sala" data-id="' + id + '"' + (eu || meuVoto ? " disabled" : "") + '>' +
         imgAvatar(j) + '<span class="nome">' + esc(j.nome) + (eu ? " (você)" : "") + '</span>' +
@@ -523,8 +546,8 @@ function telaVotacao() {
 function telaPalpite() {
   var r = ui.rodada;
   var impostor = jogadorPorId(r.impostorId);
-  var possoPalpitar = ui.modo === "solo" || ui.sala.meuId === r.impostorId;
-  return '<div class="tela tela-areia">' + topo("Descoberto!", null) +
+  var possoPalpitar = ui.modo === "solo" || ui.modo === "teste" || ui.sala.meuId === r.impostorId;
+  return '<div class="tela tela-areia">' + topo("Descoberto!", null) + barraPerspectiva() +
     '<div class="conteudo"><div class="revelar-centro" style="padding-top:18px">' +
       '<div class="resultado-emoji">🕵️</div>' +
       (impostor ? imgAvatar(impostor, "avatar-grande") : "") +
@@ -558,7 +581,7 @@ function telaResultado() {
   } else {
     acoes = '<p class="dica">Esperando quem criou a sala chamar a próxima rodada…</p>';
   }
-  return '<div class="tela tela-areia">' + topo("Resultado", null) +
+  return '<div class="tela tela-areia">' + topo("Resultado", null) + barraPerspectiva() +
     '<div class="conteudo">' +
       '<div class="resultado-emoji">' + (descoberto && !acertou ? "🎉" : "🕵️") + '</div>' +
       '<div class="resultado-titulo">' + esc(titulo) + '</div>' +
@@ -608,13 +631,13 @@ function telaLobby() {
     '<div class="conteudo">' +
       '<p class="dica" style="margin-bottom:0">Código da sala</p>' +
       '<div class="codigo-sala">' + esc(s.codigo) + '</div>' +
-      '<div class="qr-caixa" id="qr"></div>' +
-      '<p class="dica">A turma pode apontar a câmera pro QR Code ou digitar o código.<br>' +
-        (s.conectado ? "🟢 Conectado" : "🟡 Conectando…") + ' · ' + ui.jogadores.length + ' na sala</p>' +
+      (ui.modo === "teste" ? '<p class="dica">🧪 Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<div class="qr-caixa" id="qr"></div>') +
+      (ui.modo === "teste" ? '<p class="dica">' : '<p class="dica">A turma pode apontar a câmera pro QR Code ou digitar o código.<br>') +
+        (ui.modo === "teste" ? "🧪 Sala teste" : (s.conectado ? "🟢 Conectado" : "🟡 Conectando…")) + ' · ' + ui.jogadores.length + ' na sala</p>' +
       '<div class="lista-jogadores">' + ui.jogadores.map(function (j) {
         return '<div class="jogador">' + imgAvatar(j) +
-          '<span class="nome">' + esc(j.nome) + (j.id === s.meuId ? " (você)" : "") + '</span>' +
-          (j.id === s.anfitriaoId ? '<span class="selo">criou a sala</span>' : '') +
+          '<span class="nome">' + esc(j.nome) + (j.id === s.meuId && ui.modo !== "teste" ? " (você)" : "") + '</span>' +
+          (j.id === s.anfitriaoId && ui.modo !== "teste" ? '<span class="selo">criou a sala</span>' : '') +
           '<span class="pontos">' + j.pontos + '</span></div>';
       }).join("") + '</div>' +
       (ui.jogadores.length < MIN_JOGADORES
@@ -628,7 +651,7 @@ function telaLobby() {
 }
 function desenharQR() {
   var el = document.getElementById("qr");
-  if (!el || !ui.sala || typeof qrcode !== "function") return;
+  if (!el || !ui.sala || ui.modo === "teste" || typeof qrcode !== "function") return;
   try {
     var url = location.origin + location.pathname + "#sala=" + ui.sala.codigo;
     var qr = qrcode(0, "M");
@@ -833,7 +856,7 @@ function abrirComoJogar() {
       '<p>🗣️ Na ordem da tela, cada um fala <strong>uma palavra</strong> ligada à palavra secreta, sem entregar o jogo. O impostor escuta e tenta descobrir qual é a palavra, falando algo que combine sem dar bandeira.</p>' +
       '<p>🗳️ Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se acertarem, o impostor ainda tem <strong>uma chance de adivinhar a palavra</strong>.</p>' +
       '<p>🏆 <strong>Pontos:</strong> se o impostor escapar ou adivinhar a palavra, ele ganha <strong>2 pontos</strong>. Se for descoberto e errar o palpite, cada um dos outros ganha <strong>1 ponto</strong>. Empate na votação: ninguém é acusado e o impostor escapa.</p>' +
-      '<p>📱 <strong>Cada um no seu celular (online):</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
+      '<p>📱 <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Cada um no seu celular (online):</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
       '<p>🔄 <strong>Um celular só (offline):</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
       '<p>🎨 Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome e escolhe uma cor, que pinta um detalhe da roupa dele.</p>' +
     '</div>' +
@@ -923,8 +946,19 @@ document.addEventListener("click", function (ev) {
     else finalizarRodada();
     render();
   }
+  else if (acao === "perspectiva") { ui.perspectiva = id; ui.revelado = false; render(); }
   else if (acao === "voto-sala") {
-    if (souAnfitriao()) {
+    if (ui.modo === "teste") {
+      if (!ui.rodada.votos[ui.perspectiva] && id !== ui.perspectiva) {
+        ui.rodada.votos[ui.perspectiva] = id;
+        var faltam = ui.jogadores.filter(function (j) { return !ui.rodada.votos[j.id]; });
+        if (!faltam.length) {
+          apurarVotos();
+          if (ui.fase === "palpite") ui.perspectiva = ui.rodada.impostorId;
+        } else ui.perspectiva = faltam[0].id;
+        render();
+      }
+    } else if (souAnfitriao()) {
       if (!ui.rodada.votos[ui.sala.meuId] && id !== ui.sala.meuId) {
         ui.rodada.votos[ui.sala.meuId] = id;
         if (Object.keys(ui.rodada.votos).length >= ui.jogadores.length) apurarVotos();
@@ -965,7 +999,10 @@ document.addEventListener("click", function (ev) {
     render();
   }
   else if (acao === "encerrar") {
-    if (ui.modo === "sala") {
+    if (ui.modo === "teste") {
+      ui.rodada = null; ui.fase = null; ui.tela = "lobby";
+      render();
+    } else if (ui.modo === "sala") {
       ui.rodada = null; ui.fase = null; ui.tela = "lobby";
       transmitirEstado();
       render();
@@ -985,6 +1022,14 @@ document.addEventListener("click", function (ev) {
   else if (acao === "entrar-sala") {
     var campo = document.getElementById("codigo-entrada");
     var codigo = (campo ? campo.value : "").trim().toUpperCase();
+    if (codigo === "XXX") {
+      ui.entradaCodigo = codigo;
+      abrirSeletor({
+        ocupados: [],
+        aoConfirmar: function (escolha) { iniciarSalaTeste(escolha); }
+      });
+      return;
+    }
     if (codigo.length !== 4) { toast("Digite o código de 4 letras da sala."); return; }
     ui.entradaCodigo = codigo;
     abrirSeletor({

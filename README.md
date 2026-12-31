@@ -23,3 +23,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v4** — botões deixam claro: cada um no seu celular é o modo online; um celular só é o modo offline.
 - **v5** — botões da capa sem ícones, só texto.
 - **v6** — ícone oficial: personagem de óculos espelhados, dedos cruzados e lupa inclinada sobre a interrogação, sem borda branca.
+- **v7** — sala de teste digitando XXX no código: entra sozinho com 5 jogadores da turma e controla todos, trocando de personagem na barra de cima pra ver segredo e votar por cada um.

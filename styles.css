@@ -95,3 +95,8 @@ input{font-family:inherit;font-size:16px}
 .regras p{line-height:1.55;margin:10px 2px;font-size:16px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);background:#173a3f;color:#fff;padding:13px 20px;border-radius:999px;font-weight:800;z-index:80;box-shadow:0 10px 26px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 @media(max-height:640px){.avatar-grande{width:min(44vw,180px)}.carta-segredo{min-height:240px}.titulo{font-size:36px}}
+.barra-teste{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 10px;background:#fff3d6;border-bottom:2px solid #f0d9a0;font-size:13px;font-weight:800;color:#8a6d1f;scrollbar-width:none}
+.barra-teste::-webkit-scrollbar{display:none}
+.chip-teste{display:flex;align-items:center;gap:5px;border:2px solid #e5cf9a;background:#fff;border-radius:999px;padding:3px 10px 3px 3px;font:inherit;font-size:13px;font-weight:800;color:#5a6d5e;white-space:nowrap;cursor:pointer}
+.chip-teste img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
+.chip-teste.ativo{border-color:#d96a1e;color:#d96a1e;background:#fff7e8}
