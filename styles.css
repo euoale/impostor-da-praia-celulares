@@ -163,3 +163,10 @@ html,body{background:#bfeef2}
 .revelar-centro .carta-segredo{min-height:190px}
 .revelar-centro{gap:10px}
 .passe-nome{font-size:25px}
+.quem-viu{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 2px}
+.viu-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.65);border-radius:999px;padding:3px 12px 3px 3px;font-size:14px;font-weight:800;color:#7a8a7d;opacity:.75}
+.viu-chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:center 16%;filter:grayscale(1)}
+.viu-chip.sim{background:#fff;color:#0b5a63;opacity:1;box-shadow:0 2px 8px rgba(90,60,0,.15)}
+.viu-chip.sim img{filter:none}
+@keyframes brilho-borda{0%,100%{box-shadow:inset 0 0 0 4px rgba(255,170,0,.25)}50%{box-shadow:inset 0 0 0 8px rgba(255,170,0,.95),inset 0 0 42px rgba(255,190,40,.75)}}
+.tela.brilha{animation:brilho-borda 1s ease-in-out 4}

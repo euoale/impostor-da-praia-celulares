@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 32;
+var VERSAO_ATUAL = 33;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -395,14 +395,35 @@ function novaRodada(categoriaIdx) {
   ui.rodada = {
     categoria: cat.nome, palavra: palavra, impostorId: impostor.id,
     ordem: embaralhar(ui.jogadores.map(function (j) { return j.id; })),
-    votos: {}, acusadoId: null, palpite: null, empate: false, pontosRodada: {}
+    votos: {}, viu: {}, acusadoId: null, palpite: null, empate: false, pontosRodada: {}
   };
   ui.fase = "revelar";
   ui.revelarIdx = 0;
   ui.revelado = false;
   ui.votoSelecionado = null;
   ui.palpiteTexto = "";
+  ui._brilhou = false;
   ui.tela = "jogo";
+}
+function tocarSom() {
+  try {
+    var ctx = tocarSom.ctx || (tocarSom.ctx = new (window.AudioContext || window.webkitAudioContext)());
+    [880, 1318].forEach(function (f, i) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = "sine";
+      g.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.16);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.5);
+    });
+  } catch (e) {}
+}
+function todosViram() {
+  return ui.rodada && ui.jogadores.length > 0 &&
+    ui.jogadores.every(function (j) { return (ui.rodada.viu || {})[j.id]; });
+}
+function conferirTodosViram() {
+  if (todosViram() && !ui._brilhou) { ui._brilhou = true; tocarSom(); }
 }
 function apurarVotos() {
   var contagem = {};
@@ -529,7 +550,15 @@ function telaRevelar() {
     ? { impostor: ui.perspectiva === r.impostorId, palavra: r.palavra, categoria: r.categoria }
     : ui.sala.privado;
   var eu = meuJogador();
-  return '<div class="tela tela-areia">' + topo("Seu segredo", null) + barraPerspectiva() +
+  var viu = r.viu || {};
+  var todos = todosViram();
+  return '<div class="tela tela-areia' + (todos ? " brilha" : "") + '">' + topo("Seu segredo", null) + barraPerspectiva() +
+    '<div class="quem-viu">' + ui.jogadores.map(function (j) {
+      return '<span class="viu-chip' + (viu[j.id] ? " sim" : "") + '">' + imgAvatar(j) +
+        '<span>' + esc(j.nome) + (viu[j.id] ? " ✓" : "") + '</span></span>';
+    }).join("") + '</div>' +
+    '<p class="dica" style="margin:2px 0">' + (todos ? "Todo mundo já viu! 🎉" :
+      Object.keys(viu).length + " de " + ui.jogadores.length + " já viram o segredo.") + '</p>' +
     '<div class="revelar-centro">' +
       (eu ? imgAvatar(eu, "avatar-grande") : "") +
       (priv
@@ -763,7 +792,7 @@ function estadoPublico() {
     tipo: "estado", anfitriaoId: ui.sala.anfitriaoId,
     jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
     rodada: r ? {
-      categoria: r.categoria, ordem: r.ordem, votos: r.votos,
+      categoria: r.categoria, ordem: r.ordem, votos: r.votos, viu: r.viu || {},
       acusadoId: ui.fase === "palpite" || ui.fase === "resultado" ? r.acusadoId : null,
       empate: r.empate,
       palavra: ui.fase === "resultado" ? r.palavra : null,
@@ -797,9 +826,10 @@ function receberEstado(msg) {
   if (msg.rodada) {
     var anterior = ui.rodada || {};
     ui.rodada = Object.assign({}, anterior, msg.rodada);
-    if (msg.fase === "revelar" && ui.fase !== "revelar") { ui.revelado = false; }
+    if (msg.fase === "revelar" && ui.fase !== "revelar") { ui.revelado = false; ui._brilhou = false; }
     ui.fase = msg.fase;
     ui.tela = "jogo";
+    conferirTodosViram();
   } else {
     ui.rodada = null;
     ui.fase = null;
@@ -843,6 +873,14 @@ function receberAcao(msg) {
     });
     transmitirEstado();
     render();
+  } else if (msg.tipo === "viu" && ui.fase === "revelar") {
+    if (jogadorPorId(msg.de)) {
+      ui.rodada.viu = ui.rodada.viu || {};
+      ui.rodada.viu[msg.de] = true;
+      conferirTodosViram();
+      transmitirEstado();
+      render();
+    }
   } else if (msg.tipo === "votar" && ui.fase === "votacao") {
     if (jogadorPorId(msg.de) && jogadorPorId(msg.alvo) && msg.alvo !== msg.de && !ui.rodada.votos[msg.de]) {
       ui.rodada.votos[msg.de] = msg.alvo;
@@ -986,6 +1024,18 @@ document.addEventListener("click", function (ev) {
       else ui.revelarIdx++;
     } else {
       ui.revelado = !ui.revelado;
+      if (ui.revelado && ui.modo !== "solo" && ui.rodada) {
+        var meuIdViu = ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId;
+        ui.rodada.viu = ui.rodada.viu || {};
+        if (!ui.rodada.viu[meuIdViu]) {
+          ui.rodada.viu[meuIdViu] = true;
+          if (ui.modo === "sala") {
+            if (ui.sala.anfitriao) transmitirEstado();
+            else publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "viu", de: meuIdViu });
+          }
+        }
+        conferirTodosViram();
+      }
     }
     render();
   }
@@ -1120,9 +1170,9 @@ document.addEventListener("click", function (ev) {
   }
 });
 
-/* entrada pelo QR Code: #sala=XXXX */
+/* entrada pelo QR Code: #sala=XXX */
 (function init() {
-  var m = location.hash.match(/sala=([A-Za-z]{4})/);
+  var m = location.hash.match(/sala=([A-Za-z]{3})/);
   if (m) {
     ui.entradaCodigo = m[1].toUpperCase();
     ui.tela = "sala-entrada";
