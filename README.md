@@ -79,3 +79,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v55** — votar por quem faltou em tela própria.
 - **v56** — quem começa, sentido horário em pop-up.
 - **v57** — brilho e som a cada 10s pra quem falta ver/votar.
+- **v58** — trocar voto, brilho e selo embaixo.

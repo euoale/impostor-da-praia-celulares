@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 57;
+var VERSAO_ATUAL = 58;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -644,11 +644,11 @@ function telaVotacao() {
       var j = jogadorPorId(id);
       var eu = id === meuIdEfetivo;
       return '<button class="voto-card' + (meuVoto === id ? " selecionado" : "") + (eu ? " eu" : "") +
-        '" data-action="voto-sala" data-id="' + id + '"' + (eu || meuVoto ? " disabled" : "") + '>' +
+        '" data-action="voto-sala" data-id="' + id + '"' + (eu ? " disabled" : "") + '>' +
         imgAvatar(j) + '<span class="nome">' + esc(j.nome) + (eu ? " (você)" : "") + '</span>' +
         (meuVoto === id ? '<span class="selo">seu voto</span>' : '') + '</button>';
     }).join("") + '</div>' +
-    (meuVoto ? '<p class="dica">Voto registrado! Esperando o resto da turma…</p>' : '') +
+    (meuVoto ? '<p class="dica">Voto registrado! Você pode trocar até a votação encerrar.</p>' : '') +
     (souAnfitriao() ? '<button class="btn" data-action="encerrar-votacao">Encerrar a votação</button>' : '') +
     '<button class="btn btn-claro" style="margin-top:12px" data-action="sair-sala">Sair da sala</button>' +
     '</div></div>';
@@ -975,7 +975,7 @@ function receberAcao(msg) {
       render();
     }
   } else if (msg.tipo === "votar" && ui.fase === "votacao") {
-    if (jogadorPorId(msg.de) && jogadorPorId(msg.alvo) && msg.alvo !== msg.de && !ui.rodada.votos[msg.de]) {
+    if (jogadorPorId(msg.de) && jogadorPorId(msg.alvo) && msg.alvo !== msg.de) {
       ui.rodada.votos[msg.de] = msg.alvo;
       if (Object.keys(ui.rodada.votos).length >= ui.jogadores.length) apurarVotos();
       transmitirEstado();
@@ -1201,7 +1201,7 @@ document.addEventListener("click", function (ev) {
         render();
       }
     } else if (souAnfitriao()) {
-      if (!ui.rodada.votos[ui.sala.meuId] && id !== ui.sala.meuId) {
+      if (id !== ui.sala.meuId) {
         ui.rodada.votos[ui.sala.meuId] = id;
         if (Object.keys(ui.rodada.votos).length >= ui.jogadores.length) apurarVotos();
         transmitirEstado();
