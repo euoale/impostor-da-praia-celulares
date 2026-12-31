@@ -240,3 +240,6 @@ html,body{background:#bfeef2}
 @keyframes frase-acende-azul{0%,10%,16%,100%{color:#4a2c10;text-shadow:none}12%,14%{color:#e0f7ff;text-shadow:0 0 6px #19c2d6,0 0 16px #0b9db5,0 0 30px #087f96,0 0 46px rgba(8,127,150,.85)}}
 .barra-teste{flex:0 0 auto;min-height:64px}
 .barra-teste img{height:52px;width:44px;object-fit:cover}
+.btn{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn::before{pointer-events:none}
+.rodape-acoes{position:relative;z-index:5}
