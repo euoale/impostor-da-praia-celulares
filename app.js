@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 26;
+var VERSAO_ATUAL = 27;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -473,7 +473,7 @@ function telaJogo() {
   if (ui.fase === "discussao") {
     var acoes = "";
     if (ui.modo === "solo") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
-      '<button class="btn btn-claro btn-pequeno" data-action="revelar-anterior">← Alguém esqueceu? Ver o segredo de novo</button>';
+      '<button class="btn btn-claro btn-pequeno" data-action="esqueceu">← Alguém esqueceu? Ver o segredo de novo</button>';
     else if (ui.modo === "teste") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else if (souAnfitriao()) acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else acoes = '<p class="dica">Quando a turma terminar de falar, quem criou a sala chama a votação.</p>';
@@ -500,11 +500,11 @@ function segredoHTML(ehImpostor, palavra, categoria) {
     return '<button class="carta-segredo impostor" data-action="revelar-toque">' +
       '<span style="font-size:56px">🕵️</span>' +
       '<span class="palavra">Você é o impostor!</span>' +
-      (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma. Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>');
+      (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma. Toque de novo pra esconder.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>');
   }
   return '<button class="carta-segredo" data-action="revelar-toque">' +
     '<span class="palavra">' + esc(palavra) + '</span>' +
-    (ui.modo === "solo" ? '<span class="toque">Guarde segredo! Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>');
+    (ui.modo === "solo" ? '<span class="toque">Guarde segredo! Toque de novo pra esconder.</span></button>' : '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>');
 }
 
 function telaRevelar() {
@@ -514,14 +514,14 @@ function telaRevelar() {
     var ultimo = ui.revelarIdx >= r.ordem.length - 1;
     return '<div class="tela tela-areia">' + topo("Segredo", null) +
       '<div class="revelar-centro">' +
-        '<div class="progresso">' + (ui.revelarIdx + 1) + ' de ' + r.ordem.length + '</div>' +
+        (ui.rever ? '' : '<div class="progresso">' + (ui.revelarIdx + 1) + ' de ' + r.ordem.length + '</div>') +
         imgAvatar(atual, "avatar-grande") +
         '<p class="passe-nome">Passe o celular para<br>' + esc(atual.nome) + '</p>' +
         segredoHTML(atual.id === r.impostorId, r.palavra, r.categoria) +
         (ui.revelado
-          ? '<button class="btn" data-action="revelar-proximo">' + (ultimo ? "Todo mundo viu — começar!" : "Esconder e passar adiante") + '</button>'
+          ? '<button class="btn" data-action="revelar-proximo">' + (ui.rever ? "Esconder e voltar" : ultimo ? "Todo mundo viu — começar!" : "Esconder e passar adiante") + '</button>'
           : '<p class="dica">Só ' + esc(atual.nome) + ' pode olhar agora.</p>') +
-        (!ui.revelado && ui.revelarIdx > 0
+        (!ui.revelado && !ui.rever && ui.revelarIdx > 0
           ? '<button class="btn btn-claro btn-pequeno" data-action="revelar-anterior">← Voltar pro anterior (esqueceu a palavra?)</button>'
           : '') +
       '</div></div>';
@@ -952,8 +952,36 @@ document.addEventListener("click", function (ev) {
     if (ui.modo === "sala") { enviarPrivados(); transmitirEstado(); }
     render();
   }
+  else if (acao === "esqueceu") {
+    var modal = document.getElementById("modal");
+    modal.innerHTML =
+      '<div class="modal-fundo"><div class="modal-caixa">' +
+        '<h3>Quem esqueceu?</h3>' +
+        '<p class="dica">Toque na pessoa que vai olhar o segredo de novo.</p>' +
+        '<div class="modal-conteudo"><div class="lista-jogadores">' +
+        ui.rodada.ordem.map(function (jid) {
+          var j = jogadorPorId(jid);
+          return '<button class="jogador" data-action="rever" data-id="' + jid + '">' + imgAvatar(j) +
+            '<span class="nome">' + esc(j.nome) + '</span></button>';
+        }).join("") +
+        '</div></div>' +
+        '<div class="rodape-acoes"><button class="btn btn-claro btn-pequeno" data-action="fechar-modal">Cancelar</button></div>' +
+      '</div></div>';
+  }
+  else if (acao === "rever") {
+    fecharModal();
+    ui.rever = true;
+    ui.revelado = false;
+    ui.revelarIdx = ui.rodada.ordem.indexOf(id);
+    ui.fase = "revelar";
+    render();
+  }
   else if (acao === "revelar-toque") {
-    if (ui.modo === "solo" && ui.revelado) {
+    if (ui.modo === "solo" && ui.revelado && ui.rever) {
+      ui.revelado = false;
+      ui.rever = false;
+      ui.fase = "discussao";
+    } else if (ui.modo === "solo" && ui.revelado) {
       /* offline: tocar de novo esconde e ja passa pro proximo */
       ui.revelado = false;
       if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
@@ -965,7 +993,8 @@ document.addEventListener("click", function (ev) {
   }
   else if (acao === "revelar-proximo") {
     ui.revelado = false;
-    if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
+    if (ui.rever) { ui.rever = false; ui.fase = "discussao"; }
+    else if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
     else ui.revelarIdx++;
     render();
   }
