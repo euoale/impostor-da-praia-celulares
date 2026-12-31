@@ -19,3 +19,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 
 - **v1** — primeira versão completa: os dois modos, sala com código e QR Code, 24 personagens com cores, 8 categorias, votação, palpite do impostor e placar entre rodadas.
 - **v2** — entra a Bete sorriso pra turma (25 personagens).
+- **v3** — capa só com “Descubra quem é!”.

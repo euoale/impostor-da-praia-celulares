@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 2;
+var VERSAO_ATUAL = 3;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -187,7 +187,7 @@ function telaHome() {
     '<div class="home-veu"></div>' +
     '<div class="home-conteudo">' +
       '<h1 class="titulo">Impostor<br>da <span class="praia">Praia</span></h1>' +
-      '<p class="subtitulo">Todo mundo sabe a palavra.<br>Menos um. Descubra quem é!</p>' +
+      '<p class="subtitulo">Descubra quem é!</p>' +
       '<div class="home-botoes">' +
         '<button class="btn" data-action="modo-sala">📱 Cada um no seu celular</button>' +
         '<button class="btn btn-azul" data-action="modo-solo">🔄 Um celular só</button>' +
