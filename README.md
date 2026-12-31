@@ -60,3 +60,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v36** — “Como jogar” menor e discreto na capa.
 - **v37** — sem ordem de fala na tela da discussão.
 - **v38** — hora de falar com avatares em leque.
+- **v39** — resultado sem lista repetida, só o placar.

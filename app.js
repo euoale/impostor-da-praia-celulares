@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 38;
+var VERSAO_ATUAL = 39;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -666,7 +666,7 @@ function telaResultado() {
         '<p style="margin:2px 0">A palavra secreta era <strong style="font-size:22px">' + esc(r.palavra) + '</strong></p>' +
         (r.palpite != null ? '<p style="margin:2px 0">Palpite do impostor: <strong>' + esc(r.palpite || "—") + '</strong></p>' : '') +
       '</div>' +
-      listaOrdem(true) + placarHTML() +
+      placarHTML() +
     '</div><div class="rodape-acoes">' + acoes + '</div></div>';
 }
 
