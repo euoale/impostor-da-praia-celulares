@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 65;
+var VERSAO_ATUAL = 66;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1326,7 +1326,7 @@ document.addEventListener("click", function (ev) {
     var priv = ui.modo === "teste"
       ? { impostor: ui.perspectiva === ui.rodada.impostorId, palavra: ui.rodada.palavra }
       : ui.sala.privado;
-    ui.revelado = false;
+    ui.revelado = true;
     document.getElementById("modal").innerHTML =
       '<div class="modal-fundo"><div class="modal-caixa"><h3>Seu segredo</h3>' +
       (priv ? segredoHTML(priv.impostor, priv.palavra, ui.rodada.categoria) : '<p class="dica">Recebendo seu segredo…</p>') +
