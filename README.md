@@ -44,3 +44,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v21** — recoloração da jovem chanel só na blusinha, sem manchar a pele (prévia aprovada).
 - **v22** — topo da capa na cor do céu da foto, continuidade de tela cheia.
 - **v23** — botões da escolha menores e genéricos inteiros na tela, sem comprometer a turma.
+- **v24** — turma da praia em ordem alfabética na escolha.

@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 23;
+var VERSAO_ATUAL = 24;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -279,7 +279,8 @@ function renderModal() {
         (per.generico ? '' : '<span class="pnome">' + esc(per.nome) + '</span>') + '</button>';
     }).join("") + '</div>';
   }
-  var turma = PERSONAGENS.filter(function (x) { return !x.generico; });
+  var turma = PERSONAGENS.filter(function (x) { return !x.generico; })
+    .sort(function (a, b) { return a.nome.localeCompare(b.nome, "pt-BR"); });
   var genericos = PERSONAGENS.filter(function (x) { return x.generico; });
   var previaJogador = { personagem: s.personagem, cor: s.cor };
   modal.innerHTML =
