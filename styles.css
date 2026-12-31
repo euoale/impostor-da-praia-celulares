@@ -253,3 +253,7 @@ html,body{background:#bfeef2}
 .codigo-grande{font-size:56px;font-weight:900;letter-spacing:8px;color:#0b5a63;text-align:center}
 .codigo-botao{display:block;margin:2px auto 6px;background:rgba(255,255,255,.75);border:2px solid #e5cf9a;color:#0b5a63;font:inherit;font-size:14px;font-weight:700;padding:5px 16px;border-radius:999px;cursor:pointer;touch-action:manipulation}
 .codigo-sala{font-size:54px;font-weight:900;letter-spacing:8px;text-align:center;color:#0b5a63;margin:4px 0;background:none;border:none}
+.quem-viu{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:2px 4px;scrollbar-width:none}
+.quem-viu::-webkit-scrollbar{display:none}
+.viu-chip{flex:0 0 auto;font-size:13px;padding:3px 10px 3px 3px}
+.viu-chip img{width:26px;height:26px}

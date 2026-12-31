@@ -88,3 +88,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v64** — duplicado volta pra escolha com aviso.
 - **v65** — ver palavra de novo na hora de falar.
 - **v67** — quem nao votou, voto confirmado, codigo lobby.
+- **v68** — chips compactos na votacao/segredo.
