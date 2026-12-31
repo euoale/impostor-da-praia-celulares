@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 63;
+var VERSAO_ATUAL = 64;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -932,10 +932,16 @@ function receberPrivado(msg) {
     ui.sala.privado = { impostor: msg.impostor, palavra: msg.palavra, categoria: msg.categoria };
     render();
   } else if (msg.tipo === "recusado") {
-    toast(msg.motivo || "Não deu pra entrar com esse personagem.");
+    var codigo = ui.sala.codigo;
+    toast(msg.motivo || "Esse usuário já foi selecionado. Escolha outro!");
     sairSala();
+    ui.entradaCodigo = codigo;
     ui.tela = "sala-entrada";
     render();
+    abrirSeletor({
+      ocupados: [], online: true,
+      aoConfirmar: function (escolha) { conectarSala(codigo, false, escolha); }
+    });
   }
 }
 function receberAcao(msg) {
