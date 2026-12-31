@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 12;
+var VERSAO_ATUAL = 13;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -175,8 +175,9 @@ function barraPerspectiva() {
 function iniciarSalaTeste(escolha) {
   var meuId = uid();
   var turma = embaralhar(PERSONAGENS.filter(function (p) { return !p.generico && p.id !== escolha.personagem; })).slice(0, 5);
+  var coresTeste = embaralhar(CORES.map(function (_, i) { return i; }).filter(function (i) { return i !== escolha.cor; }));
   ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0 }, escolha)].concat(turma.map(function (p, i) {
-    return { id: uid(), nome: p.nome, personagem: p.id, cor: (escolha.cor + i + 1) % CORES.length, pontos: 0, vezesImpostor: 0 };
+    return { id: uid(), nome: p.nome, personagem: p.id, cor: coresTeste[i], pontos: 0, vezesImpostor: 0 };
   }));
   ui.sala = { codigo: "XXX", meuId: meuId, anfitriao: true, anfitriaoId: meuId, cliente: null, conectado: true, privado: null, brokerIdx: 0 };
   ui.modo = "teste";
@@ -227,20 +228,18 @@ function topo(titulo, voltarAcao) {
 function abrirSeletor(opcoes) {
   ui.seletor = {
     personagem: opcoes.personagem || PERSONAGENS[0].id,
-    cor: opcoes.cor != null ? opcoes.cor : 0,
+    cor: corAleatoria(opcoes.ocupados || []),   // cor sorteada, sem escolha
     nome: opcoes.nome || "",
     ocupados: opcoes.ocupados || [],   // [{personagem,cor}]
-    online: !!opcoes.online,           // online: escolhe personagem, depois a cor
-    passo: 1,
     aoConfirmar: opcoes.aoConfirmar
   };
   renderModal();
 }
-function corLivre(ocupados) {
-  for (var i = 0; i < CORES.length; i++) {
-    if (!ocupados.some(function (o) { return o.cor === i; })) return i;
-  }
-  return 0;
+function corAleatoria(ocupados) {
+  var livres = CORES.map(function (_, i) { return i; })
+    .filter(function (i) { return !ocupados.some(function (o) { return o.cor === i; }); });
+  if (!livres.length) return Math.floor(Math.random() * CORES.length);
+  return livres[Math.floor(Math.random() * livres.length)];
 }
 function corOcupada(corIdx) {
   if (!ui.seletor) return false;
@@ -275,30 +274,6 @@ function renderModal() {
   var turma = PERSONAGENS.filter(function (x) { return !x.generico; });
   var genericos = PERSONAGENS.filter(function (x) { return x.generico; });
   var previaJogador = { personagem: s.personagem, cor: s.cor };
-  if (s.online && s.passo === 2) {
-    modal.innerHTML =
-      '<div class="modal-fundo"><div class="modal-caixa">' +
-        '<h3>Agora escolha sua cor</h3>' +
-        '<div class="modal-conteudo">' +
-          '<div class="previa">' + imgAvatar(previaJogador, "avatar-grande") +
-            '<div class="nome-previa" style="color:' + cor(s.cor).hex + '">' +
-              esc(p.generico ? (s.nome || "Escreva seu nome") : p.nome) + '</div></div>' +
-          '<p class="dica">Cor escolhida: <strong>' + esc(cor(s.cor).nome) + '</strong>. ' +
-          'As cores com ✕ já foram escolhidas por alguém da sala.</p>' +
-          '<div class="paleta">' + CORES.map(function (c, i) {
-            var oc = corOcupada(i);
-            return '<button class="cor' + (s.cor === i ? " selecionada" : "") + (oc ? " ocupada" : "") +
-              '" data-action="sel-cor" data-id="' + i + '" style="background:' + c.hex + '" aria-label="' + esc(c.nome) + (oc ? " (já escolhida)" : "") + '"' +
-              (oc ? " disabled" : "") + '>' + (oc ? "✕" : "") + '</button>';
-          }).join("") + '</div>' +
-        '</div>' +
-        '<div class="rodape-acoes">' +
-          ('<button class="btn" data-action="sel-confirmar">' + (s.online ? "Escolher a cor" : "Confirmar") + '</button>') +
-          '<button class="btn btn-claro btn-pequeno" data-action="sel-voltar">Voltar ao personagem</button>' +
-        '</div>' +
-      '</div></div>';
-    return;
-  }
   modal.innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa">' +
       '<h3>Escolha seu personagem</h3>' +
@@ -310,12 +285,11 @@ function renderModal() {
           ? '<label class="rotulo" for="nome-generico">Seu nome</label>' +
             '<input id="nome-generico" class="campo" maxlength="20" placeholder="Escreva seu nome" value="' + esc(s.nome) + '" autocomplete="off">'
           : '') +
-        (s.online ? '<p class="dica">Depois de escolher o personagem, você escolhe a sua cor.</p>' : '') +
         '<div class="secao-titulo">Turma da praia <span class="arraste-dica">← arraste pro lado →</span></div>' + grade(turma) +
         '<div class="secao-titulo">Personagens genéricos <span class="arraste-dica">← arraste pro lado →</span></div>' + grade(genericos) +
       '</div>' +
       '<div class="rodape-acoes">' +
-        ('<button class="btn" data-action="sel-confirmar">' + (s.online ? "Escolher a cor" : "Confirmar") + '</button>') +
+        '<button class="btn" data-action="sel-confirmar">Confirmar</button>' +
         '<button class="btn btn-claro btn-pequeno" data-action="sel-cancelar">Cancelar</button>' +
       '</div>' +
     '</div></div>';
@@ -841,16 +815,13 @@ function receberAcao(msg) {
     }
     var dados = msg.jogador || {};
     var p = personagem(dados.personagem);
-    var corUsada = ui.jogadores.some(function (j) { return j.cor === dados.cor; });
-    var conflito = corUsada || (!p.generico && ui.jogadores.some(function (j) {
-      return j.personagem === dados.personagem;
-    }));
-    if (conflito) {
+    if (!p.generico && ui.jogadores.some(function (j) { return j.personagem === dados.personagem; })) {
       publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
-        { tipo: "recusado", motivo: corUsada
-          ? "Essa cor já foi escolhida por alguém da sala. Escolha outra cor!"
-          : "Esse personagem já está na sala. Escolha outro!" });
+        { tipo: "recusado", motivo: "Esse personagem já está na sala. Escolha outro!" });
       return;
+    }
+    if (ui.jogadores.some(function (j) { return j.cor === dados.cor; })) {
+      dados.cor = corAleatoria(ui.jogadores);   // cor repetida: sorteia outra
     }
     ui.jogadores.push({
       id: msg.de, nome: String(dados.nome || "Jogador").slice(0, 20),
@@ -901,7 +872,7 @@ function abrirComoJogar() {
       '<p>🏆 <strong>Pontos:</strong> se o impostor escapar ou adivinhar a palavra, ele ganha <strong>2 pontos</strong>. Se for descoberto e errar o palpite, cada um dos outros ganha <strong>1 ponto</strong>. Empate na votação: ninguém é acusado e o impostor escapa.</p>' +
       '<p>📱 <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Cada um no seu celular (online):</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
       '<p>🔄 <strong>Um celular só (offline):</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
-      '<p>🎨 Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome e escolhe uma cor, que pinta um detalhe da roupa dele.</p>' +
+      '<p>🎨 Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome; a cor de cada jogador é sorteada automaticamente e pinta um detalhe da roupa do genérico.</p>' +
     '</div>' +
     '<div class="rodape-acoes"><button class="btn" data-action="fechar-modal">Entendi!</button></div>' +
     '</div></div>';
@@ -913,20 +884,7 @@ function confirmarEscolha() {
   var p = personagem(s.personagem);
   var nome = p.generico ? (s.nome || "").trim() : p.nome;
   if (p.generico && !nome) { toast("Escreva seu nome pra continuar."); return; }
-  if (s.online && s.passo === 1) {
-    if (!p.generico && s.ocupados.some(function (o) { return o.personagem === s.personagem; })) {
-      toast("Esse personagem já foi escolhido."); return;
-    }
-    if (corOcupada(s.cor)) s.cor = corLivre(s.ocupados);
-    s.passo = 2;
-    renderModal();
-    return;
-  }
-  if (s.online) {
-    if (corOcupada(s.cor)) { toast("Essa cor já foi escolhida por alguém da sala."); return; }
-  } else {
-    s.cor = corLivre(s.ocupados);   // offline: cor automatica, uma pra cada um
-  }
+  s.cor = corAleatoria(s.ocupados);   // cor sorteada automaticamente
   if (!p.generico && s.ocupados.some(function (o) { return o.personagem === s.personagem; })) {
     toast("Esse personagem já foi escolhido."); return;
   }
@@ -952,10 +910,8 @@ document.addEventListener("click", function (ev) {
   else if (acao === "sair-sala") { sairSala(); ui.modo = null; ui.tela = "home"; render(); }
 
   else if (acao === "sel-personagem") { ui.seletor.personagem = id; renderModal(); }
-  else if (acao === "sel-cor") { ui.seletor.cor = parseInt(id, 10); renderModal(); }
   else if (acao === "sel-confirmar") confirmarEscolha();
   else if (acao === "sel-cancelar") fecharModal();
-  else if (acao === "sel-voltar") { ui.seletor.passo = 1; renderModal(); }
 
   else if (acao === "solo-menos" || acao === "solo-mais") {
     var nova = ui.soloQtd + (acao === "solo-mais" ? 1 : -1);
