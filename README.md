@@ -59,3 +59,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v35** — lobby só com avatar e pontuação em pts embaixo, sem nome.
 - **v36** — “Como jogar” menor e discreto na capa.
 - **v37** — sem ordem de fala na tela da discussão.
+- **v38** — hora de falar com avatares em leque.

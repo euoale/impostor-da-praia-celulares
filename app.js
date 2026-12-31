@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 37;
+var VERSAO_ATUAL = 38;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -486,6 +486,19 @@ function placarHTML() {
     }).join("") + '</div>';
 }
 
+function lequesHTML() {
+  var porLeque = ui.jogadores.length > 18 ? 9 : 6;
+  var leques = [];
+  for (var k = 0; k < ui.jogadores.length; k += porLeque) leques.push(ui.jogadores.slice(k, k + porLeque));
+  return '<div class="leques">' + leques.map(function (grupo) {
+    return '<div class="leque' + (grupo.length > 6 ? " muitos" : "") + '">' + grupo.map(function (j, i) {
+      var meio = (grupo.length - 1) / 2;
+      var giro = (i - meio) * Math.min(9, 54 / Math.max(1, grupo.length));
+      var sobe = Math.abs(i - meio) * 7;
+      return '<span class="leque-item" style="transform:rotate(' + giro + 'deg) translateY(' + sobe + 'px);z-index:' + (i + 1) + '">' + imgAvatar(j) + '</span>';
+    }).join("") + '</div>';
+  }).join("") + '</div>';
+}
 function telaJogo() {
   var r = ui.rodada;
   if (!r) return telaHome();
@@ -502,6 +515,7 @@ function telaJogo() {
         '<p class="dica">Categoria: <strong>' + esc(r.categoria) + '</strong><br>' +
         'Cada um fala <strong>uma palavra</strong> ligada à palavra secreta. ' +
         'O impostor tenta descobrir qual é sem se entregar!</p>' +
+        lequesHTML() +
       '</div><div class="rodape-acoes">' + acoes + '</div></div>';
   }
   if (ui.fase === "votacao") return telaVotacao();

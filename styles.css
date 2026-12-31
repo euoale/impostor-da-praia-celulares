@@ -195,3 +195,18 @@ html,body{background:#bfeef2}
 .lobby-jogador img{width:74px;height:92px;object-fit:cover;object-position:center 16%;border-radius:16px}
 .lobby-jogador .pts{font-size:15px;font-weight:900;color:#e06a1b}
 .como-jogar-link{display:block;margin:14px auto 0;background:none;border:0;color:#0b5a63;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;opacity:.75;padding:6px 12px}
+.leque{display:flex;justify-content:center;align-items:flex-start;padding:34px 0 10px}
+.leque-item{flex:0 1 auto;margin:0 -14px;transform-origin:50% 130%}
+.leque-item img{width:min(19vw,86px);height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center 16%;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.leque{padding-left:22px;padding-right:22px}
+.leque-item img{width:min(17vw,78px)}
+.leques{display:flex;flex-direction:column;justify-content:center;flex:1;gap:26px;padding:10px 0}
+.tela .conteudo:has(.leques){display:flex;flex-direction:column}
+.leque{padding-top:16px}
+.leque.muitos .leque-item{margin:0 -18px}
+.leque.muitos .leque-item img{width:min(13.5vw,58px)}
+.leque.muitos .leque-item{margin:0 -10px}
+.leque.muitos .leque-item img{width:min(15vw,64px)}
+.leque.muitos{padding-left:26px;padding-right:26px}
+.leque.muitos .leque-item{margin:0 -13px}
+.leque.muitos .leque-item img{width:min(14vw,60px)}
