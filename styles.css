@@ -103,3 +103,12 @@ input{font-family:inherit;font-size:16px}
 .barra-teste{justify-content:center}
 .chip-teste{padding:2px;border-radius:14px}
 .chip-teste img{width:44px;height:44px;border-radius:12px}
+.carrossel-personagens{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;touch-action:pan-x;-webkit-overflow-scrolling:touch;padding:6px 38% 10px;scrollbar-width:none}
+.carrossel-personagens::-webkit-scrollbar{display:none}
+.carrossel-personagens .personagem{flex:0 0 46%;max-width:190px;scroll-snap-align:center}
+.carrossel-personagens .personagem .pnome{font-size:15px}
+.arraste-dica{font-size:13px;font-weight:700;color:#8aa0a3;text-transform:none;letter-spacing:0}
+.carrossel-personagens .personagem{flex:0 0 46%}
+.carrossel-personagens{padding:6px 16px 10px}
+.carrossel-personagens .personagem{flex:none;width:150px}
+@media(min-width:700px){.carrossel-personagens .personagem{width:180px}}

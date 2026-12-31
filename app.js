@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 11;
+var VERSAO_ATUAL = 12;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -264,7 +264,7 @@ function renderModal() {
   var s = ui.seletor;
   var p = personagem(s.personagem);
   function grade(lista) {
-    return '<div class="grade-personagens">' + lista.map(function (per) {
+    return '<div class="carrossel-personagens">' + lista.map(function (per) {
       var oc = ocupado(per.id, s.cor);
       return '<button class="personagem' + (s.personagem === per.id ? " selecionado" : "") + (oc ? " ocupado" : "") +
         '" data-action="sel-personagem" data-id="' + per.id + '"' + (oc ? " disabled" : "") + '>' +
@@ -311,14 +311,16 @@ function renderModal() {
             '<input id="nome-generico" class="campo" maxlength="20" placeholder="Escreva seu nome" value="' + esc(s.nome) + '" autocomplete="off">'
           : '') +
         (s.online ? '<p class="dica">Depois de escolher o personagem, você escolhe a sua cor.</p>' : '') +
-        '<div class="secao-titulo">Turma da praia</div>' + grade(turma) +
-        '<div class="secao-titulo">Personagens genéricos</div>' + grade(genericos) +
+        '<div class="secao-titulo">Turma da praia <span class="arraste-dica">← arraste pro lado →</span></div>' + grade(turma) +
+        '<div class="secao-titulo">Personagens genéricos <span class="arraste-dica">← arraste pro lado →</span></div>' + grade(genericos) +
       '</div>' +
       '<div class="rodape-acoes">' +
         ('<button class="btn" data-action="sel-confirmar">' + (s.online ? "Escolher a cor" : "Confirmar") + '</button>') +
         '<button class="btn btn-claro btn-pequeno" data-action="sel-cancelar">Cancelar</button>' +
       '</div>' +
     '</div></div>';
+  var sel = modal.querySelector(".personagem.selecionado");
+  if (sel) sel.scrollIntoView({ block: "nearest", inline: "center" });
   var input = document.getElementById("nome-generico");
   if (input) input.addEventListener("input", function () {
     ui.seletor.nome = input.value;
