@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 61;
+var VERSAO_ATUAL = 62;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -46,7 +46,7 @@ var CORES = [
   { nome: "Azul", hex: "#4361ee", hue: 230 }, { nome: "Roxo", hex: "#7b2cbf", hue: 274 },
   { nome: "Lilás", hex: "#b388eb", hue: 266 }, { nome: "Rosa-choque", hex: "#ef476f", hue: 340 },
   { nome: "Rosa", hex: "#ff8fab", hue: 344 }, { nome: "Marrom", hex: "#9c6644", hue: 27 },
-  { nome: "Preto", hex: "#2b2d42", hue: 236 }, { nome: "Branco", hex: "#f8f9fa", hue: 210 },
+  { nome: "Preto", hex: "#2b2d42", hue: 236 }, { nome: "Vinho", hex: "#9d0208", hue: 358 },
   { nome: "Cinza", hex: "#8d99ae", hue: 216 }, { nome: "Dourado", hex: "#e0aa3e", hue: 42 },
   { nome: "Coral", hex: "#ff6b5e", hue: 5 }, { nome: "Menta", hex: "#80edc3", hue: 156 }
 ];
