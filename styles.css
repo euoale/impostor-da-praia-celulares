@@ -245,3 +245,5 @@ html,body{background:#bfeef2}
 .rodape-acoes{position:relative;z-index:5}
 .categoria{touch-action:manipulation;cursor:pointer;min-height:92px;-webkit-tap-highlight-color:transparent}
 .grade-categorias{position:relative;z-index:2}
+#aguardando{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:rgba(11,58,66,.94);color:#fff;font-weight:800;font-size:16px;padding:13px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+#aguardando.visivel{opacity:1;transform:translateX(-50%)}

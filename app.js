@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 51;
+var VERSAO_ATUAL = 52;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -796,6 +796,22 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
   }
   ligar();
 }
+function aguardarServidor(texto) {
+  var el = document.getElementById("aguardando");
+  if (!el) { el = document.createElement("div"); el.id = "aguardando"; document.body.appendChild(el); }
+  el.textContent = texto || "Aguardando resposta…";
+  el.classList.add("visivel");
+  clearTimeout(ui._aguardandoTimer);
+  ui._aguardandoTimer = setTimeout(function () {
+    el.classList.remove("visivel");
+    toast("A conexão está fraca. Confira a internet e tente de novo.");
+  }, 10000);
+}
+function pararAguardar() {
+  clearTimeout(ui._aguardandoTimer);
+  var el = document.getElementById("aguardando");
+  if (el) el.classList.remove("visivel");
+}
 function publicar(topico, msg, retido) {
   if (!ui.sala || !ui.sala.cliente) return;
   msg.proto = PROTO;
@@ -836,6 +852,7 @@ function enviarPrivados() {
 }
 function receberEstado(msg) {
   if (!ui.sala || ui.sala.anfitriao) return;
+  pararAguardar();
   ui.sala.anfitriaoId = msg.anfitriaoId;
   ui.jogadores = msg.jogadores || [];
   if (msg.rodada) {
@@ -857,6 +874,7 @@ function receberEstado(msg) {
   render();
 }
 function receberPrivado(msg) {
+  pararAguardar();
   if (msg.tipo === "segredo") {
     ui.sala.privado = { impostor: msg.impostor, palavra: msg.palavra, categoria: msg.categoria };
     render();
@@ -1057,7 +1075,7 @@ document.addEventListener("click", function (ev) {
           ui.rodada.viu[meuIdViu] = true;
           if (ui.modo === "sala") {
             if (ui.sala.anfitriao) transmitirEstado();
-            else publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "viu", de: meuIdViu });
+            else { aguardarServidor(); publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "viu", de: meuIdViu }); }
           }
         }
         conferirTodosViram();
@@ -1117,7 +1135,7 @@ document.addEventListener("click", function (ev) {
       }
     } else {
       ui.rodada.votos[ui.sala.meuId] = id;
-      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "votar", de: ui.sala.meuId, alvo: id });
+      aguardarServidor("Registrando seu voto…"); publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "votar", de: ui.sala.meuId, alvo: id });
       render();
     }
   }
