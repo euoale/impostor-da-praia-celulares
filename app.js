@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 52;
+var VERSAO_ATUAL = 53;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -445,6 +445,19 @@ function apurarVotos() {
     finalizarRodada();
   }
 }
+function encerrarVotacao() {
+  var faltam = ui.jogadores.filter(function (j) { return !ui.rodada.votos[j.id]; });
+  if (!faltam.length) { fecharModal(); apurarVotos(); if (ui.modo === "sala") transmitirEstado(); render(); return; }
+  var pessoa = faltam[0];
+  document.getElementById("modal").innerHTML =
+    '<div class="modal-fundo"><div class="modal-caixa"><h3>Faltou votar</h3>' +
+    '<p class="dica">Quem <b>' + esc(pessoa.nome) + '</b> escolhe? O voto entra como dela.</p>' +
+    '<div class="lista-jogadores">' + ui.jogadores.filter(function (j) { return j.id !== pessoa.id; }).map(function (j) {
+      return '<button class="jogador" data-action="voto-por-ela" data-id="' + pessoa.id + ':' + j.id + '">' + imgAvatar(j) +
+        '<span class="nome">' + esc(j.nome) + '</span></button>';
+    }).join("") + '</div>' +
+    '<button class="btn btn-claro" style="margin-top:12px" data-action="fechar-modal">Cancelar</button></div></div>';
+}
 function finalizarRodada() {
   var r = ui.rodada;
   r.pontosRodada = {};
@@ -616,6 +629,8 @@ function telaVotacao() {
         (meuVoto === id ? '<span class="selo">seu voto</span>' : '') + '</button>';
     }).join("") + '</div>' +
     (meuVoto ? '<p class="dica">Voto registrado! Esperando o resto da turma…</p>' : '') +
+    (souAnfitriao() ? '<button class="btn" data-action="encerrar-votacao">Encerrar a votação</button>' : '') +
+    '<button class="btn btn-claro" style="margin-top:12px" data-action="sair-sala">Sair da sala</button>' +
     '</div></div>';
 }
 
@@ -1206,6 +1221,13 @@ document.addEventListener("click", function (ev) {
         conectarSala(codigo, false, escolha);
       }
     });
+  }
+  else if (acao === "encerrar-votacao") encerrarVotacao();
+  else if (acao === "voto-por-ela") {
+    var partes = id.split(":");
+    ui.rodada.votos[partes[0]] = partes[1];
+    if (ui.modo === "sala") transmitirEstado();
+    encerrarVotacao();
   }
   else if (acao === "lobby-comecar") {
     ui.categoriaSel = null;
