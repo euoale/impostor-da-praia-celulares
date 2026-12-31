@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 13;
+var VERSAO_ATUAL = 14;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -275,7 +275,7 @@ function renderModal() {
   var genericos = PERSONAGENS.filter(function (x) { return x.generico; });
   var previaJogador = { personagem: s.personagem, cor: s.cor };
   modal.innerHTML =
-    '<div class="modal-fundo"><div class="modal-caixa">' +
+    '<div class="modal-fundo tela-cheia"><div class="modal-caixa">' +
       '<h3>Escolha seu personagem</h3>' +
       '<div class="modal-conteudo">' +
         '<div class="previa">' + imgAvatar(previaJogador, "avatar-grande") +

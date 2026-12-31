@@ -112,3 +112,11 @@ input{font-family:inherit;font-size:16px}
 .carrossel-personagens{padding:6px 16px 10px}
 .carrossel-personagens .personagem{flex:none;width:150px}
 @media(min-width:700px){.carrossel-personagens .personagem{width:180px}}
+.modal-fundo.tela-cheia{background:linear-gradient(180deg,#bfeef2 0,#fdf3d8 55%,#ffe9bd 100%);align-items:stretch}
+.modal-fundo.tela-cheia .modal-caixa{max-width:none;max-height:none;height:100dvh;border-radius:0;box-shadow:none;background:transparent;padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.modal-fundo.tela-cheia .previa .avatar-grande{width:min(38vw,160px)}
+.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:132px}
+@media(min-width:700px){.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:170px}.modal-fundo.tela-cheia .previa .avatar-grande{width:190px}}
+.modal-fundo.tela-cheia .previa .avatar-grande{width:min(32vw,132px)}
+.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:118px}
+.modal-fundo.tela-cheia .secao-titulo{margin:10px 0 2px}

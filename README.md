@@ -32,3 +32,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v11** — barra da sala teste só com os desenhos dos avatares, sem nomes.
 - **v12** — escolha de personagem em carrossel: arrasta pro lado e toca pra selecionar (turma e genéricos).
 - **v13** — sem escolha de cor: a cor de cada jogador é sorteada automaticamente (online e offline), sem repetir.
+- **v14** — escolha de personagem em tela cheia, sem a tela de trás aparecendo.
