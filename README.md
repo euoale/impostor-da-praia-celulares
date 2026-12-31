@@ -82,3 +82,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v58** — trocar voto, brilho e selo embaixo.
 - **v59** — contagem de quem viu sem registros antigos.
 - **v60** — sempre um impostor, mesmo se sair.
+- **v61** — personagem duplicado recusado com aviso.

@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 60;
+var VERSAO_ATUAL = 61;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -800,7 +800,13 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
       cliente.subscribe(topicoSala(codigo) + "/acao");
       cliente.subscribe(topicoSala(codigo) + "/jogador/" + meuId);
       if (anfitriao) transmitirEstado();
-      else pedirEntrada();
+      else {
+        pedirEntrada();
+        clearInterval(ui.sala._presencaTimer);
+        ui.sala._presencaTimer = setInterval(function () {
+          if (ui.sala) publicar(topicoSala(codigo) + "/acao", { tipo: "presenca", de: meuId });
+        }, 5000);
+      }
       render();
     });
     cliente.on("message", function (topico, payload) {
@@ -930,6 +936,11 @@ function receberPrivado(msg) {
 }
 function receberAcao(msg) {
   if (!ui.sala || !ui.sala.anfitriao) return;
+  if (msg.tipo === "presenca") {
+    ui._presenca = ui._presenca || {};
+    ui._presenca[msg.de] = Date.now();
+    return;
+  }
   if (msg.tipo === "entrar") {
     if (jogadorPorId(msg.de)) { transmitirEstado(); return; }
     if (ui.jogadores.length >= MAX_JOGADORES) {
@@ -940,6 +951,12 @@ function receberAcao(msg) {
     var dados = msg.jogador || {};
     var p = personagem(dados.personagem);
     var existente = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
+    var ativo = existente && ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 15000);
+    if (existente && !p.generico && ativo) {
+      publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
+        { tipo: "recusado", motivo: "Outra pessoa já escolheu esse personagem. Escolha outro!" });
+      return;
+    }
     if (existente && !p.generico) {
       // voltou pra sala: recupera o lugar, votos e segredo
       var antigo = existente.id;
