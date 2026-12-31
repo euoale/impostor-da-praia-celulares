@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 9;
+var VERSAO_ATUAL = 10;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -479,7 +479,9 @@ function telaJogo() {
   if (ui.fase === "revelar") return telaRevelar();
   if (ui.fase === "discussao") {
     var acoes = "";
-    if (ui.modo === "solo" || ui.modo === "teste") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
+    if (ui.modo === "solo") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
+      '<button class="btn btn-claro btn-pequeno" data-action="revelar-anterior">← Alguém esqueceu? Ver o segredo de novo</button>';
+    else if (ui.modo === "teste") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else if (souAnfitriao()) acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else acoes = '<p class="dica">Quando a turma terminar de falar, quem criou a sala chama a votação.</p>';
     return '<div class="tela tela-areia">' + topo("Hora de falar", null) + barraPerspectiva() +
@@ -527,6 +529,9 @@ function telaRevelar() {
         (ui.revelado
           ? '<button class="btn" data-action="revelar-proximo">' + (ultimo ? "Todo mundo viu — começar!" : "Esconder e passar adiante") + '</button>'
           : '<p class="dica">Só ' + esc(atual.nome) + ' pode olhar agora.</p>') +
+        (!ui.revelado && ui.revelarIdx > 0
+          ? '<button class="btn btn-claro btn-pequeno" data-action="revelar-anterior">← Voltar pro anterior (esqueceu a palavra?)</button>'
+          : '') +
       '</div></div>';
   }
   var priv = ui.modo === "teste"
@@ -988,6 +993,12 @@ document.addEventListener("click", function (ev) {
     ui.revelado = false;
     if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
     else ui.revelarIdx++;
+    render();
+  }
+  else if (acao === "revelar-anterior") {
+    ui.revelado = false;
+    if (ui.fase === "discussao") { ui.fase = "revelar"; ui.revelarIdx = ui.rodada.ordem.length - 1; }
+    else if (ui.revelarIdx > 0) ui.revelarIdx--;
     render();
   }
   else if (acao === "ir-discussao") {
