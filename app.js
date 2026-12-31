@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 53;
+var VERSAO_ATUAL = 54;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -911,6 +911,23 @@ function receberAcao(msg) {
     }
     var dados = msg.jogador || {};
     var p = personagem(dados.personagem);
+    var existente = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
+    if (existente && !p.generico) {
+      // voltou pra sala: recupera o lugar, votos e segredo
+      var antigo = existente.id;
+      existente.id = msg.de;
+      if (ui.rodada) {
+        if (ui.rodada.votos[antigo]) { ui.rodada.votos[msg.de] = ui.rodada.votos[antigo]; delete ui.rodada.votos[antigo]; }
+        if (ui.rodada.viu && ui.rodada.viu[antigo]) { ui.rodada.viu[msg.de] = true; delete ui.rodada.viu[antigo]; }
+        ui.rodada.ordem = ui.rodada.ordem.map(function (id) { return id === antigo ? msg.de : id; });
+        if (ui.rodada.impostorId === antigo) ui.rodada.impostorId = msg.de;
+        if (ui.rodada.acusadoId === antigo) ui.rodada.acusadoId = msg.de;
+        enviarPrivados();
+      }
+      transmitirEstado();
+      render();
+      return;
+    }
     if (!p.generico && ui.jogadores.some(function (j) { return j.personagem === dados.personagem; })) {
       publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
         { tipo: "recusado", motivo: "Esse personagem já está na sala. Escolha outro!" });

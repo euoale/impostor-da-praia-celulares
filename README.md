@@ -75,3 +75,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v51** — segredo retido e reenviado a pedido.
 - **v52** — aguardando resposta do servidor.
 - **v53** — encerrar votação votando por quem faltou; sair da sala.
+- **v54** — voltar pra sala pelo código e personagem.
