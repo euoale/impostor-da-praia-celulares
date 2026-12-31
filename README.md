@@ -27,3 +27,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v8** — categoria “Todas” mistura as palavras de todas as categorias (a categoria sorteada é a que aparece na rodada).
 - **v8** — escolha em duas etapas no online: primeiro o personagem, depois a cor (cor já escolhida por alguém fica bloqueada e a sala recusa cor repetida). No offline a cor é automática, uma pra cada jogador, sem tela de escolha de cor.
 - Na carta da palavra secreta não aparece mais a categoria (só o impostor vê a categoria).
+- **v9** — offline: tocar na carta mostra a palavra, tocar de novo esconde e já passa pro próximo jogador.

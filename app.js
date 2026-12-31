@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 8;
+var VERSAO_ATUAL = 9;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -506,11 +506,11 @@ function segredoHTML(ehImpostor, palavra, categoria) {
       '<span style="font-size:56px">🕵️</span>' +
       '<span class="palavra">Você é o impostor!</span>' +
       '<span class="categoria-nome">Categoria: ' + esc(categoria) + '</span>' +
-      '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>';
+      ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma. Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>';
   }
   return '<button class="carta-segredo" data-action="revelar-toque">' +
     '<span class="palavra">' + esc(palavra) + '</span>' +
-    '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>';
+    ui.modo === "solo" ? '<span class="toque">Guarde segredo! Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>';
 }
 
 function telaRevelar() {
@@ -973,7 +973,17 @@ document.addEventListener("click", function (ev) {
     if (ui.modo === "sala") { enviarPrivados(); transmitirEstado(); }
     render();
   }
-  else if (acao === "revelar-toque") { ui.revelado = !ui.revelado; render(); }
+  else if (acao === "revelar-toque") {
+    if (ui.modo === "solo" && ui.revelado) {
+      /* offline: tocar de novo esconde e ja passa pro proximo */
+      ui.revelado = false;
+      if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
+      else ui.revelarIdx++;
+    } else {
+      ui.revelado = !ui.revelado;
+    }
+    render();
+  }
   else if (acao === "revelar-proximo") {
     ui.revelado = false;
     if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
