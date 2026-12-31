@@ -22,3 +22,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v3** — capa só com “Descubra quem é!”.
 - **v4** — botões deixam claro: cada um no seu celular é o modo online; um celular só é o modo offline.
 - **v5** — botões da capa sem ícones, só texto.
+- **v6** — ícone oficial: personagem de óculos espelhados, dedos cruzados e lupa inclinada sobre a interrogação, sem borda branca.
