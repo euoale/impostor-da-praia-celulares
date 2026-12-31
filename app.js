@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 54;
+var VERSAO_ATUAL = 55;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -448,12 +448,11 @@ function apurarVotos() {
 function encerrarVotacao() {
   var faltam = ui.jogadores.filter(function (j) { return !ui.rodada.votos[j.id]; });
   if (!faltam.length) { fecharModal(); apurarVotos(); if (ui.modo === "sala") transmitirEstado(); render(); return; }
-  var pessoa = faltam[0];
   document.getElementById("modal").innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa"><h3>Faltou votar</h3>' +
-    '<p class="dica">Quem <b>' + esc(pessoa.nome) + '</b> escolhe? O voto entra como dela.</p>' +
-    '<div class="lista-jogadores">' + ui.jogadores.filter(function (j) { return j.id !== pessoa.id; }).map(function (j) {
-      return '<button class="jogador" data-action="voto-por-ela" data-id="' + pessoa.id + ':' + j.id + '">' + imgAvatar(j) +
+    '<p class="dica">Toque no avatar de quem faltou pra votar por ela.</p>' +
+    '<div class="lista-jogadores">' + faltam.map(function (j) {
+      return '<button class="jogador" data-action="votar-por" data-id="' + j.id + '">' + imgAvatar(j) +
         '<span class="nome">' + esc(j.nome) + '</span></button>';
     }).join("") + '</div>' +
     '<button class="btn btn-claro" style="margin-top:12px" data-action="fechar-modal">Cancelar</button></div></div>';
@@ -613,11 +612,12 @@ function telaVotacao() {
       '<div class="rodape-acoes"><button class="btn" data-action="confirmar-voto-solo"' +
       (ui.votoSelecionado ? "" : " disabled") + '>Confirmar a acusação</button></div></div>';
   }
-  var meuIdEfetivo = ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId;
+  var meuIdEfetivo = ui.votandoPor || (ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId);
   var meuVoto = r.votos[meuIdEfetivo];
   var totalVotos = Object.keys(r.votos).length;
-  return '<div class="tela tela-areia">' + topo("Quem é o impostor?", null) + barraPerspectiva() +
-    '<div class="conteudo"><p class="dica">Vote em quem você acha que é o impostor. ' +
+  var porQuem = ui.votandoPor ? jogadorPorId(ui.votandoPor) : null;
+  return '<div class="tela tela-areia">' + topo(porQuem ? "Votando por " + porQuem.nome : "Quem é o impostor?", null) + barraPerspectiva() +
+    '<div class="conteudo"><p class="dica">' + (porQuem ? "Escolha como se fosse " + esc(porQuem.nome) + ". " : "Vote em quem você acha que é o impostor. ") +
       totalVotos + ' de ' + ui.jogadores.length + ' já votaram.</p>' +
     '<div class="grade-votos cols-' + (ui.jogadores.length <= 6 ? 3 : ui.jogadores.length <= 12 ? 4 : 5) +
       (ui.jogadores.length > 15 ? " rolando" : "") + '">' + r.ordem.map(function (id) {
@@ -1148,7 +1148,15 @@ document.addEventListener("click", function (ev) {
   }
   else if (acao === "perspectiva") { ui.perspectiva = id; ui.revelado = false; render(); }
   else if (acao === "voto-sala") {
-    if (ui.modo === "teste") {
+    if (ui.votandoPor) {
+      if (id !== ui.votandoPor) {
+        ui.rodada.votos[ui.votandoPor] = id;
+        ui.votandoPor = null;
+        if (ui.modo === "sala") transmitirEstado();
+        encerrarVotacao();
+        render();
+      }
+    } else if (ui.modo === "teste") {
       if (!ui.rodada.votos[ui.perspectiva] && id !== ui.perspectiva) {
         ui.rodada.votos[ui.perspectiva] = id;
         var faltam = ui.jogadores.filter(function (j) { return !ui.rodada.votos[j.id]; });
@@ -1240,6 +1248,7 @@ document.addEventListener("click", function (ev) {
     });
   }
   else if (acao === "encerrar-votacao") encerrarVotacao();
+  else if (acao === "votar-por") { ui.votandoPor = id; fecharModal(); render(); }
   else if (acao === "voto-por-ela") {
     var partes = id.split(":");
     ui.rodada.votos[partes[0]] = partes[1];
