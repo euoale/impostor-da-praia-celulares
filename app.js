@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 20;
+var VERSAO_ATUAL = 21;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -25,7 +25,7 @@ var PERSONAGENS = [
   { id: "avatar-generico-barba", nome: "De barba", generico: true, detalhe: [178, 205] },
   { id: "avatar-generico-chapeu", nome: "De chapéu", generico: true, detalhe: [34, 66] },
   { id: "avatar-generica-jovem-faixa", nome: "Jovem de faixa", generico: true, detalhe: [318, 352] },
-  { id: "avatar-generica-jovem-chanel", nome: "Jovem chanel", generico: true, detalhe: [8, 34] },
+  { id: "avatar-generica-jovem-chanel", nome: "Jovem chanel", generico: true, detalhe: [8, 26], satMin: 0.65, regiao: [0.36, 0.335, 0.60, 0.50] },
   { id: "avatar-generico-jovem-bone", nome: "Jovem de boné", generico: true, detalhe: [348, 14] },
   { id: "avatar-generico-jovem-loiro", nome: "Jovem loiro", generico: true, detalhe: [176, 202] },
   { id: "avatar-generico-careca-cadeira", nome: "Careca na cadeira", generico: true, detalhe: [200, 232] },
@@ -115,6 +115,12 @@ function avatarSrc(personagemId, corIdx, aoPronto) {
         h = h * 60; if (h < 0) h += 360;
         if (!hueNaFaixa(h, p.detalhe)) continue;
         var s = mx === 0 ? 0 : dif / mx, v = mx;
+        if (p.satMin && s < p.satMin) continue;
+        if (p.regiao) {
+          var px = (i / 4) % c.width, py = Math.floor(i / 4 / c.width);
+          if (px < p.regiao[0] * c.width || px > p.regiao[2] * c.width ||
+              py < p.regiao[1] * c.height || py > p.regiao[3] * c.height) continue;
+        }
         var hh = alvo / 60, f = hh - Math.floor(hh);
         var p1 = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
         var rr, gg, bb;
