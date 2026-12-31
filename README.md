@@ -51,3 +51,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v27** — “alguém esqueceu” abre janela pra escolher a pessoa, que revê o segredo escondido e sai tocando.
 - **v28** — topo da mesma cor em todas as telas; céu da capa desvanece pra essa cor.
 - **v29** — frase do QR Code retirada do lobby.
+- **v30** — frase do lobby e quebra de linha no segredo.
