@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 31;
+var VERSAO_ATUAL = 32;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -421,8 +421,7 @@ function apurarVotos() {
     finalizarRodada();
   } else {
     ui.rodada.acusadoId = vencedores[0];
-    if (ui.rodada.acusadoId === ui.rodada.impostorId) ui.fase = "palpite";
-    else finalizarRodada();
+    finalizarRodada();
   }
 }
 function finalizarRodada() {
@@ -604,7 +603,7 @@ function telaResultado() {
   if (r.empate) { titulo = "Empate na votação!"; texto = "Ninguém foi acusado, e o impostor escapou."; }
   else if (!descoberto) { titulo = "Acusaram a pessoa errada!"; texto = (acusado ? acusado.nome : "") + " não era o impostor."; }
   else if (acertou) { titulo = "O impostor adivinhou!"; texto = "Mesmo descoberto, ele acertou a palavra."; }
-  else { titulo = "A turma venceu!"; texto = "O impostor foi descoberto e não adivinhou a palavra."; }
+  else { titulo = "A turma venceu!"; texto = "O impostor foi descoberto."; }
   var acoes = "";
   if (souAnfitriao()) {
     acoes = '<button class="btn" data-action="nova-rodada">Nova rodada</button>' +
@@ -883,8 +882,8 @@ function abrirComoJogar() {
     '<div class="modal-conteudo regras">' +
       '<p>🏖️ A turma escolhe uma <strong>categoria</strong> e o jogo sorteia uma <strong>palavra secreta</strong>. Todo mundo vê a palavra — menos o <strong>impostor</strong>, que só sabe a categoria.</p>' +
       '<p>🗣️ Na ordem da tela, cada um fala <strong>uma palavra</strong> ligada à palavra secreta, sem entregar o jogo. O impostor escuta e tenta descobrir qual é a palavra, falando algo que combine sem dar bandeira.</p>' +
-      '<p>🗳️ Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se acertarem, o impostor ainda tem <strong>uma chance de adivinhar a palavra</strong>.</p>' +
-      '<p>🏆 <strong>Pontos:</strong> se o impostor escapar ou adivinhar a palavra, ele ganha <strong>2 pontos</strong>. Se for descoberto e errar o palpite, cada um dos outros ganha <strong>1 ponto</strong>. Empate na votação: ninguém é acusado e o impostor escapa.</p>' +
+      '<p>🗳️ Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se votarem na pessoa errada, o impostor vence.</p>' +
+      '<p>🏆 <strong>Pontos:</strong> se a turma votar errado, o impostor ganha <strong>2 pontos</strong>. Se for descoberto, cada um dos outros ganha <strong>1 ponto</strong>. Empate na votação: ninguém é acusado e o impostor escapa.</p>' +
       '<p>📱 <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Vários celulares:</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
       '<p>🔄 <strong>Um celular:</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
       '<p>🎨 Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome; a cor de cada jogador é sorteada automaticamente e pinta um detalhe da roupa do genérico.</p>' +
@@ -1018,8 +1017,7 @@ document.addEventListener("click", function (ev) {
   else if (acao === "confirmar-voto-solo") {
     ui.rodada.acusadoId = ui.votoSelecionado;
     ui.rodada.votos = {};
-    if (ui.rodada.acusadoId === ui.rodada.impostorId) ui.fase = "palpite";
-    else finalizarRodada();
+    finalizarRodada();
     render();
   }
   else if (acao === "perspectiva") { ui.perspectiva = id; ui.revelado = false; render(); }
