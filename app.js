@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 49;
+var VERSAO_ATUAL = 50;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -999,6 +999,11 @@ document.addEventListener("click", function (ev) {
   }
   else if (acao === "categoria") { ui.categoriaSel = parseInt(id, 10); render(); }
   else if (acao === "comecar-rodada") {
+    if (ui._aguardando) return;
+    ui._aguardando = true;
+    alvo.disabled = true;
+    alvo.textContent = "Aguarde…";
+    setTimeout(function () { ui._aguardando = false; }, 1200);
     novaRodada(ui.categoriaSel);
     if (ui.modo === "sala") { enviarPrivados(); transmitirEstado(); }
     render();

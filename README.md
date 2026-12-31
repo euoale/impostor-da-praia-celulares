@@ -71,3 +71,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v47** — “Todos viram”.
 - **v48** — verifica atualização ao abrir.
 - **v49** — toque do botão do lobby reforçado.
+- **v50** — aguarde ao começar e toque das categorias.

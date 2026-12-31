@@ -243,3 +243,5 @@ html,body{background:#bfeef2}
 .btn{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .btn::before{pointer-events:none}
 .rodape-acoes{position:relative;z-index:5}
+.categoria{touch-action:manipulation;cursor:pointer;min-height:92px;-webkit-tap-highlight-color:transparent}
+.grade-categorias{position:relative;z-index:2}
