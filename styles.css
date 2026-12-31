@@ -297,3 +297,6 @@ html,body{background:#bfeef2}
   .tela-categoria .categoria .emoji3d{width:52px;height:52px}
   .tela-categoria .categoria{font-size:17px}
 }
+.viu-chip{padding:3px;position:relative}
+.viu-chip img{width:46px;height:46px}
+.viu-check{position:absolute;right:-2px;bottom:-2px;background:#2a9d5c;color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}

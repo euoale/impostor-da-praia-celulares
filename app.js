@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 75;
+var VERSAO_ATUAL = 76;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -752,7 +752,7 @@ function telaRevelar() {
   return '<div class="tela tela-areia' + (todos ? " brilha" : "") + '">' + topo("Seu segredo", null) + botaoCodigo() + barraPerspectiva() +
     '<div class="quem-viu">' + ui.jogadores.map(function (j) {
       return '<span class="viu-chip' + (viu[j.id] ? " sim" : "") + '">' + imgAvatar(j) +
-        '<span>' + esc(j.nome) + (viu[j.id] ? " ✓" : "") + '</span></span>';
+        (viu[j.id] ? '<span class="viu-check">✓</span>' : '') + '</span>';
     }).join("") + '</div>' +
     '<p class="dica" style="margin:2px 0">' + (todos ? "Todos já viram! " + emojiImg("festa", "emoji-inline") :
       ui.jogadores.filter(function (j) { return viu[j.id]; }).length + " de " + ui.jogadores.length + " já viram o segredo.") + '</p>' +
@@ -791,7 +791,7 @@ function telaVotacao() {
     '<div class="conteudo"><div class="quem-viu">' + ui.jogadores.map(function (j) {
       var votou = !!r.votos[j.id];
       return '<span class="viu-chip' + (votou ? " sim" : "") + '">' + imgAvatar(j) +
-        '<span>' + esc(j.nome) + (votou ? " ✓" : "") + '</span></span>';
+        (votou ? '<span class="viu-check">✓</span>' : '') + '</span>';
     }).join("") + '</div><p class="dica">' + (porQuem ? "Escolha como se fosse " + esc(porQuem.nome) + ". " : "Vote em quem você acha que é o impostor. ") +
       totalVotos + ' de ' + ui.jogadores.length + ' já votaram.</p>' +
     '<div class="grade-votos cols-' + (ui.jogadores.length <= 6 ? 3 : ui.jogadores.length <= 12 ? 4 : 5) +
