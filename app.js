@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 46;
+var VERSAO_ATUAL = 47;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -553,7 +553,7 @@ function telaRevelar() {
         '<p class="passe-nome">Passe o celular para<br>' + esc(atual.nome) + '</p>' +
         segredoHTML(atual.id === r.impostorId, r.palavra, r.categoria) +
         (ui.revelado
-          ? '<button class="btn" data-action="revelar-proximo">' + (ui.rever ? "Esconder e voltar" : ultimo ? "Todo mundo viu — começar!" : "Esconder e passar adiante") + '</button>'
+          ? '<button class="btn" data-action="revelar-proximo">' + (ui.rever ? "Esconder e voltar" : ultimo ? "Todos viram — começar!" : "Esconder e passar adiante") + '</button>'
           : '<p class="dica">Só ' + esc(atual.nome) + ' pode olhar agora.</p>') +
         (!ui.revelado && !ui.rever && ui.revelarIdx > 0
           ? '<button class="btn btn-claro btn-pequeno" data-action="revelar-anterior">← Voltar pro anterior (esqueceu a palavra?)</button>'
@@ -571,7 +571,7 @@ function telaRevelar() {
       return '<span class="viu-chip' + (viu[j.id] ? " sim" : "") + '">' + imgAvatar(j) +
         '<span>' + esc(j.nome) + (viu[j.id] ? " ✓" : "") + '</span></span>';
     }).join("") + '</div>' +
-    '<p class="dica" style="margin:2px 0">' + (todos ? "Todo mundo já viu! 🎉" :
+    '<p class="dica" style="margin:2px 0">' + (todos ? "Todos já viram! 🎉" :
       Object.keys(viu).length + " de " + ui.jogadores.length + " já viram o segredo.") + '</p>' +
     '<div class="revelar-centro">' +
       (eu ? imgAvatar(eu, "avatar-grande") : "") +
@@ -580,7 +580,7 @@ function telaRevelar() {
         : '<p class="dica">Recebendo seu segredo…</p>') +
       (souAnfitriao()
         ? (todos
-          ? '<button class="btn" data-action="ir-discussao">Todo mundo viu — começar!</button>'
+          ? '<button class="btn" data-action="ir-discussao">Todos viram — começar!</button>'
           : '<p class="dica">Esperando todo mundo ver o segredo pra começar…</p>')
         : '<p class="dica">Quando todo mundo tiver visto, quem criou a sala começa.</p>') +
     '</div></div>';
