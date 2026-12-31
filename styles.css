@@ -152,3 +152,6 @@ html,body{background:#bfeef2}
 .modal-fundo.tela-cheia .previa .avatar-grande{height:108px}
 .modal-fundo.tela-cheia .previa .nome-previa{font-size:19px}
 @media(min-width:700px){.modal-fundo.tela-cheia .carrossel-personagens:last-of-type .personagem img{height:150px;width:120px}.modal-fundo.tela-cheia .previa .avatar-grande{height:150px}}
+.fila-escolhidos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:4px 0 14px}
+.fila-escolhidos .escolhido{border:0;background:none;padding:0}
+.fila-escolhidos .escolhido img{width:62px;height:78px;border-radius:16px;object-fit:cover;object-position:center 16%;display:block}

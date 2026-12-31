@@ -45,3 +45,5 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v22** — topo da capa na cor do céu da foto, continuidade de tela cheia.
 - **v23** — botões da escolha menores e genéricos inteiros na tela, sem comprometer a turma.
 - **v24** — turma da praia em ordem alfabética na escolha.
+- **v25** — um celular começa com 3 lugares; escolhidos só com avatar lado a lado no topo, sem nome.
+- Código da sala com 3 letras, só letras.

@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 24;
+var VERSAO_ATUAL = 25;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -318,7 +318,7 @@ function renderModal() {
 /* ---------- um celular só: montagem ---------- */
 function iniciarSolo() {
   ui.modo = "solo";
-  ui.soloQtd = 6;
+  ui.soloQtd = MIN_JOGADORES;
   ui.soloSlots = [];
   for (var i = 0; i < ui.soloQtd; i++) ui.soloSlots.push(null);
   ui.tela = "solo-setup";
@@ -326,19 +326,24 @@ function iniciarSolo() {
 }
 function telaSoloSetup() {
   var prontos = ui.soloSlots.filter(Boolean).length;
+  var escolhidos = ui.soloSlots.map(function (slot, i) { return slot ? { slot: slot, i: i } : null; }).filter(Boolean);
+  var vazios = ui.soloSlots.map(function (slot, i) { return slot ? null : i; }).filter(function (i) { return i != null; });
   return '<div class="tela tela-areia">' + topo("Um celular", "voltar-home") +
     '<div class="conteudo">' +
       '<p class="dica">Quantas pessoas vão jogar? Depois toque em cada lugar pra escolher o personagem.</p>' +
       '<div class="stepper"><button data-action="solo-menos" aria-label="Menos">−</button>' +
       '<div class="num">' + ui.soloQtd + '</div>' +
       '<button data-action="solo-mais" aria-label="Mais">+</button></div>' +
-      '<div class="lista-jogadores">' + ui.soloSlots.map(function (slot, i) {
-        if (!slot) return '<button class="jogador" data-action="solo-escolher" data-id="' + i + '">' +
+      (escolhidos.length
+        ? '<div class="fila-escolhidos">' + escolhidos.map(function (e) {
+            return '<button class="escolhido" data-action="solo-escolher" data-id="' + e.i + '" aria-label="' + esc(e.slot.nome) + '">' +
+              imgAvatar(e.slot) + '</button>';
+          }).join("") + '</div>'
+        : '') +
+      '<div class="lista-jogadores">' + vazios.map(function (i) {
+        return '<button class="jogador" data-action="solo-escolher" data-id="' + i + '">' +
           '<div class="avatar" style="display:flex;align-items:center;justify-content:center;font-size:30px">＋</div>' +
           '<span class="nome">Jogador ' + (i + 1) + ' — escolher</span></button>';
-        return '<button class="jogador" data-action="solo-escolher" data-id="' + i + '">' + imgAvatar(slot) +
-          '<span class="nome">' + esc(slot.nome) + '</span>' +
-          '<span class="selo" style="background:' + cor(slot.cor).hex + '">' + esc(cor(slot.cor).nome) + '</span></button>';
       }).join("") + '</div>' +
     '</div>' +
     '<div class="rodape-acoes"><button class="btn" data-action="solo-comecar"' +
@@ -629,7 +634,7 @@ function topicoSala(codigo) { return "impostor-da-praia/v" + PROTO + "/" + codig
 function gerarCodigo() {
   var letras = "ABCDEFGHJKLMNPQRSTUVWXYZ";
   var c = "";
-  for (var i = 0; i < 4; i++) c += letras[Math.floor(Math.random() * letras.length)];
+  for (var i = 0; i < 3; i++) c += letras[Math.floor(Math.random() * letras.length)];
   return c;
 }
 function telaSalaEntrada() {
@@ -642,8 +647,8 @@ function telaSalaEntrada() {
       '</div>' +
       '<div class="cartao texto-centro">' +
         '<p style="font-size:19px;font-weight:800;margin:4px 0">Entrar numa sala</p>' +
-        '<p class="dica">Digite o código de 4 letras que aparece no celular de quem criou a sala.</p>' +
-        '<input id="codigo-entrada" class="campo texto-centro" maxlength="4" placeholder="CÓDIGO" ' +
+        '<p class="dica">Digite o código de 3 letras que aparece no celular de quem criou a sala.</p>' +
+        '<input id="codigo-entrada" class="campo texto-centro" maxlength="3" placeholder="CÓDIGO" ' +
           'style="text-transform:uppercase;font-size:28px;font-weight:900;letter-spacing:6px" autocomplete="off" value="' + esc(ui.entradaCodigo) + '">' +
         '<div style="height:12px"></div>' +
         '<button class="btn btn-azul" data-action="entrar-sala">Entrar na sala</button>' +
@@ -1073,7 +1078,7 @@ document.addEventListener("click", function (ev) {
       });
       return;
     }
-    if (codigo.length !== 4) { toast("Digite o código de 4 letras da sala."); return; }
+    if (codigo.length !== 3) { toast("Digite o código de 3 letras da sala."); return; }
     ui.entradaCodigo = codigo;
     abrirSeletor({
       ocupados: [], online: true,
