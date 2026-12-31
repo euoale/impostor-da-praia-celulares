@@ -84,3 +84,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v60** — sempre um impostor, mesmo se sair.
 - **v61** — personagem duplicado recusado com aviso.
 - **v62** — sem cor branca na paleta.
+- **v63** — código da sala em todas as telas.

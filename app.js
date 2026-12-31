@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 62;
+var VERSAO_ATUAL = 63;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -172,6 +172,10 @@ function jogadorPorId(id) {
 }
 function souAnfitriao() { return ui.modo === "solo" || ui.modo === "teste" || (ui.sala && ui.sala.anfitriao); }
 function meuJogador() { if (ui.modo === "teste") return jogadorPorId(ui.perspectiva); return ui.sala ? jogadorPorId(ui.sala.meuId) : null; }
+function botaoCodigo() {
+  if (ui.modo !== "sala" || !ui.sala) return "";
+  return '<button class="codigo-sala" data-action="ver-codigo">Código da sala: <strong>' + esc(ui.sala.codigo) + '</strong></button>';
+}
 function barraPerspectiva() {
   if (ui.modo !== "teste") return "";
   return '<div class="barra-teste">' + ui.jogadores.map(function (j) {
@@ -542,7 +546,7 @@ function telaJogo() {
     else if (ui.modo === "teste") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else if (souAnfitriao()) acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
     else acoes = '<p class="dica">Quando a turma terminar de falar, quem criou a sala chama a votação.</p>';
-    return '<div class="tela tela-areia">' + topo("Hora de falar", null) + barraPerspectiva() +
+    return '<div class="tela tela-areia">' + topo("Hora de falar", null) + botaoCodigo() + barraPerspectiva() +
       '<div class="conteudo">' +
         '<p class="dica">Categoria: <strong>' + esc(r.categoria) + '</strong><br>' +
         'Cada um fala <strong>uma palavra</strong> ligada à palavra secreta. ' +
@@ -598,7 +602,7 @@ function telaRevelar() {
   var eu = meuJogador();
   var viu = r.viu || {};
   var todos = todosViram();
-  return '<div class="tela tela-areia' + (todos ? " brilha" : "") + '">' + topo("Seu segredo", null) + barraPerspectiva() +
+  return '<div class="tela tela-areia' + (todos ? " brilha" : "") + '">' + topo("Seu segredo", null) + botaoCodigo() + barraPerspectiva() +
     '<div class="quem-viu">' + ui.jogadores.map(function (j) {
       return '<span class="viu-chip' + (viu[j.id] ? " sim" : "") + '">' + imgAvatar(j) +
         '<span>' + esc(j.nome) + (viu[j.id] ? " ✓" : "") + '</span></span>';
@@ -636,7 +640,7 @@ function telaVotacao() {
   var meuVoto = r.votos[meuIdEfetivo];
   var totalVotos = Object.keys(r.votos).length;
   var porQuem = ui.votandoPor ? jogadorPorId(ui.votandoPor) : null;
-  return '<div class="tela tela-areia">' + topo(porQuem ? "Votando por " + porQuem.nome : "Quem é o impostor?", null) + barraPerspectiva() +
+  return '<div class="tela tela-areia">' + topo(porQuem ? "Votando por " + porQuem.nome : "Quem é o impostor?", null) + botaoCodigo() + barraPerspectiva() +
     '<div class="conteudo"><p class="dica">' + (porQuem ? "Escolha como se fosse " + esc(porQuem.nome) + ". " : "Vote em quem você acha que é o impostor. ") +
       totalVotos + ' de ' + ui.jogadores.length + ' já votaram.</p>' +
     '<div class="grade-votos cols-' + (ui.jogadores.length <= 6 ? 3 : ui.jogadores.length <= 12 ? 4 : 5) +
@@ -1309,6 +1313,15 @@ document.addEventListener("click", function (ev) {
         conectarSala(codigo, false, escolha);
       }
     });
+  }
+  else if (acao === "ver-codigo") {
+    document.getElementById("modal").innerHTML =
+      '<div class="modal-fundo"><div class="modal-caixa"><h3>Código da sala</h3>' +
+      '<div class="codigo-grande">' + esc(ui.sala.codigo) + '</div>' +
+      '<div id="qr-codigo" class="qr"></div>' +
+      '<p class="dica">Quem saiu sem querer digita esse código e escolhe o mesmo personagem pra voltar.</p>' +
+      '<button class="btn" data-action="fechar-modal">Fechar</button></div></div>';
+    desenharQR(document.getElementById("qr-codigo"), ui.sala.codigo);
   }
   else if (acao === "encerrar-votacao") encerrarVotacao();
   else if (acao === "votar-por") { ui.votandoPor = id; fecharModal(); render(); }
