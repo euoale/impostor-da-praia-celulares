@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 40;
+var VERSAO_ATUAL = 41;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -218,8 +218,8 @@ function telaHome() {
       '<h1 class="titulo">Impostor<br>da <span class="praia">Praia</span></h1>' +
       '<p class="subtitulo">Descubra quem é!</p>' +
       '<div class="home-botoes">' +
-        '<button class="btn" data-action="modo-sala">Vários celulares</button>' +
-        '<button class="btn btn-azul" data-action="modo-solo">Um celular</button>' +
+        '<button class="btn" data-action="modo-sala"><span>Vários celulares</span></button>' +
+        '<button class="btn btn-azul" data-action="modo-solo"><span>Um celular</span></button>' +
         '<button class="como-jogar-link" data-action="como-jogar">Como jogar</button>' +
       '</div>' +
       '<div class="versao">Impostor da Praia · versão ' + VERSAO_ATUAL + '</div>' +
