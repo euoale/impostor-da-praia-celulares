@@ -238,3 +238,5 @@ html,body{background:#bfeef2}
 .btn[data-action="modo-solo"] span{animation-name:frase-acende-azul}
 @keyframes frase-acende-vermelho{0%,10%,16%,100%{color:#4a2c10;text-shadow:none}12%,14%{color:#ffe9e0;text-shadow:0 0 6px #ff5a2e,0 0 16px #e83e1f,0 0 30px #d92c0d,0 0 46px rgba(232,62,31,.85)}}
 @keyframes frase-acende-azul{0%,10%,16%,100%{color:#4a2c10;text-shadow:none}12%,14%{color:#e0f7ff;text-shadow:0 0 6px #19c2d6,0 0 16px #0b9db5,0 0 30px #087f96,0 0 46px rgba(8,127,150,.85)}}
+.barra-teste{flex:0 0 auto;min-height:64px}
+.barra-teste img{height:52px;width:44px;object-fit:cover}

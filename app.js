@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 45;
+var VERSAO_ATUAL = 46;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -534,7 +534,7 @@ function segredoHTML(ehImpostor, palavra, categoria) {
     return '<button class="carta-segredo impostor" data-action="revelar-toque">' +
       '<span style="font-size:56px">🕵️</span>' +
       '<span class="palavra">Você é o impostor!</span>' +
-      (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma.<br>Toque de novo pra esconder.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>');
+      (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma.<br>Toque de novo pra esconder.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma.<br>Toque pra esconder.</span></button>');
   }
   return '<button class="carta-segredo" data-action="revelar-toque">' +
     '<span class="palavra">' + esc(palavra) + '</span>' +
