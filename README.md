@@ -13,8 +13,9 @@ Jogo para jogar em turma presencial. Todo mundo sabe a palavra secreta — menos
 
 ## Personagens
 
-A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, Sol da Praia, Fernanda beach, Rê na pose, Lu sei lá, Gi que viaja e Maurício shoven) mais 14 personagens genéricos. Quem escolhe um genérico escreve o próprio nome e escolhe uma cor numa paleta de 20 — a cor pinta um detalhe da roupa do personagem. Dá pra jogar com até 24 pessoas.
+A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, Sol da Praia, Fernanda beach, Rê na pose, Lu sei lá, Gi que viaja e Maurício shoven e Bete sorriso) mais 14 personagens genéricos. Quem escolhe um genérico escreve o próprio nome e escolhe uma cor numa paleta de 20 — a cor pinta um detalhe da roupa do personagem. Dá pra jogar com até 25 pessoas.
 
 ## Versões
 
 - **v1** — primeira versão completa: os dois modos, sala com código e QR Code, 24 personagens com cores, 8 categorias, votação, palpite do impostor e placar entre rodadas.
+- **v2** — entra a Bete sorriso pra turma (25 personagens).

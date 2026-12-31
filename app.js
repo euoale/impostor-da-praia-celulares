@@ -1,8 +1,8 @@
 "use strict";
-var VERSAO_ATUAL = 1;
+var VERSAO_ATUAL = 2;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
-var MAX_JOGADORES = 24;
+var MAX_JOGADORES = 25;
 
 /* Personagens da turma (nome fixo) e genéricos (a pessoa escreve o nome).
    detalhe: faixa de matiz (hue) do detalhe liso da roupa que muda de cor. */
@@ -17,6 +17,7 @@ var PERSONAGENS = [
   { id: "avatar-bolinhas-rosa", nome: "Lu sei lá", generico: false },
   { id: "avatar-short-amarelo", nome: "Gi que viaja", generico: false },
   { id: "avatar-mauricio-shoven", nome: "Maurício shoven", generico: false },
+  { id: "avatar-bete-sorriso", nome: "Bete sorriso", generico: false },
   { id: "avatar-generica-mulher", nome: "Mulher florida", generico: true },
   { id: "avatar-generico-homem", nome: "Homem florido", generico: true },
   { id: "avatar-generica-cacheada", nome: "Cacheada", generico: true, detalhe: [32, 68] },
