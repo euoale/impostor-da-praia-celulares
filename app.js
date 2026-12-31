@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 17;
+var VERSAO_ATUAL = 18;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -267,7 +267,7 @@ function renderModal() {
       var oc = ocupado(per.id, s.cor);
       return '<button class="personagem' + (s.personagem === per.id ? " selecionado" : "") + (oc ? " ocupado" : "") +
         '" data-action="sel-personagem" data-id="' + per.id + '"' + (oc ? " disabled" : "") + '>' +
-        '<img src="' + avatarSrc(per.id, per.generico ? s.cor : null, function () { renderModal(); }) + '" alt="">' +
+        '<img style="aspect-ratio:' + (per.generico ? "4/5" : "9/16") + '" src="' + avatarSrc(per.id, per.generico ? s.cor : null, function () { renderModal(); }) + '" alt="">' +
         (per.generico ? '' : '<span class="pnome">' + esc(per.nome) + '</span>') + '</button>';
     }).join("") + '</div>';
   }
@@ -278,7 +278,7 @@ function renderModal() {
     '<div class="modal-fundo tela-cheia"><div class="modal-caixa">' +
       '<h3>Escolha seu personagem</h3>' +
       '<div class="modal-conteudo">' +
-        '<div class="previa">' + imgAvatar(previaJogador, "avatar-grande") +
+        '<div class="previa"><img class="avatar-grande" style="aspect-ratio:' + (p.generico ? "4/5" : "9/16") + ';border-color:' + cor(s.cor).hex + '" src="' + avatarSrc(s.personagem, p.generico ? s.cor : null, function () { renderModal(); }) + '" alt="">' +
           '<div class="nome-previa" style="color:' + cor(s.cor).hex + '">' +
             esc(p.generico ? (s.nome || "Digite seu nome") : p.nome) + '</div></div>' +
         (p.generico
@@ -486,7 +486,6 @@ function segredoHTML(ehImpostor, palavra, categoria) {
     return '<button class="carta-segredo impostor" data-action="revelar-toque">' +
       '<span style="font-size:56px">🕵️</span>' +
       '<span class="palavra">Você é o impostor!</span>' +
-      '<span class="categoria-nome">Categoria: ' + esc(categoria) + '</span>' +
       (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma. Toque de novo pra esconder e passar adiante.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma. Toque pra esconder.</span></button>');
   }
   return '<button class="carta-segredo" data-action="revelar-toque">' +

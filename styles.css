@@ -130,3 +130,10 @@ input{font-family:inherit;font-size:16px}
 @media(min-width:700px){.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:calc(25% - 9px)}}
 .modal-fundo.tela-cheia .previa .avatar-grande{width:min(27vw,112px)}
 .modal-fundo.tela-cheia .personagem img{aspect-ratio:1/1}
+/* v18: card do tamanho exato da imagem */
+.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:auto}
+.modal-fundo.tela-cheia .personagem img{height:168px;width:auto;object-fit:cover}
+.modal-fundo.tela-cheia .previa .avatar-grande{height:150px;width:auto;object-fit:cover}
+@media(min-width:700px){.modal-fundo.tela-cheia .personagem img{height:210px}.modal-fundo.tela-cheia .previa .avatar-grande{height:190px}}
+.modal-fundo.tela-cheia .carrossel-personagens .personagem{width:min-content}
+.modal-fundo.tela-cheia .personagem .pnome{overflow-wrap:break-word}

@@ -37,3 +37,5 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v16** — botões da capa: “Vários celulares” e “Um celular”.
 - **v17** — escolha de personagem sem borda branca e nenhum avatar cortado (desenho inteiro, dois por vez na fileira).
 - Correção: a carta do segredo volta a mostrar a palavra / “Você é o impostor!” com a categoria.
+- **v18** — borda de seleção certinha na imagem, sem área lateral sobrando.
+- Carta do impostor sem a linha da categoria.
