@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 21;
+var VERSAO_ATUAL = 22;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -205,8 +205,9 @@ function render() {
   app.innerHTML = html;
   if (ui.tela === "lobby") desenharQR();
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", "#bfeef2");
-  document.documentElement.style.backgroundColor = "#bfeef2";
+  var corTopo = ui.tela === "home" ? "#2e7fc0" : "#bfeef2";
+  if (meta) meta.setAttribute("content", corTopo);
+  document.documentElement.style.backgroundColor = corTopo;
 }
 
 function telaHome() {

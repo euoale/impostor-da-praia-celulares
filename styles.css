@@ -145,3 +145,4 @@ html,body{background:#bfeef2}
 .modal-fundo.tela-cheia .carrossel-personagens:last-of-type .personagem img{height:128px;width:102px}
 .modal-fundo.tela-cheia .previa .avatar-grande{height:124px}
 @media(min-width:700px){.modal-fundo.tela-cheia .personagem img{height:200px;width:112px}.modal-fundo.tela-cheia .carrossel-personagens:last-of-type .personagem img{height:170px;width:136px}.modal-fundo.tela-cheia .previa .avatar-grande{height:170px}}
+.home-veu{background:linear-gradient(180deg,rgba(6,60,70,.18) 0,rgba(6,60,70,0) 26%,rgba(6,60,70,0) 58%,rgba(255,233,189,.88) 88%,#ffe9bd 100%)}
