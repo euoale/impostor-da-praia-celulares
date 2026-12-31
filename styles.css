@@ -194,3 +194,4 @@ html,body{background:#bfeef2}
 .lobby-jogador{display:flex;flex-direction:column;align-items:center;gap:3px}
 .lobby-jogador img{width:74px;height:92px;object-fit:cover;object-position:center 16%;border-radius:16px}
 .lobby-jogador .pts{font-size:15px;font-weight:900;color:#e06a1b}
+.como-jogar-link{display:block;margin:14px auto 0;background:none;border:0;color:#0b5a63;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;opacity:.75;padding:6px 12px}

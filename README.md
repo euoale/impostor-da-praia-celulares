@@ -57,3 +57,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v33** — vários celulares: mostra quem já viu o segredo; todos viram, a borda brilha e toca som.
 - **v34** — votação online em grade de avatares que diminui com a turma; acima de 15, desliza.
 - **v35** — lobby só com avatar e pontuação em pts embaixo, sem nome.
+- **v36** — “Como jogar” menor e discreto na capa.
