@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 64;
+var VERSAO_ATUAL = 65;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -544,8 +544,10 @@ function telaJogo() {
     if (ui.modo === "solo") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
       '<button class="btn btn-claro btn-pequeno" data-action="esqueceu">← Alguém esqueceu? Ver o segredo de novo</button>';
     else if (ui.modo === "teste") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
-    else if (souAnfitriao()) acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
-    else acoes = '<p class="dica">Quando a turma terminar de falar, quem criou a sala chama a votação.</p>';
+    else if (souAnfitriao()) acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
+      '<button class="btn btn-claro btn-pequeno" data-action="ver-palavra">Ver a palavra de novo</button>';
+    else acoes = '<p class="dica">Quando a turma terminar de falar, quem criou a sala chama a votação.</p>' +
+      '<button class="btn btn-claro btn-pequeno" data-action="ver-palavra">Ver a palavra de novo</button>';
     return '<div class="tela tela-areia">' + topo("Hora de falar", null) + botaoCodigo() + barraPerspectiva() +
       '<div class="conteudo">' +
         '<p class="dica">Categoria: <strong>' + esc(r.categoria) + '</strong><br>' +
@@ -1319,6 +1321,16 @@ document.addEventListener("click", function (ev) {
         conectarSala(codigo, false, escolha);
       }
     });
+  }
+  else if (acao === "ver-palavra") {
+    var priv = ui.modo === "teste"
+      ? { impostor: ui.perspectiva === ui.rodada.impostorId, palavra: ui.rodada.palavra }
+      : ui.sala.privado;
+    ui.revelado = false;
+    document.getElementById("modal").innerHTML =
+      '<div class="modal-fundo"><div class="modal-caixa"><h3>Seu segredo</h3>' +
+      (priv ? segredoHTML(priv.impostor, priv.palavra, ui.rodada.categoria) : '<p class="dica">Recebendo seu segredo…</p>') +
+      '<button class="btn btn-claro" style="margin-top:12px" data-action="fechar-modal">Fechar</button></div></div>';
   }
   else if (acao === "ver-codigo") {
     document.getElementById("modal").innerHTML =
