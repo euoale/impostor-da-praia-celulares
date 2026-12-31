@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 28;
+var VERSAO_ATUAL = 29;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -663,7 +663,7 @@ function telaLobby() {
       '<p class="dica" style="margin-bottom:0">Código da sala</p>' +
       '<div class="codigo-sala">' + esc(s.codigo) + '</div>' +
       (ui.modo === "teste" ? '<p class="dica">🧪 Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<div class="qr-caixa" id="qr"></div>') +
-      (ui.modo === "teste" ? '<p class="dica">' : '<p class="dica">A turma pode apontar a câmera pro QR Code ou digitar o código.<br>') +
+      '<p class="dica">' +
         (ui.modo === "teste" ? "🧪 Sala teste" : (s.conectado ? "🟢 Conectado" : "🟡 Conectando…")) + ' · ' + ui.jogadores.length + ' na sala</p>' +
       '<div class="lista-jogadores">' + ui.jogadores.map(function (j) {
         return '<div class="jogador">' + imgAvatar(j) +
