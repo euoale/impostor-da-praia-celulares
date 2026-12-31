@@ -21,3 +21,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v2** — entra a Bete sorriso pra turma (25 personagens).
 - **v3** — capa só com “Descubra quem é!”.
 - **v4** — botões deixam claro: cada um no seu celular é o modo online; um celular só é o modo offline.
+- **v5** — botões da capa sem ícones, só texto.
