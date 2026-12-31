@@ -47,3 +47,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v24** — turma da praia em ordem alfabética na escolha.
 - **v25** — um celular começa com 3 lugares; escolhidos só com avatar lado a lado no topo, sem nome.
 - Código da sala com 3 letras, só letras.
+- **v26** — blocos de categoria menores, todas cabendo na tela.

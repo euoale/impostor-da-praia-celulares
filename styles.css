@@ -155,3 +155,6 @@ html,body{background:#bfeef2}
 .fila-escolhidos{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:4px 0 14px}
 .fila-escolhidos .escolhido{border:0;background:none;padding:0}
 .fila-escolhidos .escolhido img{width:62px;height:78px;border-radius:16px;object-fit:cover;object-position:center 16%;display:block}
+.grade-categorias{grid-template-columns:repeat(3,1fr);gap:10px}
+.categoria{padding:14px 6px;font-size:15px;border-radius:16px}
+.categoria .emoji{font-size:30px}
