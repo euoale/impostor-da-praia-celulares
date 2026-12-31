@@ -77,3 +77,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v53** — encerrar votação votando por quem faltou; sair da sala.
 - **v54** — voltar pra sala pelo código e personagem.
 - **v55** — votar por quem faltou em tela própria.
+- **v56** — quem começa, sentido horário em pop-up.

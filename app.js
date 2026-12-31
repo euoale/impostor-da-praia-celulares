@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 55;
+var VERSAO_ATUAL = 56;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -445,6 +445,15 @@ function apurarVotos() {
     finalizarRodada();
   }
 }
+function mostrarQuemComeca() {
+  var j = ui.rodada && ui.rodada.comecaId ? jogadorPorId(ui.rodada.comecaId) : null;
+  if (!j) return;
+  document.getElementById("modal").innerHTML =
+    '<div class="modal-fundo"><div class="modal-caixa"><h3>' + esc(j.nome) + ' começa!</h3>' +
+    imgAvatar(j, "avatar-grande") +
+    '<p class="dica">Depois segue no <strong>sentido horário</strong>. ↻</p>' +
+    '<button class="btn" data-action="fechar-modal">Vamos lá!</button></div></div>';
+}
 function encerrarVotacao() {
   var faltam = ui.jogadores.filter(function (j) { return !ui.rodada.votos[j.id]; });
   if (!faltam.length) { fecharModal(); apurarVotos(); if (ui.modo === "sala") transmitirEstado(); render(); return; }
@@ -838,7 +847,7 @@ function estadoPublico() {
     tipo: "estado", anfitriaoId: ui.sala.anfitriaoId,
     jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
     rodada: r ? {
-      categoria: r.categoria, ordem: r.ordem, votos: r.votos, viu: r.viu || {},
+      categoria: r.categoria, ordem: r.ordem, votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
       acusadoId: ui.fase === "palpite" || ui.fase === "resultado" ? r.acusadoId : null,
       empate: r.empate,
       palavra: ui.fase === "resultado" ? r.palavra : null,
@@ -874,9 +883,11 @@ function receberEstado(msg) {
     var anterior = ui.rodada || {};
     ui.rodada = Object.assign({}, anterior, msg.rodada);
     if (msg.fase === "revelar" && ui.fase !== "revelar") { ui.revelado = false; ui._brilhou = false; }
+    var entrouDiscussao = msg.fase === "discussao" && ui.fase !== "discussao";
     ui.fase = msg.fase;
     ui.tela = "jogo";
     conferirTodosViram();
+    if (entrouDiscussao) setTimeout(mostrarQuemComeca, 50);
     if (msg.fase === "revelar" && !ui.sala.privado) {
       publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "pedir-segredo", de: ui.sala.meuId });
     }
@@ -1129,9 +1140,21 @@ document.addEventListener("click", function (ev) {
     render();
   }
   else if (acao === "ir-discussao") {
+    document.getElementById("modal").innerHTML =
+      '<div class="modal-fundo"><div class="modal-caixa"><h3>Quem começa?</h3>' +
+      '<p class="dica">Toque no avatar de quem fala primeiro. Depois segue no sentido horário.</p>' +
+      '<div class="lista-jogadores">' + ui.jogadores.map(function (j) {
+        return '<button class="jogador" data-action="quem-comeca" data-id="' + j.id + '">' + imgAvatar(j) +
+          '<span class="nome">' + esc(j.nome) + '</span></button>';
+      }).join("") + '</div></div></div>';
+  }
+  else if (acao === "quem-comeca") {
+    ui.rodada.comecaId = id;
     ui.fase = "discussao";
+    fecharModal();
     if (ui.modo === "sala") transmitirEstado();
     render();
+    mostrarQuemComeca();
   }
   else if (acao === "ir-votacao") {
     ui.fase = "votacao";
