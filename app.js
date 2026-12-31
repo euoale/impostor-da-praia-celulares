@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 71;
+var VERSAO_ATUAL = 72;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -214,6 +214,9 @@ function render() {
   document.documentElement.style.backgroundColor = corTopo;
 }
 
+function ultimaSala() {
+  try { return JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null"); } catch (e) { return null; }
+}
 function telaHome() {
   return '<div class="tela">' +
     '<div class="home-bg" style="background-image:url(' + (window.AVATARES || {})._fundo + ')"></div>' +
@@ -224,6 +227,7 @@ function telaHome() {
       '<div class="home-botoes">' +
         '<button class="btn" data-action="modo-sala"><span>Vários celulares</span></button>' +
         '<button class="btn btn-azul" data-action="modo-solo"><span>Um celular</span></button>' +
+        (ultimaSala() ? '<button class="btn" data-action="voltar-sala"><span>Voltar para a sala ' + esc(ultimaSala().codigo) + '</span></button>' : '') +
         '<button class="como-jogar-link" data-action="como-jogar">Como jogar</button>' +
       '</div>' +
       '<div class="versao">Impostor da Praia · versão ' + VERSAO_ATUAL + '</div>' +
@@ -789,6 +793,7 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
     cliente: null, conectado: false, privado: null, brokerIdx: 0
   };
   ui.modo = "sala";
+  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao })); } catch (e) {}
   if (anfitriao) {
     ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0 }, meuJogadorDados)];
   } else {

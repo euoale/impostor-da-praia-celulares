@@ -90,3 +90,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v67** — quem nao votou, voto confirmado, codigo lobby.
 - **v68** — chips compactos na votacao/segredo.
 - **v70** — avatar centralizado sem faixa branca.
+- **v72** — voltar para a sala na tela inicial.
