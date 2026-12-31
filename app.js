@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 74;
+var VERSAO_ATUAL = 75;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -379,6 +379,7 @@ function renderModal() {
     var trilho = sel.closest(".carrossel-personagens");
     if (trilho) {
       var de = ui._scrollCarrossel[[].indexOf.call(modal.querySelectorAll(".carrossel-personagens"), trilho)] || 0;
+      trilho.style.scrollSnapType = "none";
       trilho.scrollLeft = de;
       var para = sel.offsetLeft - (trilho.clientWidth - sel.offsetWidth) / 2;
       var inicio = null;
@@ -387,7 +388,7 @@ function renderModal() {
         var k = Math.min(1, (t - inicio) / 1600);
         var e = 1 - Math.pow(1 - k, 3);
         trilho.scrollLeft = de + (para - de) * e;
-        if (k < 1) requestAnimationFrame(passo);
+        if (k < 1) requestAnimationFrame(passo); else trilho.style.scrollSnapType = "";
       };
       requestAnimationFrame(passo);
     }
