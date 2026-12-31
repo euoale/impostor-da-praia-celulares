@@ -234,3 +234,7 @@ html,body{background:#bfeef2}
 .btn{border-radius:50%/50%;border-left:0;border-right:0}
 .btn-claro,.btn[data-action="modo-solo"]{border-radius:50%/50%}
 .btn::before{background:rgba(190,150,95,.22);height:3px}
+.btn[data-action="modo-sala"] span{animation-name:frase-acende-vermelho}
+.btn[data-action="modo-solo"] span{animation-name:frase-acende-azul}
+@keyframes frase-acende-vermelho{0%,10%,16%,100%{color:#4a2c10;text-shadow:none}12%,14%{color:#ffe9e0;text-shadow:0 0 6px #ff5a2e,0 0 16px #e83e1f,0 0 30px #d92c0d,0 0 46px rgba(232,62,31,.85)}}
+@keyframes frase-acende-azul{0%,10%,16%,100%{color:#4a2c10;text-shadow:none}12%,14%{color:#e0f7ff;text-shadow:0 0 6px #19c2d6,0 0 16px #0b9db5,0 0 30px #087f96,0 0 46px rgba(8,127,150,.85)}}

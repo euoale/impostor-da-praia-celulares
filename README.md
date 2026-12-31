@@ -65,3 +65,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v41** — pranchas elaboradas cor de areia, opostas, frase acende a cada 10s com pausa de 1min.
 - **v42** — formato de prancha corrigido.
 - **v43** — linha das pranchas mais clara.
+- **v44** — brilho da cor de cada prancha.
