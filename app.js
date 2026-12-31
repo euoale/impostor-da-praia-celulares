@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 50;
+var VERSAO_ATUAL = 51;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -827,7 +827,7 @@ function enviarPrivados() {
     publicar(topicoSala(ui.sala.codigo) + "/jogador/" + j.id, {
       tipo: "segredo", impostor: j.id === r.impostorId,
       palavra: j.id === r.impostorId ? null : r.palavra, categoria: r.categoria
-    });
+    }, true);
   });
   ui.sala.privado = {
     impostor: ui.sala.meuId === r.impostorId,
@@ -845,7 +845,11 @@ function receberEstado(msg) {
     ui.fase = msg.fase;
     ui.tela = "jogo";
     conferirTodosViram();
+    if (msg.fase === "revelar" && !ui.sala.privado) {
+      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "pedir-segredo", de: ui.sala.meuId });
+    }
   } else {
+    ui.sala.privado = null;
     ui.rodada = null;
     ui.fase = null;
     ui.tela = "lobby";
@@ -888,6 +892,8 @@ function receberAcao(msg) {
     });
     transmitirEstado();
     render();
+  } else if (msg.tipo === "pedir-segredo" && ui.rodada) {
+    enviarPrivados();
   } else if (msg.tipo === "viu" && ui.fase === "revelar") {
     if (jogadorPorId(msg.de)) {
       ui.rodada.viu = ui.rodada.viu || {};

@@ -72,3 +72,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v48** — verifica atualização ao abrir.
 - **v49** — toque do botão do lobby reforçado.
 - **v50** — aguarde ao começar e toque das categorias.
+- **v51** — segredo retido e reenviado a pedido.
