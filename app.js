@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 34;
+var VERSAO_ATUAL = 35;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -693,11 +693,9 @@ function telaLobby() {
       (ui.modo === "teste" ? '<p class="dica">🧪 Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<div class="qr-caixa" id="qr"></div>') +
       '<p class="dica">' +
         (ui.modo === "teste" ? "🧪 Sala teste" : (s.conectado ? "🟢 Conectado" : "🟡 Conectando…")) + ' · ' + ui.jogadores.length + ' na sala</p>' +
-      '<div class="lista-jogadores">' + ui.jogadores.map(function (j) {
-        return '<div class="jogador">' + imgAvatar(j) +
-          '<span class="nome">' + esc(j.nome) + (j.id === s.meuId && ui.modo !== "teste" ? " (você)" : "") + '</span>' +
-          (j.id === s.anfitriaoId && ui.modo !== "teste" ? '<span class="selo">criou a sala</span>' : '') +
-          '<span class="pontos">' + j.pontos + '</span></div>';
+      '<div class="grade-lobby">' + ui.jogadores.map(function (j) {
+        return '<div class="lobby-jogador">' + imgAvatar(j) +
+          '<span class="pts">' + j.pontos + ' pts</span></div>';
       }).join("") + '</div>' +
       (ui.jogadores.length < MIN_JOGADORES
         ? '<p class="dica">É preciso pelo menos três pessoas para começar.</p>' : '') +
