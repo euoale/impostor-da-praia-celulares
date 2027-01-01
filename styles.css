@@ -464,3 +464,12 @@ html,body{background:#bfeef2}
 .btn,.btn-claro,.btn[data-action="modo-solo"],.btn-azul{border-radius:50%/50%;width:min(260px,70%)}
 .btn::after{width:24px;height:24px;right:20px}
 .btn-claro::after,.btn[data-action="modo-solo"]::after,.btn-azul::after{left:20px}
+.btn,.btn-claro,.btn[data-action="modo-solo"],.btn-azul{border-radius:46% 54% 52% 48%/92% 88% 62% 58%;width:min(270px,72%);padding:16px 58px 16px 26px}
+.btn::after{right:26px;width:26px;height:26px;border-top:7px solid #fff3d6;border-right:7px solid #fff3d6;border-radius:10px;box-shadow:2px -2px 3px rgba(0,0,0,.18)}
+.btn::before{display:block;content:'';position:absolute;right:38px;top:50%;width:26px;height:7px;background:#fff3d6;border-radius:999px;transform:translateY(-50%) rotate(180deg);box-shadow:0 2px 3px rgba(0,0,0,.18);pointer-events:none}
+.btn-claro,.btn[data-action="modo-solo"],.btn-azul{border-radius:54% 46% 48% 52%/88% 92% 58% 62%;padding:16px 26px 16px 58px}
+.btn-claro::before,.btn[data-action="modo-solo"]::before,.btn-azul::before{right:auto;left:38px}
+.btn-pequeno{width:min(220px,64%);padding:12px 46px 12px 20px}
+.btn-pequeno::before{right:30px;width:20px;height:6px}
+.btn::before{left:auto;right:44px;width:22px}
+.btn-claro::before,.btn[data-action="modo-solo"]::before,.btn-azul::before{left:44px;right:auto}

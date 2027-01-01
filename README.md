@@ -112,3 +112,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v91** — frase dentro do quadro do segredo.
 - **v92** — placas direcionais de madeira em todas as telas.
 - **v93** — chinelos de praia pequenos substituem placas/pranchas.
+- **v94** — chinelos anatomicos com tira em Y.
