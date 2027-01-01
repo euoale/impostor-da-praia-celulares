@@ -103,3 +103,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v82** — voltar para a sala some apos 1 dia.
 - **v83** — segredo centralizado, toque esconde, sem Fechar.
 - **v84** — aviso modo retrato.
+- **v85** — aviso retrato como nos outros jogos.
