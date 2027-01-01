@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 80;
+var VERSAO_ATUAL = 81;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -371,7 +371,7 @@ function renderModal() {
       '</div>' +
       '<div class="rodape-acoes">' +
         '<button class="btn" data-action="sel-confirmar">Confirmar</button>' +
-        '<button class="btn btn-claro btn-pequeno" data-action="sel-cancelar">Cancelar</button>' +
+        '<button class="cancelar-frase" data-action="sel-cancelar">Cancelar</button>' +
       '</div>' +
     '</div></div>';
   var sel = modal.querySelector(".personagem.selecionado");
@@ -1269,7 +1269,18 @@ document.addEventListener("click", function (ev) {
     document.querySelectorAll(".carrossel-personagens").forEach(function (t, i) {
       t.dataset.trilho = i; ui._scrollCarrossel[i] = t.scrollLeft;
     });
-    ui.seletor.personagem = id; ui.seletor.focarNome = personagem(id).generico; renderModal();
+    ui.seletor.personagem = id; ui.seletor.focarNome = personagem(id).generico;
+    /* resposta instantanea: marca na hora, reconstrói depois */
+    document.querySelectorAll(".personagem").forEach(function (b) {
+      b.classList.toggle("selecionado", b.dataset.id === id);
+    });
+    var tocado = document.querySelector('.personagem[data-id="' + id + '"] img');
+    var previa = document.querySelector(".previa img");
+    if (tocado && previa) previa.src = tocado.src;
+    var nomePrevia = document.querySelector(".nome-previa");
+    if (nomePrevia) nomePrevia.textContent = personagem(id).generico ? (ui.seletor.nome || "Digite seu nome") : personagem(id).nome;
+    if (navigator.vibrate) navigator.vibrate(10);
+    requestAnimationFrame(function () { renderModal(); });
   }
   else if (acao === "sel-confirmar") confirmarEscolha();
   else if (acao === "sel-cancelar") fecharModal();

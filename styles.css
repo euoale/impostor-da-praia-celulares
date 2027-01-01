@@ -311,3 +311,7 @@ html,body{background:#bfeef2}
 .mostrar-qr{display:block;margin:4px auto;background:none;border:none;font:inherit;font-size:17px;font-weight:800;color:#0e7c86;text-decoration:underline;cursor:pointer;touch-action:manipulation;padding:8px 16px}
 .qr{text-align:center}
 .qr img{display:block;margin:0 auto}
+.modal-fundo.tela-cheia .rodape-acoes{flex-direction:column;align-items:center;gap:2px}
+.modal-fundo.tela-cheia .rodape-acoes .btn{flex:0 0 auto;width:min(320px,80%)}
+.cancelar-frase{background:none;border:none;font:inherit;font-size:16px;font-weight:700;color:#0e7c86;cursor:pointer;touch-action:manipulation;padding:8px 20px}
+.personagem:active{transform:scale(.96)}
