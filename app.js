@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 85;
+var VERSAO_ATUAL = 86;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -121,9 +121,10 @@ function avatarSrc(personagemId, corIdx, aoPronto) {
   img.onload = function () {
     try {
       var c = document.createElement("canvas");
-      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var escala = Math.min(1, 360 / img.naturalWidth);
+      c.width = Math.round(img.naturalWidth * escala); c.height = Math.round(img.naturalHeight * escala);
       var ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
       var dados = ctx.getImageData(0, 0, c.width, c.height);
       var d = dados.data, alvo = cor(corIdx).hue;
       for (var i = 0; i < d.length; i += 4) {
@@ -164,7 +165,7 @@ function avatarSrc(personagemId, corIdx, aoPronto) {
 }
 function imgAvatar(jogador, classe) {
   var src = avatarSrc(jogador.personagem, jogador.cor, function () { render(); });
-  return '<img class="' + (classe || "avatar") + '" src="' + src + '" alt="" style="border-color:' + cor(jogador.cor).hex + '">';
+  return '<img decoding="async" class="' + (classe || "avatar") + '" src="' + src + '" alt="" style="border-color:' + cor(jogador.cor).hex + '">';
 }
 
 var ui = {
@@ -254,6 +255,7 @@ function iniciarSalaTeste(escolha) {
   render();
 }
 
+var _ultimoHTML = "";
 function render() {
   var app = document.getElementById("app");
   var html = "";
@@ -263,7 +265,7 @@ function render() {
   else if (ui.tela === "jogo") html = telaJogo();
   else if (ui.tela === "sala-entrada") html = telaSalaEntrada();
   else if (ui.tela === "lobby") html = telaLobby();
-  app.innerHTML = html;
+  if (html !== _ultimoHTML) { _ultimoHTML = html; app.innerHTML = html; }
   if (ui.tela === "lobby") desenharQR();
   var meta = document.querySelector('meta[name="theme-color"]');
   var corTopo = "#bfeef2";   /* mesma cor no topo de todas as telas */
@@ -1550,6 +1552,12 @@ document.addEventListener("click", function (ev) {
   }
 });
 
+/* pre-decodifica os avatares em segundo plano pra nao travar nos toques */
+if (window.requestIdleCallback) requestIdleCallback(function () {
+  Object.keys(window.AVATARES || {}).forEach(function (k) {
+    var i = new Image(); i.src = window.AVATARES[k]; if (i.decode) i.decode().catch(function () {});
+  });
+});
 /* entrada pelo QR Code: #sala=XXX */
 (function init() {
   var m = location.hash.match(/sala=([A-Za-z]{3})/);
