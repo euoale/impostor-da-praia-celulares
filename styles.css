@@ -321,3 +321,8 @@ html,body{background:#bfeef2}
 .modal-fundo.modal-centro .modal-caixa{border-radius:28px 28px 0 0;margin:0;width:100%}
 .modal-centro .carta-segredo{display:block;margin:0 auto;width:92%}
 .modal-centro .carta-segredo{display:flex;margin:0 auto;width:92%}
+#aviso-retrato{display:none;position:fixed;inset:0;z-index:999;background:linear-gradient(180deg,#bfeef2,#ffe9bd);align-items:center;justify-content:center;text-align:center}
+#aviso-retrato p{font-size:26px;font-weight:900;color:#0b5a63;line-height:1.3}
+.aviso-retrato-icone{font-size:64px;animation:gira-celular 1.6s ease-in-out infinite}
+@keyframes gira-celular{0%,100%{transform:rotate(90deg)}50%{transform:rotate(0deg)}}
+@media (orientation:landscape) and (max-height:600px){#aviso-retrato{display:flex}}

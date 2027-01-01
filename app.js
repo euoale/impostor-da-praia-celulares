@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 83;
+var VERSAO_ATUAL = 84;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
