@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 104;
+var VERSAO_ATUAL = 105;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1622,7 +1622,7 @@ function abrirComoJogar() {
       '<p>' + emojiImg("voto", "emoji-inline") + ' Depois a turma <strong>vota</strong> em quem acha que é o impostor. Se votarem na pessoa errada, o impostor vence.</p>' +
       '<p>' + emojiImg("trofeu", "emoji-inline") + ' <strong>Pontos:</strong> quem votar num impostor ganha <strong>2 pontos</strong>. Se o impostor escapar (votação errada ou empate), ele ganha <strong>4 pontos</strong>. Voto errado não ganha nada.</p>' +
       '<p>' + emojiImg("detetive", "emoji-inline") + ' <strong>Modo Infiltrado:</strong> o impostor recebe outra palavra parecida e nem sabe que é o impostor. Dá pra escolher de 1 a 3 impostores.</p>' +
-      '<p>' + emojiImg("tecnologia", "emoji-inline") + ' <strong>Sala de teste:</strong> digite <strong>XXX</strong> no código pra testar sozinho, controlando todos os jogadores.<br><br><strong>Vários celulares:</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
+      '<p>' + emojiImg("tecnologia", "emoji-inline") + ' <strong>Vários celulares:</strong> uma pessoa cria a sala e a turma entra pelo código ou pelo QR Code.</p>' +
       '<p>🔄 <strong>Um celular:</strong> o celular passa de mão em mão — cada um toca pra ver seu segredo, toca de novo pra esconder e passa pra próxima pessoa.</p>' +
       '<p>' + emojiImg("paleta", "emoji-inline") + ' Quem escolher um <strong>personagem genérico</strong> escreve o próprio nome; a cor de cada jogador é sorteada automaticamente e pinta um detalhe da roupa do genérico.</p>' +
     '</div>' +
