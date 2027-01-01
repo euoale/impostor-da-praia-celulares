@@ -95,3 +95,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - Categorias todas numa tela só (grade 3x5 sem rolagem) e emojis 3D Fluent Emoji (Microsoft, MIT) embutidos em `emojis-data.js` (~80 KB): categorias, troféu/detetive no resultado e segredo, festa, estatísticas, sala teste e Como jogar.
 - **v74** — deslize suave do avatar ate o centro.
 - **v76** — chips so avatar maior, sem nome.
+- **v77** — mini pranchas Confirmar/Cancelar.
