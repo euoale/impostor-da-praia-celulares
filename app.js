@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 87;
+var VERSAO_ATUAL = 88;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1125,7 +1125,7 @@ function receberAcao(msg) {
     var dados = msg.jogador || {};
     var p = personagem(dados.personagem);
     var existente = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
-    var ativo = existente && ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 15000);
+    var ativo = existente && (existente.id === ui.sala.meuId || (ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 15000)));
     if (existente && !p.generico && ativo) {
       publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
         { tipo: "recusado", motivo: "Outra pessoa já escolheu esse personagem. Escolha outro!" });
