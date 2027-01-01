@@ -484,3 +484,13 @@ html,body{background:#bfeef2}
 body button.preview-acao.carta-segredo{border:2px dashed rgba(11,90,99,.55)!important;border-radius:26px!important;background:rgba(255,255,255,.18)!important;padding:18px 16px!important;width:min(94vw,380px)!important}
 body button.preview-acao.carta-segredo.revelado{border-color:rgba(63,145,86,.75)!important;background:rgba(190,232,200,.5)!important}
 body button.preview-acao.carta-segredo.impostor{border-color:rgba(198,90,78,.8)!important;background:rgba(250,205,200,.55)!important}
+
+/* v102: ordem de quem comeca */
+.ordem-linha{gap:10px}
+.ordem-num{flex:0 0 auto;min-width:30px;height:30px;padding:0 5px;border-radius:999px;background:#ff8a3d;color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(90,60,0,.3)}
+.ordem-linha img.avatar{width:46px;height:56px;object-fit:cover;object-position:center 16%;border-radius:14px;border:3px solid}
+.ordem-inativo{color:#8a938e;font-size:13px;font-weight:700}
+.ordem-setas{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.ordem-seta{width:44px;height:28px;border:none;border-radius:10px;background:#fdf3d8;color:#0b5a63;font-size:15px;font-weight:900;cursor:pointer;touch-action:manipulation}
+.ordem-seta:active{transform:scale(.94)}
+.ordem-seta:disabled{opacity:.3}

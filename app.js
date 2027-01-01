@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 101;
+var VERSAO_ATUAL = 102;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -186,7 +186,10 @@ var ui = {
   sala: null,               // {codigo,meuId,anfitriao,cliente,estado,privado,conectado}
   entradaCodigo: "",
   palpiteTexto: "",
-  perspectiva: null // sala teste XXX: jogador que voce esta controlando
+  perspectiva: null, // sala teste XXX: jogador que voce esta controlando
+  ordemComeca: null,        // ordem definida pelo adm: [ids] ou null (escolher a cada rodada)
+  ultimoComecaId: null,     // quem comecou a rodada anterior (proxima pessoa da ordem)
+  ordemRascunho: null       // edicao em andamento na tela Ordem de quem comeca
 };
 
 function jogadorPorId(id) {
@@ -252,6 +255,7 @@ function iniciarSalaTeste(escolha) {
   ui.modo = "teste";
   ui.perspectiva = meuId;
   ui.rodada = null; ui.fase = null;
+  ui.ordemComeca = null; ui.ultimoComecaId = null; ui.ordemRascunho = null;
   ui.tela = "lobby";
   render();
 }
@@ -266,6 +270,7 @@ function render() {
   else if (ui.tela === "jogo") html = telaJogo();
   else if (ui.tela === "sala-entrada") html = telaSalaEntrada();
   else if (ui.tela === "lobby") html = telaLobby();
+  else if (ui.tela === "ordem-comeca") html = telaOrdemComeca();
   if (html !== _ultimoHTML) { _ultimoHTML = html; app.innerHTML = html; }
   if (ui.tela === "lobby") desenharQR();
   var meta = document.querySelector('meta[name="theme-color"]');
@@ -589,6 +594,49 @@ function mostrarQuemComeca() {
     imgAvatar(j, "avatar-grande") +
     '<p class="dica">Depois segue no <strong>sentido horário</strong>. ↻</p>' +
     '<button class="btn" data-action="fechar-modal">Vamos lá!</button></div></div>';
+}
+/* ---------- ordem de quem comeca (definida pelo adm) ---------- */
+function ordemComecaNormalizada() {
+  if (!ui.ordemComeca || !ui.ordemComeca.length) return null;
+  var vistos = {}, ordem = [];
+  ui.ordemComeca.forEach(function (id) {
+    if (!vistos[id] && jogadorPorId(id)) { vistos[id] = true; ordem.push(id); }
+  });
+  /* quem entrou depois entra no fim da ordem */
+  ui.jogadores.forEach(function (j) { if (!vistos[j.id]) { vistos[j.id] = true; ordem.push(j.id); } });
+  return ordem.length ? ordem : null;
+}
+function proximoDaOrdem() {
+  var ordem = ordemComecaNormalizada();
+  if (!ordem) return null;
+  var inicio = ui.ultimoComecaId ? ordem.indexOf(ui.ultimoComecaId) : -1;
+  for (var k = 1; k <= ordem.length; k++) {
+    var j = jogadorPorId(ordem[(inicio + k) % ordem.length]);
+    if (j && !j.inativo) return j.id; /* inativos sao pulados */
+  }
+  return null;
+}
+function telaOrdemComeca() {
+  var rascunho = ui.ordemRascunho || [];
+  return '<div class="tela tela-areia">' + topo("Ordem de quem começa", "ordem-cancelar") +
+    '<div class="conteudo">' +
+      '<p class="dica">Monte a ordem com as setinhas. A cada rodada começa a próxima pessoa da ordem; depois segue no <strong>sentido horário</strong>. ↻</p>' +
+      '<div class="lista-jogadores">' + rascunho.map(function (id, i) {
+        var j = jogadorPorId(id);
+        if (!j) return "";
+        return '<div class="jogador ordem-linha">' +
+          '<span class="ordem-num">' + (i + 1) + 'º</span>' + imgAvatar(j) +
+          '<span class="nome">' + esc(j.nome) + (j.inativo ? ' <span class="ordem-inativo">(fora)</span>' : '') + '</span>' +
+          '<span class="ordem-setas">' +
+            '<button class="ordem-seta" data-action="ordem-sobe" data-id="' + id + '" aria-label="Subir ' + esc(j.nome) + '"' + (i === 0 ? " disabled" : "") + '>▲</button>' +
+            '<button class="ordem-seta" data-action="ordem-desce" data-id="' + id + '" aria-label="Descer ' + esc(j.nome) + '"' + (i === rascunho.length - 1 ? " disabled" : "") + '>▼</button>' +
+          '</span></div>';
+      }).join("") + '</div>' +
+    '</div>' +
+    '<div class="rodape-acoes">' +
+      '<button class="btn" data-action="ordem-confirmar">Confirmar a ordem</button>' +
+      '<button class="btn btn-claro btn-pequeno" data-action="ordem-cancelar">Cancelar</button>' +
+    '</div></div>';
 }
 function encerrarVotacao() {
   var faltam = jogadoresAtivos().filter(function (j) { return !ui.rodada.votos[j.id]; });
@@ -925,7 +973,8 @@ function telaLobby() {
     '</div>' +
     '<div class="rodape-acoes">' +
       (souAnfitriao()
-        ? '<button class="btn" data-action="lobby-comecar"' + (podeComecar ? "" : " disabled") + '>Escolher a categoria</button>'
+        ? '<button class="btn" data-action="lobby-comecar"' + (podeComecar ? "" : " disabled") + '>Escolher a categoria</button>' +
+          '<button class="btn btn-claro btn-pequeno" data-action="abrir-ordem">Ordem de quem começa</button>'
         : '<p class="dica">Esperando quem criou a sala começar…</p>') +
     '</div></div>';
 }
@@ -960,6 +1009,7 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar, opcoes) {
   clearInterval(ui._migracaoTimer);
   ui._migracaoTimer = setInterval(verificarMigracao, 2000);
   ui.modo = "sala";
+  ui.ordemComeca = null; ui.ultimoComecaId = null; ui.ordemRascunho = null;
   try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao, dono: ui.sala.donoOriginal, quando: Date.now() })); } catch (e) {}
   if (anfitriao) {
     ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 }, meuJogadorDados)];
@@ -1059,6 +1109,7 @@ function estadoPublico() {
   return {
     tipo: "estado", quando: Date.now(), anfitriaoId: ui.sala.anfitriaoId, epoca: ui.sala.epoca || 0,
     donoId: ui.sala.donoId || null, donoPersonagem: ui.sala.donoPersonagem || null,
+    ordemComeca: ordemComecaNormalizada(), ultimoComecaId: ui.ultimoComecaId || null,
     jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
     rodada: r ? {
       categoria: r.categoria, modo: r.modo || "classico", ordem: r.ordem, votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
@@ -1116,6 +1167,8 @@ function receberEstado(msg) {
     }
   }
   ui.jogadores = msg.jogadores || [];
+  if ("ordemComeca" in msg) ui.ordemComeca = msg.ordemComeca || null;
+  if ("ultimoComecaId" in msg) ui.ultimoComecaId = msg.ultimoComecaId || null;
   if (msg.rodada) {
     var anterior = ui.rodada || {};
     ui.rodada = Object.assign({}, anterior, msg.rodada);
@@ -1190,6 +1243,8 @@ function verificarMigracao() {
           (ui.sala.donoOriginal || entradaDono === ui.jogadores[0])) {
         var antigoId = entradaDono.id;
         entradaDono.id = ui.sala.meuId;
+        if (ui.ordemComeca) ui.ordemComeca = ui.ordemComeca.map(function (x) { return x === antigoId ? ui.sala.meuId : x; });
+        if (ui.ultimoComecaId === antigoId) ui.ultimoComecaId = ui.sala.meuId;
         delete entradaDono.inativo;
         ui.sala.donoId = ui.sala.meuId;
         if (ui.rodada) {
@@ -1314,6 +1369,9 @@ function receberAcao(msg) {
       existente.id = msg.de;
       if (ehDonoVoltando || antigo === ui.sala.donoId) ui.sala.donoId = msg.de;
       delete existente.inativo;
+      if (ui.ordemComeca) ui.ordemComeca = ui.ordemComeca.map(function (x) { return x === antigo ? msg.de : x; });
+      if (ui.ultimoComecaId === antigo) ui.ultimoComecaId = msg.de;
+      if (ui.rodada && ui.rodada.comecaId === antigo) ui.rodada.comecaId = msg.de;
       if (ui.rodada) {
         if (ui.rodada.votos[antigo]) { ui.rodada.votos[msg.de] = ui.rodada.votos[antigo]; delete ui.rodada.votos[antigo]; }
         if (ui.rodada.viu && ui.rodada.viu[antigo]) { ui.rodada.viu[msg.de] = true; delete ui.rodada.viu[antigo]; }
@@ -1339,6 +1397,7 @@ function receberAcao(msg) {
       id: msg.de, nome: String(dados.nome || "Jogador").slice(0, 20),
       personagem: dados.personagem, cor: dados.cor, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0
     });
+    if (ui.ordemComeca && ui.ordemComeca.indexOf(msg.de) < 0) ui.ordemComeca.push(msg.de);
     transmitirEstado();
     render();
   } else if (msg.tipo === "pedir-segredo" && ui.rodada) {
@@ -1367,6 +1426,7 @@ function receberAcao(msg) {
     }
   } else if (msg.tipo === "sair") {
     ui.jogadores = ui.jogadores.filter(function (j) { return j.id !== msg.de; });
+    if (ui.ordemComeca) ui.ordemComeca = ui.ordemComeca.filter(function (x) { return x !== msg.de; });
     if (ui.rodada && ui.jogadores.length) {
       ui.rodada.impostores = (ui.rodada.impostores || [ui.rodada.impostorId]).filter(function (id) { return jogadorPorId(id); });
       var alvoQtd = Math.min(ui.qtdImpostores || 1, ui.jogadores.length - 1);
@@ -1397,6 +1457,7 @@ function sairSala() {
   ui.jogadores = [];
   ui.rodada = null;
   ui.fase = null;
+  ui.ordemComeca = null; ui.ultimoComecaId = null; ui.ordemRascunho = null;
 }
 
 /* ---------- como jogar ---------- */
@@ -1586,6 +1647,17 @@ document.addEventListener("click", function (ev) {
     render();
   }
   else if (acao === "ir-discussao") {
+    var proximo = proximoDaOrdem();
+    if (proximo) {
+      /* ordem definida pelo adm: comeca a proxima pessoa, sem escolher */
+      ui.rodada.comecaId = proximo;
+      ui.ultimoComecaId = proximo;
+      ui.fase = "discussao";
+      if (ui.modo === "sala") transmitirEstado();
+      render();
+      mostrarQuemComeca();
+      return;
+    }
     document.getElementById("modal").innerHTML =
       '<div class="modal-fundo"><div class="modal-caixa"><h3>Quem começa?</h3>' +
       '<p class="dica">Toque no avatar de quem fala primeiro. Depois segue no sentido horário.</p>' +
@@ -1596,6 +1668,7 @@ document.addEventListener("click", function (ev) {
   }
   else if (acao === "quem-comeca") {
     ui.rodada.comecaId = id;
+    ui.ultimoComecaId = id;
     ui.fase = "discussao";
     fecharModal();
     if (ui.modo === "sala") transmitirEstado();
@@ -1759,6 +1832,36 @@ document.addEventListener("click", function (ev) {
     ui.rodada.votos[partes[0]] = partes[1];
     if (ui.modo === "sala") transmitirEstado();
     encerrarVotacao();
+  }
+  else if (acao === "abrir-ordem") {
+    if (!souAnfitriao()) return;
+    ui.ordemRascunho = (ordemComecaNormalizada() || ui.jogadores.map(function (j) { return j.id; })).slice();
+    ui.tela = "ordem-comeca";
+    render();
+  }
+  else if (acao === "ordem-sobe" || acao === "ordem-desce") {
+    var rasc = ui.ordemRascunho || [];
+    var pos = rasc.indexOf(id);
+    var destino = pos + (acao === "ordem-sobe" ? -1 : 1);
+    if (pos >= 0 && destino >= 0 && destino < rasc.length) {
+      var tmp = rasc[pos]; rasc[pos] = rasc[destino]; rasc[destino] = tmp;
+      if (navigator.vibrate) navigator.vibrate(10);
+      render();
+    }
+  }
+  else if (acao === "ordem-confirmar") {
+    if (!souAnfitriao()) return;
+    ui.ordemComeca = (ui.ordemRascunho || []).slice();
+    ui.ordemRascunho = null;
+    ui.tela = "lobby";
+    if (ui.modo === "sala") transmitirEstado();
+    toast("Ordem de quem começa salva.");
+    render();
+  }
+  else if (acao === "ordem-cancelar") {
+    ui.ordemRascunho = null;
+    ui.tela = "lobby";
+    render();
   }
   else if (acao === "lobby-comecar") {
     ui.categoriaSel = null;

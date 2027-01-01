@@ -120,3 +120,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v99** — aviso com o nome de quem assume o comando da sala; quando o dono original volta, o comando volta pra ele automaticamente.
 - **v100** — bloco “Quem votou em quem” só com avatares abaixo da revelação.
 - **v101** — contorno arredondado tracejado no segredo (verde leve revelado, vermelho leve impostor); tocar em qualquer área da tela revela/esconde.
+- **v102** — ordem de quem começa: só o adm monta a ordem no lobby (setinhas subir/descer); a cada rodada começa a próxima pessoa ativa da ordem, sem escolher no pop-up. Quem entra depois entra no fim; inativos são pulados. Sem ordem definida, escolha manual como antes.
