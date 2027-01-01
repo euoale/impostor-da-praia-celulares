@@ -303,3 +303,8 @@ html,body{background:#bfeef2}
 .modal-fundo.tela-cheia .rodape-acoes{flex-direction:row;justify-content:center;gap:14px}
 .modal-fundo.tela-cheia .rodape-acoes .btn{flex:0 0 44%;padding:10px 8px;font-size:16px}
 .modal-fundo.tela-cheia .rodape-acoes .btn{border-radius:50%/50%}
+.categoria{transition:transform .12s,box-shadow .12s,background .12s}
+.categoria:active{transform:scale(.94)}
+.categoria.selecionada{border:3px solid #ff8a3d;background:#ffe3b3;box-shadow:0 0 0 3px rgba(255,138,61,.35),0 6px 16px rgba(255,138,61,.35);transform:scale(1.04)}
+.opcao-btn:active{transform:scale(.94)}
+.opcao-btn.selecionada{border:3px solid #ff8a3d;background:#ffe3b3}

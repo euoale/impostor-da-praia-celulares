@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 77;
+var VERSAO_ATUAL = 78;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1293,7 +1293,7 @@ document.addEventListener("click", function (ev) {
     ui.tela = "categoria";
     render();
   }
-  else if (acao === "categoria") { ui.categoriaSel = parseInt(id, 10); render(); }
+  else if (acao === "categoria") { ui.categoriaSel = parseInt(id, 10); if (navigator.vibrate) navigator.vibrate(15); render(); }
   else if (acao === "modo-jogo") { ui.modoJogo = id; render(); }
   else if (acao === "qtd-impostores") { ui.qtdImpostores = parseInt(id, 10); render(); }
   else if (acao === "voltar-sala") {
