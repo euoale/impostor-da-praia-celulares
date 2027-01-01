@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 97;
+var VERSAO_ATUAL = 98;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1149,7 +1149,7 @@ function verificarMigracao() {
   var eleita = ui.jogadores.find(function (j) {
     if (j.id === ui.sala.anfitriaoId) return false;
     if (j.id === ui.sala.meuId) return true;
-    return ui._presenca && (agora - (ui._presenca[j.id] || 0) < 15000);
+    return ui._presenca && (agora - (ui._presenca[j.id] || 0) < 5000);
   });
   if (eleita && eleita.id === ui.sala.meuId) assumirComando();
 }
@@ -1198,7 +1198,7 @@ function receberAcao(msg) {
     var dados = msg.jogador || {};
     var p = personagem(dados.personagem);
     var existente = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
-    var ativo = existente && existente.id !== ui.sala.anfitriaoAnteriorId && (existente.id === ui.sala.meuId || (ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 15000)));
+    var ativo = existente && existente.id !== ui.sala.anfitriaoAnteriorId && (existente.id === ui.sala.meuId || (ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 5000)));
     if (existente && !p.generico && ativo) {
       publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
         { tipo: "recusado", motivo: "Outra pessoa já escolheu esse personagem. Escolha outro!" });
