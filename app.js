@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 95;
+var VERSAO_ATUAL = 96;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -193,6 +193,7 @@ function jogadorPorId(id) {
   for (var i = 0; i < ui.jogadores.length; i++) if (ui.jogadores[i].id === id) return ui.jogadores[i];
   return null;
 }
+function jogadoresAtivos() { return ui.jogadores.filter(function (j) { return !j.inativo; }); }
 function ehImpostor(id) {
   if (!ui.rodada) return false;
   var lista = ui.rodada.impostores || (ui.rodada.impostorId ? [ui.rodada.impostorId] : []);
@@ -460,7 +461,7 @@ function escolherSlotSolo(i) {
 
 /* ---------- categoria e rodada ---------- */
 function telaCategoria() {
-  var maxImp = Math.max(1, Math.min(3, ui.jogadores.length - 1));
+  var maxImp = Math.max(1, Math.min(3, jogadoresAtivos().length - 1));
   if (ui.qtdImpostores > maxImp) ui.qtdImpostores = maxImp;
   var infiltrado = ui.modoJogo === "infiltrado";
   return '<div class="tela tela-areia tela-categoria">' + topo("Escolha a categoria", ui.modo === "solo" ? "voltar-solo" : "voltar-lobby") +
@@ -501,10 +502,10 @@ function novaRodada(categoriaIdx) {
   var palavra = pool[Math.floor(Math.random() * pool.length)];
   var falsas = cat.palavras.filter(function (p) { return p !== palavra; });
   var palavraFalsa = falsas[Math.floor(Math.random() * falsas.length)];
-  var qtd = Math.max(1, Math.min(3, ui.qtdImpostores || 1, ui.jogadores.length - 1));
+  var qtd = Math.max(1, Math.min(3, ui.qtdImpostores || 1, jogadoresAtivos().length - 1));
   var contagemHist = {};
   hist.forEach(function (e) { (e.impostores || []).forEach(function (k) { contagemHist[k] = (contagemHist[k] || 0) + 1; }); });
-  var ordenados = embaralhar(ui.jogadores.slice()).sort(function (a, b) {
+  var ordenados = embaralhar(jogadoresAtivos().slice()).sort(function (a, b) {
     var pa = (a.vezesImpostor || 0) * 100 + (contagemHist[a.personagem + "|" + a.nome] || 0);
     var pb = (b.vezesImpostor || 0) * 100 + (contagemHist[b.personagem + "|" + b.nome] || 0);
     return pa - pb;
@@ -517,7 +518,7 @@ function novaRodada(categoriaIdx) {
     modo: ui.modoJogo || "classico",
     impostores: impostores.map(function (j) { return j.id; }),
     impostorId: impostores[0].id,
-    ordem: embaralhar(ui.jogadores.map(function (j) { return j.id; })),
+    ordem: embaralhar(jogadoresAtivos().map(function (j) { return j.id; })),
     votos: {}, viu: {}, acusadoId: null, palpite: null, empate: false, pontosRodada: {}
   };
   ui.fase = "revelar";
@@ -543,8 +544,8 @@ function tocarSom() {
   } catch (e) {}
 }
 function todosViram() {
-  return ui.rodada && ui.jogadores.length > 0 &&
-    ui.jogadores.every(function (j) { return (ui.rodada.viu || {})[j.id]; });
+  return ui.rodada && jogadoresAtivos().length > 0 &&
+    jogadoresAtivos().every(function (j) { return (ui.rodada.viu || {})[j.id]; });
 }
 setInterval(function () {
   if (!ui.rodada || ui.modo === "solo") return;
@@ -590,7 +591,7 @@ function mostrarQuemComeca() {
     '<button class="btn" data-action="fechar-modal">Vamos lá!</button></div></div>';
 }
 function encerrarVotacao() {
-  var faltam = ui.jogadores.filter(function (j) { return !ui.rodada.votos[j.id]; });
+  var faltam = jogadoresAtivos().filter(function (j) { return !ui.rodada.votos[j.id]; });
   if (!faltam.length) { fecharModal(); apurarVotos(); if (ui.modo === "sala") transmitirEstado(); render(); return; }
   document.getElementById("modal").innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa"><h3>Faltou votar</h3>' +
@@ -894,7 +895,7 @@ function telaSalaEntrada() {
 }
 function telaLobby() {
   var s = ui.sala;
-  var podeComecar = souAnfitriao() && ui.jogadores.length >= MIN_JOGADORES;
+  var podeComecar = souAnfitriao() && jogadoresAtivos().length >= MIN_JOGADORES;
   return '<div class="tela tela-areia">' + topo("Sala da turma", "sair-sala") +
     '<div class="conteudo">' +
       '<p class="dica" style="margin-bottom:0">Código da sala</p>' +
@@ -933,9 +934,13 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
   var meuId = uid();
   ui.sala = {
     codigo: codigo, meuId: meuId, anfitriao: anfitriao,
-    anfitriaoId: anfitriao ? meuId : null,
+    anfitriaoId: anfitriao ? meuId : null, epoca: 0,
+    ultimoSinalAnfitriao: Date.now(),
     cliente: null, conectado: false, privado: null, brokerIdx: 0
   };
+  ui._presenca = {}; ui._presenca[meuId] = Date.now();
+  clearInterval(ui._migracaoTimer);
+  ui._migracaoTimer = setInterval(verificarMigracao, 2000);
   ui.modo = "sala";
   try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao, quando: Date.now() })); } catch (e) {}
   if (anfitriao) {
@@ -958,22 +963,24 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
       cliente.subscribe(topicoSala(codigo) + "/estado");
       cliente.subscribe(topicoSala(codigo) + "/acao");
       cliente.subscribe(topicoSala(codigo) + "/jogador/" + meuId);
-      if (anfitriao) { transmitirEstado(); if (ui.rodada) enviarPrivados(); }
-      else {
-        pedirEntrada();
-        clearInterval(ui.sala._presencaTimer);
-        ui.sala._presencaTimer = setInterval(function () {
-          if (ui.sala) publicar(topicoSala(codigo) + "/acao", { tipo: "presenca", de: meuId });
-        }, 5000);
-      }
+      if (ui.sala.anfitriao) { transmitirEstado(); if (ui.rodada) enviarPrivados(); }
+      else pedirEntrada();
+      /* presenca de todos (inclusive de quem comanda): e o heartbeat da sala */
+      clearInterval(ui.sala._presencaTimer);
+      ui.sala._presencaTimer = setInterval(function () {
+        if (ui.sala) publicar(topicoSala(codigo) + "/acao", { tipo: "presenca", de: meuId });
+      }, 5000);
       render();
     });
     cliente.on("message", function (topico, payload) {
       var msg;
       try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
       if (!msg || msg.proto !== PROTO) return;
-      if (topico.endsWith("/acao")) { if (anfitriao) receberAcao(msg); }
-      else if (topico.endsWith("/estado")) { if (!anfitriao) receberEstado(msg); }
+      if (topico.endsWith("/acao")) {
+        if (ui.sala && ui.sala.anfitriao) receberAcao(msg);
+        else receberAcaoConvidado(msg);
+      }
+      else if (topico.endsWith("/estado")) receberEstado(msg);
       else if (topico.endsWith("/jogador/" + meuId)) receberPrivado(msg);
     });
     cliente.on("close", function () { if (ui.sala) { ui.sala.conectado = false; render(); } });
@@ -1021,7 +1028,7 @@ function pararAguardar() {
 function publicar(topico, msg, retido) {
   if (!ui.sala || !ui.sala.cliente) return;
   msg.proto = PROTO;
-  ui.sala.cliente.publish(topico, JSON.stringify(msg), { qos: 1, retain: !!retido });
+  try { ui.sala.cliente.publish(topico, JSON.stringify(msg), { qos: 1, retain: !!retido }); } catch (e) {}
 }
 function estadoPublico() {
   var r = ui.rodada;
@@ -1032,7 +1039,7 @@ function estadoPublico() {
     });
   }
   return {
-    tipo: "estado", quando: Date.now(), anfitriaoId: ui.sala.anfitriaoId,
+    tipo: "estado", quando: Date.now(), anfitriaoId: ui.sala.anfitriaoId, epoca: ui.sala.epoca || 0,
     jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
     rodada: r ? {
       categoria: r.categoria, modo: r.modo || "classico", ordem: r.ordem, votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
@@ -1062,10 +1069,21 @@ function enviarPrivados() {
   ui.sala.privado = segredoDe(ui.sala.meuId);
 }
 function receberEstado(msg) {
-  if (!ui.sala || ui.sala.anfitriao) return;
+  if (!ui.sala) return;
+  if (msg.anfitriaoId === ui.sala.meuId) return; // meu proprio estado
+  var epocaMsg = msg.epoca || 0;
+  if (epocaMsg < (ui.sala.epoca || 0)) return; // estado de uma dona antiga
+  if (ui.sala.anfitriao && epocaMsg < (ui.sala.epoca || 0)) return;
+  if (ui.sala.anfitriao && epocaMsg === (ui.sala.epoca || 0) &&
+      !(epocaMsg > 0 && msg.anfitriaoId < ui.sala.meuId)) return; // eu comando; empate resolve pelo menor id
   if (msg.quando && Date.now() - msg.quando > 6 * 60 * 60 * 1000) return; // estado retido velho
   pararAguardar();
+  var trocouComando = ui.sala.anfitriaoId && msg.anfitriaoId !== ui.sala.anfitriaoId;
+  ui.sala.anfitriao = false; // epoca maior: outra pessoa assumiu, eu viro jogador comum
+  ui.sala.epoca = epocaMsg;
   ui.sala.anfitriaoId = msg.anfitriaoId;
+  ui.sala.ultimoSinalAnfitriao = Date.now();
+  if (trocouComando) toast("O comando da sala passou pra outra pessoa.");
   ui.jogadores = msg.jogadores || [];
   if (msg.rodada) {
     var anterior = ui.rodada || {};
@@ -1109,6 +1127,60 @@ function receberPrivado(msg) {
     });
   }
 }
+/* ---------- passagem automatica de comando ---------- */
+var MIGRACAO_TIMEOUT = 12000; // sem sinal de quem comanda por 12s, a sala elege outra dona
+function receberAcaoConvidado(msg) {
+  if (!ui.sala) return;
+  if (msg.tipo === "presenca") {
+    ui._presenca = ui._presenca || {};
+    ui._presenca[msg.de] = Date.now();
+    if (msg.de === ui.sala.anfitriaoId) ui.sala.ultimoSinalAnfitriao = Date.now();
+  } else if (msg.tipo === "anfitriao-saiu" && msg.de === ui.sala.anfitriaoId) {
+    ui.sala.ultimoSinalAnfitriao = 0;
+    verificarMigracao();
+  }
+}
+function verificarMigracao() {
+  if (!ui.sala || ui.modo !== "sala" || ui.sala.anfitriao) return;
+  if (!jogadorPorId(ui.sala.meuId)) return; // ainda nao entrei na sala
+  if (Date.now() - (ui.sala.ultimoSinalAnfitriao || 0) < MIGRACAO_TIMEOUT) return;
+  /* eleicao deterministica: primeira pessoa ativa na ordem da sala (fora quem comandava) */
+  var agora = Date.now();
+  var eleita = ui.jogadores.find(function (j) {
+    if (j.id === ui.sala.anfitriaoId) return false;
+    if (j.id === ui.sala.meuId) return true;
+    return ui._presenca && (agora - (ui._presenca[j.id] || 0) < 15000);
+  });
+  if (eleita && eleita.id === ui.sala.meuId) assumirComando();
+}
+function assumirComando() {
+  if (!ui.sala || ui.sala.anfitriao) return;
+  ui.sala.anfitriaoAnteriorId = ui.sala.anfitriaoId;
+  var antiga = jogadorPorId(ui.sala.anfitriaoId);
+  if (antiga) antiga.inativo = true; // fica na lista p/ recuperar pontos, fora das rodadas
+  ui.sala.anfitriao = true;
+  ui.sala.anfitriaoId = ui.sala.meuId;
+  ui.sala.epoca = (ui.sala.epoca || 0) + 1;
+  ui.sala.ultimoSinalAnfitriao = Date.now();
+  if (ui.sala._pedidoTimer) clearInterval(ui.sala._pedidoTimer);
+  ui._presenca = ui._presenca || {};
+  ui._presenca[ui.sala.meuId] = Date.now();
+  /* jogadores e pontos ficam; rodada no meio cancela e volta ao lobby
+     (quem comandava era a unica que sabia a palavra e o impostor) */
+  if (ui.fase && ui.fase !== "resultado") {
+    ui.rodada = null;
+    ui.fase = null;
+    ui.sala.privado = null;
+  }
+  ui.tela = ui.fase === "resultado" ? "jogo" : "lobby";
+  try {
+    var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
+    if (u && u.codigo === ui.sala.codigo) { u.anfitriao = true; u.quando = Date.now(); localStorage.setItem("impostor-ultima-sala", JSON.stringify(u)); }
+  } catch (e) {}
+  transmitirEstado();
+  toast("Quem criou a sala saiu. Agora você comanda a sala!");
+  render();
+}
 function receberAcao(msg) {
   if (!ui.sala || !ui.sala.anfitriao) return;
   if (msg.tipo === "presenca") {
@@ -1126,7 +1198,7 @@ function receberAcao(msg) {
     var dados = msg.jogador || {};
     var p = personagem(dados.personagem);
     var existente = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
-    var ativo = existente && (existente.id === ui.sala.meuId || (ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 15000)));
+    var ativo = existente && existente.id !== ui.sala.anfitriaoAnteriorId && (existente.id === ui.sala.meuId || (ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 15000)));
     if (existente && !p.generico && ativo) {
       publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
         { tipo: "recusado", motivo: "Outra pessoa já escolheu esse personagem. Escolha outro!" });
@@ -1136,6 +1208,7 @@ function receberAcao(msg) {
       // voltou pra sala: recupera o lugar, votos e segredo
       var antigo = existente.id;
       existente.id = msg.de;
+      delete existente.inativo;
       if (ui.rodada) {
         if (ui.rodada.votos[antigo]) { ui.rodada.votos[msg.de] = ui.rodada.votos[antigo]; delete ui.rodada.votos[antigo]; }
         if (ui.rodada.viu && ui.rodada.viu[antigo]) { ui.rodada.viu[msg.de] = true; delete ui.rodada.viu[antigo]; }
@@ -1176,7 +1249,7 @@ function receberAcao(msg) {
   } else if (msg.tipo === "votar" && ui.fase === "votacao") {
     if (jogadorPorId(msg.de) && jogadorPorId(msg.alvo) && msg.alvo !== msg.de) {
       ui.rodada.votos[msg.de] = msg.alvo;
-      if (Object.keys(ui.rodada.votos).length >= ui.jogadores.length) apurarVotos();
+      if (Object.keys(ui.rodada.votos).length >= jogadoresAtivos().length) apurarVotos();
       transmitirEstado();
       render();
     }
@@ -1208,8 +1281,11 @@ function receberAcao(msg) {
 }
 function sairSala() {
   if (ui.sala) {
-    if (!ui.sala.anfitriao) publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "sair", de: ui.sala.meuId });
+    if (ui.sala.anfitriao) publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "anfitriao-saiu", de: ui.sala.meuId });
+    else publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "sair", de: ui.sala.meuId });
     if (ui.sala._pedidoTimer) clearInterval(ui.sala._pedidoTimer);
+    if (ui.sala._presencaTimer) clearInterval(ui.sala._presencaTimer);
+    clearInterval(ui._migracaoTimer);
     if (ui.sala.cliente) { try { ui.sala.cliente.end(true); } catch (e) {} }
   }
   ui.sala = null;
@@ -1442,7 +1518,7 @@ document.addEventListener("click", function (ev) {
     } else if (ui.modo === "teste") {
       if (!ui.rodada.votos[ui.perspectiva] && id !== ui.perspectiva) {
         ui.rodada.votos[ui.perspectiva] = id;
-        var faltam = ui.jogadores.filter(function (j) { return !ui.rodada.votos[j.id]; });
+        var faltam = jogadoresAtivos().filter(function (j) { return !ui.rodada.votos[j.id]; });
         if (!faltam.length) {
           apurarVotos();
           if (ui.fase === "palpite") ui.perspectiva = ui.rodada.impostorId;
@@ -1452,7 +1528,7 @@ document.addEventListener("click", function (ev) {
     } else if (souAnfitriao()) {
       if (id !== ui.sala.meuId) {
         ui.rodada.votos[ui.sala.meuId] = id;
-        if (Object.keys(ui.rodada.votos).length >= ui.jogadores.length) apurarVotos();
+        if (Object.keys(ui.rodada.votos).length >= jogadoresAtivos().length) apurarVotos();
         transmitirEstado();
         render();
       }
@@ -1594,7 +1670,7 @@ if (window.requestIdleCallback) requestIdleCallback(function () {
   render();
 })();
 
-window.__impostor = { ui: ui, PERSONAGENS: PERSONAGENS, CORES: CORES, CATEGORIAS: CATEGORIAS, VERSAO_ATUAL: VERSAO_ATUAL, receberAcao: receberAcao, transmitirEstado: transmitirEstado, render: render };
+window.__impostor = { ui: ui, PERSONAGENS: PERSONAGENS, CORES: CORES, CATEGORIAS: CATEGORIAS, VERSAO_ATUAL: VERSAO_ATUAL, receberAcao: receberAcao, transmitirEstado: transmitirEstado, render: render, sairSala: sairSala, verificarMigracao: verificarMigracao };
 
 // Verifica se ha versao nova ao abrir e recarrega sozinho.
 (function verificarAtualizacao() {
