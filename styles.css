@@ -401,3 +401,5 @@ html,body{background:#bfeef2}
 .rodape-acoes.rodape-frases{background:linear-gradient(180deg,#ffe9bd,#ffdf9e);border-radius:26px 26px 0 0;margin:-26px -16px calc(-14px - env(safe-area-inset-bottom));padding:12px 30px calc(10px + env(safe-area-inset-bottom))}
 .conteudo{padding-bottom:26px}
 .conteudo .cartao:last-child{margin-bottom:-26px;padding-bottom:44px}
+.revelar-centro .carta-segredo{flex:0 0 auto;min-height:0;padding:20px 18px;gap:8px}
+.revelar-centro .avatar-grande{height:min(32dvh,300px)}
