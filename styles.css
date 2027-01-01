@@ -338,3 +338,4 @@ html,body{background:#bfeef2}
 .revelar-centro{min-height:0;overflow:hidden}
 .revelar-centro .avatar-grande{height:min(36dvh,320px)}
 .revelar-centro .carta-segredo{min-height:0;flex:0 1 auto}
+.personagem.ocupado{opacity:.35;filter:grayscale(.8);pointer-events:none}

@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 88;
+var VERSAO_ATUAL = 89;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1514,12 +1514,28 @@ document.addEventListener("click", function (ev) {
     }
     if (codigo.length !== 3) { toast("Digite o código de 3 letras da sala."); return; }
     ui.entradaCodigo = codigo;
-    abrirSeletor({
-      ocupados: [], online: true,
-      aoConfirmar: function (escolha) {
-        conectarSala(codigo, false, escolha);
-      }
+    /* busca quem ja esta na sala pra deixar os escolhidos inativos */
+    aguardarServidor("Procurando a sala…");
+    var achou = false;
+    var temp = mqtt.connect(BROKERS[0], { clientId: "impostor-busca-" + uid(), clean: true, connectTimeout: 6000, reconnectPeriod: 0 });
+    var abrirCom = function (ocupados) {
+      if (achou) return; achou = true;
+      pararAguardar();
+      try { temp.end(true); } catch (e) {}
+      abrirSeletor({
+        ocupados: ocupados, online: true,
+        aoConfirmar: function (escolha) { conectarSala(codigo, false, escolha); }
+      });
+    };
+    temp.on("connect", function () { temp.subscribe(topicoSala(codigo) + "/estado"); });
+    temp.on("message", function (topico, payload) {
+      try {
+        var msg = JSON.parse(payload.toString());
+        if (msg && msg.jogadores) abrirCom(msg.jogadores.map(function (j) { return { personagem: j.personagem, cor: j.cor }; }));
+      } catch (e) {}
     });
+    temp.on("error", function () { abrirCom([]); });
+    setTimeout(function () { abrirCom([]); }, 3000);
   }
   else if (acao === "ver-palavra") {
     var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : ui.sala.privado;
