@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 89;
+var VERSAO_ATUAL = 90;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -651,24 +651,25 @@ function listaOrdem(mostrarVotos) {
   }).join("") + '</div>';
 }
 function estatisticasHTML() {
-  return '<div class="cartao"><div class="secao-titulo" style="margin-top:0">Estatísticas da turma</div>' +
+  return '<div class="cartao"><div class="secao-titulo secao-fixa" style="margin-top:0">Estatísticas da turma</div>' +
+    '<div class="estat-cabecalho"><span class="estat-quem"></span><span>Impostor</span><span>Escapou</span><span>Votos certos</span></div>' +
     ui.jogadores.slice().sort(function (a, b) { return b.pontos - a.pontos; }).map(function (j) {
       garantirStats(j);
-      return '<div class="placar-linha">' + imgAvatar(j) +
-        '<span class="nome" style="flex:1;font-weight:800">' + esc(j.nome) + '</span>' +
-        '<span class="estat">' + emojiImg("detetive", "emoji-inline") + ' ' + j.vezesImpostor + 'x · escapou ' + j.escapou + ' · votos certos ' + j.votosCertos + '</span></div>';
+      return '<div class="estat-linha">' + imgAvatar(j) +
+        '<span class="estat-nome">' + esc(j.nome) + '</span>' +
+        '<span class="estat-num">' + j.vezesImpostor + '</span>' +
+        '<span class="estat-num">' + j.escapou + '</span>' +
+        '<span class="estat-num">' + j.votosCertos + '</span></div>';
     }).join("") + '</div>';
 }
 function placarHTML() {
   var ordenados = ui.jogadores.slice().sort(function (a, b) { return b.pontos - a.pontos; });
-  return '<div class="cartao"><div class="secao-titulo" style="margin-top:0">Placar</div>' +
+  return '<div class="cartao"><div class="secao-titulo secao-fixa" style="margin-top:0">Placar</div><div class="placar-grade">' +
     ordenados.map(function (j, i) {
       var ganho = ui.rodada && ui.rodada.pontosRodada[j.id];
-      return '<div class="placar-linha"><span class="pos">' + (i + 1) + 'º</span>' + imgAvatar(j) +
-        '<span class="nome" style="flex:1;font-weight:800">' + esc(j.nome) + '</span>' +
-        (ganho ? '<span class="selo" style="background:#2a9d5c">+' + ganho + '</span>' : '') +
-        '<span class="pontos" style="font-weight:900;color:#d96a1e">' + j.pontos + '</span></div>';
-    }).join("") + '</div>';
+      return '<div class="placar-item"><span class="avatar-pos">' + imgAvatar(j) + '<span class="pos-selo">' + (i + 1) + 'º</span><span class="pontos-selo">' + j.pontos + '</span></span>' +
+        '<span class="placar-nome">' + esc(j.nome) + (ganho ? ' <span class="selo" style="background:#2a9d5c">+' + ganho + '</span>' : '') + '</span></div>';
+    }).join("") + '</div></div>';
 }
 
 function lequesHTML() {
@@ -861,7 +862,7 @@ function telaResultado() {
       '</div>' +
       placarHTML() +
       estatisticasHTML() +
-    '</div><div class="rodape-acoes">' + acoes + '</div></div>';
+    '</div><div class="rodape-acoes rodape-frases">' + acoes + '</div></div>';
 }
 
 /* ---------- cada um no seu celular (sala via MQTT) ---------- */
@@ -1250,6 +1251,15 @@ function confirmarEscolha() {
   fecharModal();
   if (aoConfirmar) aoConfirmar(escolha);
 }
+
+/* botoes encolhem conforme a rolagem, ate um minimo de leitura */
+document.addEventListener("scroll", function (ev) {
+  var alvo = ev.target;
+  if (!alvo.classList || !alvo.classList.contains("conteudo")) return;
+  var rodape = document.querySelector(".rodape-acoes");
+  if (!rodape) return;
+  rodape.classList.toggle("compacto", alvo.scrollTop > 120);
+}, true);
 
 document.addEventListener("click", function (ev) {
   var alvo = ev.target.closest("[data-action]");

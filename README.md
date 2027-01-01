@@ -108,3 +108,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v87** — tela segredo cabendo inteira.
 - **v88** — personagem de quem criou a sala protegido.
 - **v89** — escolhidos inativos na selecao.
+- **v90** — estatisticas em colunas, placar lado a lado, titulos fixos, frases embaixo.
