@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 99;
+var VERSAO_ATUAL = 100;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -667,10 +667,22 @@ function placarHTML() {
   var ordenados = ui.jogadores.slice().sort(function (a, b) { return b.pontos - a.pontos; });
   return '<div class="cartao"><div class="secao-titulo secao-fixa" style="margin-top:0">Placar</div><div class="placar-grade">' +
     ordenados.map(function (j, i) {
-      var ganho = ui.rodada && ui.rodada.pontosRodada[j.id];
       return '<div class="placar-item"><span class="avatar-pos">' + imgAvatar(j) + '<span class="pos-selo">' + (i + 1) + 'º</span><span class="pontos-selo">' + j.pontos + '</span></span>' +
-        '<span class="placar-nome">' + esc(j.nome) + (ganho ? ' <span class="selo" style="background:#2a9d5c">+' + ganho + '</span>' : '') + '</span></div>';
+        '<span class="placar-nome">' + esc(j.nome) + '</span></div>';
     }).join("") + '</div></div>';
+}
+
+function quemVotouHTML() {
+  var r = ui.rodada;
+  if (!r || ui.modo === "solo" || !r.votos) return "";
+  var linhas = (r.ordem || []).filter(function (id) { return r.votos[id] && jogadorPorId(id) && jogadorPorId(r.votos[id]); });
+  if (!linhas.length) return "";
+  return '<div class="cartao"><div class="secao-titulo secao-fixa" style="margin-top:0">Quem votou em quem</div>' +
+    linhas.map(function (id) {
+      var quem = jogadorPorId(id), alvo = jogadorPorId(r.votos[id]);
+      return '<div class="voto-linha" aria-label="' + esc(quem.nome) + ' votou em ' + esc(alvo.nome) + '">' +
+        imgAvatar(quem) + '<span class="voto-seta" aria-hidden="true">→</span>' + imgAvatar(alvo) + '</div>';
+    }).join("") + '</div>';
 }
 
 function lequesHTML() {
@@ -861,6 +873,7 @@ function telaResultado() {
         '<p style="margin:2px 0">A palavra secreta era <strong style="font-size:22px">' + esc(r.palavra) + '</strong></p>' +
         (r.modo === "infiltrado" ? '<p style="margin:2px 0">A palavra do infiltrado era <strong>' + esc(r.palavraFalsa || "") + '</strong></p>' : '') +
       '</div>' +
+      quemVotouHTML() +
       placarHTML() +
       estatisticasHTML() +
     '</div><div class="rodape-acoes rodape-frases">' + acoes + '</div></div>';

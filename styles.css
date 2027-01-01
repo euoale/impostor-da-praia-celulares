@@ -473,3 +473,9 @@ html,body{background:#bfeef2}
 .btn-pequeno::before{right:30px;width:20px;height:6px}
 .btn::before{left:auto;right:44px;width:22px}
 .btn-claro::before,.btn[data-action="modo-solo"]::before,.btn-azul::before{left:44px;right:auto}
+
+/* v100: quem votou em quem, só avatares */
+.voto-linha{display:flex;align-items:center;justify-content:center;gap:34px;padding:12px 0;border-bottom:1px solid #f6ecd2}
+.voto-linha:last-child{border-bottom:none}
+.voto-linha .avatar{width:84px;height:104px;object-fit:cover;border-radius:18px}
+.voto-seta{color:#e07b39;font-size:26px;font-weight:900}
