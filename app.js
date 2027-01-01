@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 81;
+var VERSAO_ATUAL = 82;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -274,7 +274,7 @@ function render() {
 function ultimaSala() {
   try {
     var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
-    if (u && u.quando && Date.now() - u.quando > 6 * 60 * 60 * 1000) {
+    if (u && u.quando && Date.now() - u.quando > 24 * 60 * 60 * 1000) {
       localStorage.removeItem("impostor-ultima-sala");
       return null;
     }
