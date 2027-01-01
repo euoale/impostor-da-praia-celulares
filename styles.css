@@ -334,3 +334,7 @@ html,body{background:#bfeef2}
 .aviso-retrato-icone::after{content:'';position:absolute;left:50%;bottom:6px;width:7px;height:7px;border-radius:50%;background:#ff8a3d;transform:translateX(-50%)}
 @keyframes aviso-retrato-gira{0%,28%{transform:rotate(90deg)}58%,100%{transform:rotate(0deg)}}
 #aviso-retrato .aviso-retrato-caixa p{font-size:16px;font-weight:650;color:#5a6b5d}
+.quem-viu{flex:0 0 auto;min-height:56px;align-items:center}
+.revelar-centro{min-height:0;overflow:hidden}
+.revelar-centro .avatar-grande{height:min(36dvh,320px)}
+.revelar-centro .carta-segredo{min-height:0;flex:0 1 auto}

@@ -105,3 +105,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v84** — aviso modo retrato.
 - **v85** — aviso retrato como nos outros jogos.
 - **v86** — desempenho: imagens prontas, recolor menor, render sem repetir.
+- **v87** — tela segredo cabendo inteira.
