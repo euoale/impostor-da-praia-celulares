@@ -403,3 +403,48 @@ html,body{background:#bfeef2}
 .conteudo .cartao:last-child{margin-bottom:-26px;padding-bottom:44px}
 .revelar-centro .carta-segredo{flex:0 0 auto;min-height:0;padding:20px 18px;gap:8px}
 .revelar-centro .avatar-grande{height:min(32dvh,300px)}
+.btn{border-radius:999px;background:linear-gradient(180deg,#fffdf7,#fff3d6);color:#0b5a63;border:2px solid #f2c879;box-shadow:0 6px 16px rgba(90,60,0,.14);position:relative}
+.btn::before{content:'';position:absolute;left:18px;right:18px;bottom:7px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#35b6c9,transparent);opacity:.75}
+.btn-claro,[data-action="modo-solo"]{border-color:#9adbe8}
+.btn-claro::before,[data-action="modo-solo"]::before{background:linear-gradient(90deg,transparent,#ff9e57,transparent)}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{border-radius:999px;background:linear-gradient(180deg,#fffdf7,#fff3d6);color:#0b5a63;border:2px solid #f2c879;border-top:2px solid #f2c879;border-bottom:2px solid #f2c879;box-shadow:0 6px 16px rgba(90,60,0,.14)}
+.btn::before{left:18px;right:18px;bottom:7px;top:auto;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#35b6c9,transparent)}
+.btn-claro,.btn[data-action="modo-solo"]{border-color:#9adbe8}
+.btn-claro::before,.btn[data-action="modo-solo"]::before{background:linear-gradient(90deg,transparent,#ff9e57,transparent)}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(191,238,242,.85));border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(11,90,99,.18)}
+.btn::after{content:'〰';position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#35b6c9;font-size:18px}
+.btn::before{display:none}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{background:linear-gradient(180deg,#ffdf9e,#ffe9bd);border:2px dashed rgba(180,120,40,.45);color:#6b4210}
+.btn::after{content:'🐚';right:16px}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{width:min(300px,78%);margin:0 auto;padding:13px 20px;font-size:17px;border-radius:58% 42% 55% 45%/62% 58% 42% 38%;background:linear-gradient(160deg,#fff6df,#ffe9bd 60%,#f7dfae);border:2px dashed rgba(180,120,40,.4)}
+.btn-claro,.btn[data-action="modo-solo"]{border-radius:42% 58% 45% 55%/58% 62% 38% 42%}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{border-radius:62% 38% 46% 54%/78% 66% 34% 22%;padding:16px 22px}
+.btn-claro,.btn[data-action="modo-solo"]{border-radius:38% 62% 54% 46%/66% 78% 22% 34%}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{width:min(290px,76%);padding:15px 24px;border:none;border-radius:48% 52% 55% 45%/72% 68% 32% 28%;background:radial-gradient(ellipse at 30% 20%,#fffdf7,#ffe9bd 55%,#f2d492);box-shadow:0 10px 22px rgba(90,60,0,.18),inset 0 -6px 12px rgba(180,120,40,.18)}
+.btn::after{content:'🐚';right:20px;font-size:20px}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{border-radius:999px 999px 999px 999px/999px 999px 999px 999px;background:linear-gradient(180deg,#bfeef2,#8fd8e8);color:#0b5a63;box-shadow:0 10px 22px rgba(11,90,99,.2),inset 0 2px 0 rgba(255,255,255,.8)}
+.btn::after{content:'🌊';right:18px}
+.btn,.btn-claro,.btn[data-action="modo-solo"]{background:linear-gradient(160deg,#fff3d6,#ffdf9e);border-radius:30px 46px 30px 46px;color:#6b4210}
+.btn-claro,.btn[data-action="modo-solo"]{border-radius:46px 30px 46px 30px}
+.btn::after{content:'⭐';right:18px;font-size:17px}
+/* placas direcionais de madeira */
+.btn,.btn-claro,.btn[data-action="modo-solo"],.btn-azul{width:min(320px,84%);margin:0 auto;padding:14px 34px 14px 22px;font-size:18px;font-weight:800;color:#fff8ec;border:none;border-radius:8px;clip-path:polygon(0 8%,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 92%);background:repeating-linear-gradient(93deg,rgba(255,255,255,.07) 0 3px,transparent 3px 9px),linear-gradient(180deg,#e08a7a,#c96a5e 55%,#b5574d);box-shadow:none;filter:drop-shadow(0 6px 8px rgba(90,50,20,.35));min-height:52px}
+.btn::after{display:none}
+.btn::before{display:none}
+.btn-claro,.btn[data-action="modo-solo"],.btn-azul{background:repeating-linear-gradient(93deg,rgba(255,255,255,.08) 0 3px,transparent 3px 9px),linear-gradient(180deg,#4fc3cf,#2ea8b8 55%,#23909f);clip-path:polygon(26px 0,100% 8%,100% 92%,26px 100%,0 50%);padding:14px 22px 14px 34px;color:#fff8ec}
+.btn-pequeno{width:min(250px,72%);padding:10px 26px 10px 18px;font-size:15px;min-height:44px;background:repeating-linear-gradient(93deg,rgba(120,80,40,.08) 0 3px,transparent 3px 9px),linear-gradient(180deg,#f0dcbc,#e3c69c);color:#5a3a22;clip-path:polygon(20px 0,100% 8%,100% 92%,20px 100%,0 50%)}
+.btn:disabled{opacity:.55}
+.home-botoes{position:relative;gap:12px}
+.home-botoes::before{content:'';position:absolute;left:50%;top:-34px;bottom:38px;width:14px;transform:translateX(-50%) rotate(2deg);background:linear-gradient(90deg,#a97c50,#c99a68 45%,#8f653c);border-radius:6px;box-shadow:0 8px 14px rgba(90,60,20,.35);z-index:0}
+.home-botoes .btn{position:relative;z-index:1}
+.home-botoes .btn[data-action="voltar-sala"]{background:repeating-linear-gradient(93deg,rgba(120,80,40,.08) 0 3px,transparent 3px 9px),linear-gradient(180deg,#f0dcbc,#e3c69c);color:#5a3a22;clip-path:polygon(0 8%,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 92%);padding:12px 34px 12px 22px;font-size:16px}
+.cancelar-frase{min-height:44px;padding:10px 22px;background:linear-gradient(180deg,#f0dcbc,#e3c69c);color:#5a3a22;border-radius:8px;clip-path:polygon(0 8%,100% 0,100% 100%,0 92%);font-weight:800;text-decoration:none}
+.rodape-acoes.rodape-frases .btn{background:repeating-linear-gradient(93deg,rgba(255,255,255,.07) 0 3px,transparent 3px 9px),linear-gradient(180deg,#e08a7a,#c96a5e);color:#fff8ec;padding:10px 26px 10px 16px;font-size:15px}
+.rodape-acoes.rodape-frases .btn:last-child{background:repeating-linear-gradient(93deg,rgba(120,80,40,.08) 0 3px,transparent 3px 9px),linear-gradient(180deg,#f0dcbc,#e3c69c);color:#5a3a22}
+.rodape-acoes.rodape-frases .btn::before{display:none}
+.btn{background:repeating-linear-gradient(178deg,rgba(255,255,255,.08) 0 2px,transparent 2px 11px),linear-gradient(180deg,#e08a7a,#c96a5e 55%,#b5574d)}
+.btn-claro,.btn[data-action="modo-solo"],.btn-azul{background:repeating-linear-gradient(178deg,rgba(255,255,255,.09) 0 2px,transparent 2px 11px),linear-gradient(180deg,#4fc3cf,#2ea8b8 55%,#23909f)}
+.btn span{color:#fff8ec}
+@keyframes frase-acende-vermelho{0%,10%,16%,100%{color:#fff8ec;text-shadow:none}12%,14%{color:#fff;text-shadow:0 0 6px #ffb3a0,0 0 16px #ff7b57,0 0 30px #e83e1f}}
+@keyframes frase-acende-azul{0%,10%,16%,100%{color:#fff8ec;text-shadow:none}12%,14%{color:#fff;text-shadow:0 0 6px #bff3ff,0 0 16px #19c2d6,0 0 30px #087f96}}
+.home-botoes .btn[data-action="voltar-sala"] span{color:#5a3a22}
