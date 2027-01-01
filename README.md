@@ -124,3 +124,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v103** — qualquer pessoa pode encerrar a votação votando por quem faltou.
 - **v104** — sala resiliente: cópia da sala e segredo fechado em todos os celulares; se o adm cair em qualquer fase a turma termina a rodada; qualquer pessoa ativa responde quem entra; sem resposta em 8s, “Sala não encontrada ou todos saíram dela.”
 - **v105** — Como jogar sem menção à sala de teste.
+- **v106** — vídeo animado “como jogar” dentro do Como jogar (botão “Assistir ao vídeo: como jogar” com concha e play); girar o aparelho pausa o vídeo; fechar volta ao Como jogar.

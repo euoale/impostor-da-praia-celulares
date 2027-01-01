@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 105;
+var VERSAO_ATUAL = 106;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -334,6 +334,9 @@ function corOcupada(corIdx) {
   return ui.seletor.ocupados.some(function (o) { return o.cor === corIdx; });
 }
 function fecharModal() {
+  var _v = document.querySelector(".video-jogador-video");
+  if (_v) { try { _v.pause(); } catch (e) {} }
+  ui.videoAberto = false;
   ui.seletor = null;
   document.getElementById("modal").innerHTML = "";
 }
@@ -1616,6 +1619,13 @@ function sairSala() {
 function abrirComoJogar() {
   document.getElementById("modal").innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa"><h3>Como jogar</h3>' +
+    '<button class="btn preview-acao video-botao" data-action="ver-video">' +
+      '<span class="video-icone">' +
+        (window.__CONCHAS && window.__CONCHAS.conch ? '<img class="preview-icone" alt="" src="' + window.__CONCHAS.conch + '">' : '') +
+        '<span class="video-play-caixa" aria-hidden="true"><span class="video-play-tri"></span></span>' +
+      '</span>' +
+      '<span class="preview-texto">Assistir ao vídeo: como jogar</span>' +
+    '</button>' +
     '<div class="modal-conteudo regras">' +
       '<p>' + emojiImg("praia", "emoji-inline") + ' A turma escolhe uma <strong>categoria</strong> e o jogo sorteia uma <strong>palavra secreta</strong>. Todo mundo vê a palavra — menos o <strong>impostor</strong>, que só sabe a categoria.</p>' +
       '<p>' + emojiImg("fala", "emoji-inline") + ' Na ordem da tela, cada um fala <strong>uma palavra</strong> ligada à palavra secreta, sem entregar o jogo. O impostor escuta e tenta descobrir qual é a palavra, falando algo que combine sem dar bandeira.</p>' +
@@ -1628,6 +1638,84 @@ function abrirComoJogar() {
     '</div>' +
     '<div class="rodape-acoes"><button class="btn" data-action="fechar-modal">Entendi!</button></div>' +
     '</div></div>';
+}
+
+
+/* ---------- v106: vídeo "como jogar" (igual aos outros jogos) ----------
+   Embutido em base64 em video-parte-1.js … video-parte-8.js,
+   baixado sob demanda só ao tocar em "Assistir ao vídeo".
+   Girar o aparelho pausa o vídeo na hora (regra do Alexandre).
+   Fechar volta ao Como jogar. */
+var VIDEO_PARTES = 8;
+function videoFecharHtml() {
+  return '<button class="video-fechar" type="button" data-action="fechar-video" aria-label="Fechar o vídeo">✕</button>';
+}
+function abrirVideo() {
+  ui.videoAberto = true;
+  var modal = document.getElementById("modal");
+  if (ui.videoBlobUrl) { mostrarVideo(); return; }
+  modal.innerHTML = '<div class="video-fundo">' + videoFecharHtml() +
+    '<p class="video-preparando" role="status">Preparando o vídeo… <span class="video-preparando-pct">0%</span></p>' +
+    '<div class="video-preparando-trilho"><span class="video-preparando-barra" style="width:0%"></span></div></div>';
+  if (!ui.videoCarregando) {
+    var cadeia = Promise.resolve();
+    for (var i = 0; i < VIDEO_PARTES; i++) {
+      (function (indice) {
+        cadeia = cadeia.then(function () {
+          return fetch("video-parte-" + (indice + 1) + ".js?v=" + VERSAO_ATUAL)
+            .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+            .then(function (texto) {
+              var s = document.createElement("script");
+              s.textContent = texto; document.body.appendChild(s); s.remove();
+              if (!window.IMPOSTOR_VIDEO_PARTES || !window.IMPOSTOR_VIDEO_PARTES[indice]) throw new Error("parte vazia");
+              var pct = Math.round((indice + 1) / VIDEO_PARTES * 100);
+              var p = document.querySelector(".video-preparando-pct");
+              var b = document.querySelector(".video-preparando-barra");
+              if (p) p.textContent = pct + "%";
+              if (b) b.style.width = pct + "%";
+            });
+        });
+      })(i);
+    }
+    ui.videoCarregando = cadeia.then(function () {
+      var b64 = window.IMPOSTOR_VIDEO_PARTES.join("");
+      window.IMPOSTOR_VIDEO_PARTES = null;
+      var bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+      ui.videoBlobUrl = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+      ui.videoCarregando = null;
+    }).catch(function (e) { ui.videoCarregando = null; window.IMPOSTOR_VIDEO_PARTES = null; throw e; });
+  }
+  ui.videoCarregando.then(function () { if (ui.videoAberto) mostrarVideo(); })
+    .catch(function () {
+      if (!ui.videoAberto) return;
+      document.getElementById("modal").innerHTML = '<div class="video-fundo">' + videoFecharHtml() +
+        '<p class="video-preparando">Não consegui preparar o vídeo agora. Confira a conexão e tente de novo.</p>' +
+        '<button class="btn preview-acao" data-action="ver-video"><span class="preview-texto">Tentar de novo</span></button></div>';
+    });
+}
+function mostrarVideo() {
+  document.getElementById("modal").innerHTML =
+    '<div class="video-fundo">' + videoFecharHtml() +
+    '<video class="video-jogador-video" playsinline controls preload="auto" aria-label="Vídeo animado de como jogar Impostor da Praia" src="' + ui.videoBlobUrl + '"></video></div>';
+  var v = document.querySelector(".video-jogador-video");
+  if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+}
+function fecharVideo() {
+  var v = document.querySelector(".video-jogador-video");
+  if (v) { try { v.pause(); } catch (e) {} }
+  ui.videoAberto = false;
+  abrirComoJogar();
+}
+/* girar o aparelho pausa o vídeo na hora */
+function pausarVideoAoGirar() {
+  var v = document.querySelector(".video-jogador-video");
+  if (v && !v.paused) v.pause();
+}
+window.addEventListener("orientationchange", pausarVideoAoGirar);
+if (window.matchMedia) {
+  var mqVideo = window.matchMedia("(orientation: landscape)");
+  if (mqVideo.addEventListener) mqVideo.addEventListener("change", pausarVideoAoGirar);
 }
 
 /* ---------- ações ---------- */
@@ -1699,6 +1787,8 @@ document.addEventListener("click", function (ev) {
   if (acao === "modo-solo") iniciarSolo();
   else if (acao === "modo-sala") { ui.tela = "sala-entrada"; render(); }
   else if (acao === "como-jogar") abrirComoJogar();
+  else if (acao === "ver-video") abrirVideo();
+  else if (acao === "fechar-video") fecharVideo();
   else if (acao === "fechar-modal") fecharModal();
   else if (acao === "voltar-home") { sairSala(); ui.modo = null; ui.tela = "home"; render(); }
   else if (acao === "voltar-solo") { ui.tela = "solo-setup"; render(); }
