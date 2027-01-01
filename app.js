@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 100;
+var VERSAO_ATUAL = 101;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -727,7 +727,7 @@ function telaJogo() {
 
 function segredoHTML(ehImpostor, palavra, categoria) {
   if (!ui.revelado) {
-    return '<button class="carta-segredo" data-action="revelar-toque">' +
+    return '<button class="carta-segredo fechado" data-action="revelar-toque">' +
       '<span class="interrogacao">?</span>' +
       '<span class="toque">Toque pra ver seu segredo</span></button>';
   }
@@ -737,7 +737,7 @@ function segredoHTML(ehImpostor, palavra, categoria) {
       '<span class="palavra">Você é o impostor!</span>' +
       (ui.modo === "solo" ? '<span class="toque">Descubra a palavra ouvindo a turma.<br>Toque de novo pra esconder.</span></button>' : '<span class="toque">Descubra a palavra ouvindo a turma.<br>Toque pra esconder.</span></button>');
   }
-  return '<button class="carta-segredo" data-action="revelar-toque">' +
+  return '<button class="carta-segredo revelado" data-action="revelar-toque">' +
     '<span class="palavra">' + esc(palavra) + '</span>' +
     (ui.modo === "solo" ? '<span class="toque">Guarde segredo!<br>Toque de novo pra esconder.</span></button>' : '<span class="toque">Guarde segredo! Toque pra esconder.</span></button>');
 }
@@ -1442,9 +1442,44 @@ document.addEventListener("scroll", function (ev) {
   rodape.classList.toggle("compacto", alvo.scrollTop > 120);
 }, true);
 
+function tocarSegredo() {
+    if (document.querySelector(".modal-centro")) { fecharModal(); return; }
+    if (ui.modo === "solo" && ui.revelado && ui.rever) {
+      ui.revelado = false;
+      ui.rever = false;
+      ui.fase = "discussao";
+    } else if (ui.modo === "solo" && ui.revelado) {
+      /* offline: tocar de novo esconde e ja passa pro proximo */
+      ui.revelado = false;
+      if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
+      else ui.revelarIdx++;
+    } else {
+      ui.revelado = !ui.revelado;
+      if (ui.revelado && ui.modo !== "solo" && ui.rodada) {
+        var meuIdViu = ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId;
+        ui.rodada.viu = ui.rodada.viu || {};
+        if (!ui.rodada.viu[meuIdViu]) {
+          ui.rodada.viu[meuIdViu] = true;
+          if (ui.modo === "sala") {
+            if (ui.sala.anfitriao) transmitirEstado();
+            else { aguardarServidor(); publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "viu", de: meuIdViu }); }
+          }
+        }
+        conferirTodosViram();
+      }
+    }
+    render();
+}
+
 document.addEventListener("click", function (ev) {
   var alvo = ev.target.closest("[data-action]");
-  if (!alvo) return;
+  if (!alvo) {
+    /* segredo: tocar em qualquer area fora dos controles revela/esconde */
+    if (ui.fase === "revelar" && ui.rodada && document.querySelector(".carta-segredo") &&
+        !document.querySelector(".modal-fundo") &&
+        !ev.target.closest("button,input,select,textarea,a")) tocarSegredo();
+    return;
+  }
   var acao = alvo.getAttribute("data-action");
   var id = alvo.getAttribute("data-id");
 
@@ -1536,34 +1571,7 @@ document.addEventListener("click", function (ev) {
     ui.fase = "revelar";
     render();
   }
-  else if (acao === "revelar-toque") {
-    if (document.querySelector(".modal-centro")) { fecharModal(); return; }
-    if (ui.modo === "solo" && ui.revelado && ui.rever) {
-      ui.revelado = false;
-      ui.rever = false;
-      ui.fase = "discussao";
-    } else if (ui.modo === "solo" && ui.revelado) {
-      /* offline: tocar de novo esconde e ja passa pro proximo */
-      ui.revelado = false;
-      if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
-      else ui.revelarIdx++;
-    } else {
-      ui.revelado = !ui.revelado;
-      if (ui.revelado && ui.modo !== "solo" && ui.rodada) {
-        var meuIdViu = ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId;
-        ui.rodada.viu = ui.rodada.viu || {};
-        if (!ui.rodada.viu[meuIdViu]) {
-          ui.rodada.viu[meuIdViu] = true;
-          if (ui.modo === "sala") {
-            if (ui.sala.anfitriao) transmitirEstado();
-            else { aguardarServidor(); publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "viu", de: meuIdViu }); }
-          }
-        }
-        conferirTodosViram();
-      }
-    }
-    render();
-  }
+  else if (acao === "revelar-toque") tocarSegredo();
   else if (acao === "revelar-proximo") {
     ui.revelado = false;
     if (ui.rever) { ui.rever = false; ui.fase = "discussao"; }
