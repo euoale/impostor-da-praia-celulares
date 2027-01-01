@@ -97,3 +97,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v76** — chips so avatar maior, sem nome.
 - **v77** — mini pranchas Confirmar/Cancelar.
 - **v78** — resposta visual forte ao tocar categoria.
+- **v79** — Mostrar QR Code no lobby.

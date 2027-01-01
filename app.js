@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 78;
+var VERSAO_ATUAL = 79;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -896,7 +896,7 @@ function telaLobby() {
     '<div class="conteudo">' +
       '<p class="dica" style="margin-bottom:0">Código da sala</p>' +
       '<div class="codigo-sala">' + esc(s.codigo) + '</div>' +
-      (ui.modo === "teste" ? '<p class="dica">' + emojiImg("teste", "emoji-inline") + ' Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<div class="qr-caixa" id="qr"></div>') +
+      (ui.modo === "teste" ? '<p class="dica">' + emojiImg("teste", "emoji-inline") + ' Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<button class="mostrar-qr" data-action="ver-codigo">Mostrar QR Code</button>') +
       '<p class="dica">' +
         (ui.modo === "teste" ? emojiImg("teste", "emoji-inline") + " Sala teste" : (s.conectado ? "🟢 Conectado" : "🟡 Conectando…")) + ' · ' + ui.jogadores.length + ' na sala</p>' +
       '<div class="grade-lobby">' + ui.jogadores.map(function (j) {
@@ -912,8 +912,8 @@ function telaLobby() {
         : '<p class="dica">Esperando quem criou a sala começar…</p>') +
     '</div></div>';
 }
-function desenharQR() {
-  var el = document.getElementById("qr");
+function desenharQR(el) {
+  el = el || document.getElementById("qr");
   if (!el || !ui.sala || ui.modo === "teste" || typeof qrcode !== "function") return;
   try {
     var url = location.origin + location.pathname + "#sala=" + ui.sala.codigo;
@@ -1519,10 +1519,9 @@ document.addEventListener("click", function (ev) {
   }
   else if (acao === "ver-codigo") {
     document.getElementById("modal").innerHTML =
-      '<div class="modal-fundo"><div class="modal-caixa"><h3>Código da sala</h3>' +
-      '<div class="codigo-grande">' + esc(ui.sala.codigo) + '</div>' +
+      '<div class="modal-fundo"><div class="modal-caixa"><h3>QR Code da sala</h3>' +
       '<div id="qr-codigo" class="qr"></div>' +
-      '<p class="dica">Quem saiu sem querer digita esse código e escolhe o mesmo personagem pra voltar.</p>' +
+      '<p class="dica">Aponte a câmera pra entrar na sala <strong>' + esc(ui.sala.codigo) + '</strong>.</p>' +
       '<button class="btn" data-action="fechar-modal">Fechar</button></div></div>';
     desenharQR(document.getElementById("qr-codigo"), ui.sala.codigo);
   }

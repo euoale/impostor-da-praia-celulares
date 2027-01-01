@@ -308,3 +308,6 @@ html,body{background:#bfeef2}
 .categoria.selecionada{border:3px solid #ff8a3d;background:#ffe3b3;box-shadow:0 0 0 3px rgba(255,138,61,.35),0 6px 16px rgba(255,138,61,.35);transform:scale(1.04)}
 .opcao-btn:active{transform:scale(.94)}
 .opcao-btn.selecionada{border:3px solid #ff8a3d;background:#ffe3b3}
+.mostrar-qr{display:block;margin:4px auto;background:none;border:none;font:inherit;font-size:17px;font-weight:800;color:#0e7c86;text-decoration:underline;cursor:pointer;touch-action:manipulation;padding:8px 16px}
+.qr{text-align:center}
+.qr img{display:block;margin:0 auto}
