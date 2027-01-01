@@ -122,3 +122,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v101** — contorno arredondado tracejado no segredo (verde leve revelado, vermelho leve impostor); tocar em qualquer área da tela revela/esconde.
 - **v102** — ordem de quem começa: só o adm monta a ordem no lobby (setinhas subir/descer); a cada rodada começa a próxima pessoa ativa da ordem, sem escolher no pop-up. Quem entra depois entra no fim; inativos são pulados. Sem ordem definida, escolha manual como antes.
 - **v103** — qualquer pessoa pode encerrar a votação votando por quem faltou.
+- **v104** — sala resiliente: cópia da sala e segredo fechado em todos os celulares; se o adm cair em qualquer fase a turma termina a rodada; qualquer pessoa ativa responde quem entra; sem resposta em 8s, “Sala não encontrada ou todos saíram dela.”
