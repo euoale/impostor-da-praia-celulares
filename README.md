@@ -98,3 +98,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v77** — mini pranchas Confirmar/Cancelar.
 - **v78** — resposta visual forte ao tocar categoria.
 - **v79** — Mostrar QR Code no lobby.
+- **v80** — mesmo servidor para toda a sala.

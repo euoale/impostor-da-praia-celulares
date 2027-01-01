@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 79;
+var VERSAO_ATUAL = 80;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -975,10 +975,8 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
     });
     cliente.on("close", function () { if (ui.sala) { ui.sala.conectado = false; render(); } });
     cliente.on("error", function () {
-      if (!ui.sala || ui.sala.conectado) return;
-      ui.sala.brokerIdx++;
-      try { cliente.end(true); } catch (e) {}
-      setTimeout(ligar, 600);
+      /* nao troca de servidor: todos da sala precisam estar no mesmo */
+      if (ui.sala) { ui.sala.conectado = false; render(); }
     });
   }
   function pedirEntrada() {
