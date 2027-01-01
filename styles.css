@@ -315,3 +315,9 @@ html,body{background:#bfeef2}
 .modal-fundo.tela-cheia .rodape-acoes .btn{flex:0 0 auto;width:min(320px,80%)}
 .cancelar-frase{background:none;border:none;font:inherit;font-size:16px;font-weight:700;color:#0e7c86;cursor:pointer;touch-action:manipulation;padding:8px 20px}
 .personagem:active{transform:scale(.96)}
+.modal-fundo.modal-centro{align-items:center}
+.modal-fundo.modal-centro .modal-caixa{border-radius:28px;margin:0 14px}
+.modal-fundo.modal-centro{align-items:flex-end}
+.modal-fundo.modal-centro .modal-caixa{border-radius:28px 28px 0 0;margin:0;width:100%}
+.modal-centro .carta-segredo{display:block;margin:0 auto;width:92%}
+.modal-centro .carta-segredo{display:flex;margin:0 auto;width:92%}

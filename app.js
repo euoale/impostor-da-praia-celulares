@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 82;
+var VERSAO_ATUAL = 83;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -1344,6 +1344,7 @@ document.addEventListener("click", function (ev) {
     render();
   }
   else if (acao === "revelar-toque") {
+    if (document.querySelector(".modal-centro")) { fecharModal(); return; }
     if (ui.modo === "solo" && ui.revelado && ui.rever) {
       ui.revelado = false;
       ui.rever = false;
@@ -1522,9 +1523,9 @@ document.addEventListener("click", function (ev) {
     var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : ui.sala.privado;
     ui.revelado = true;
     document.getElementById("modal").innerHTML =
-      '<div class="modal-fundo"><div class="modal-caixa"><h3>Seu segredo</h3>' +
+      '<div class="modal-fundo modal-centro" data-action="fechar-modal"><div class="modal-caixa"><h3>Seu segredo</h3>' +
       (priv ? segredoHTML(priv.impostor, priv.palavra, ui.rodada.categoria) : '<p class="dica">Recebendo seu segredo…</p>') +
-      '<button class="btn btn-claro" style="margin-top:12px" data-action="fechar-modal">Fechar</button></div></div>';
+      '</div></div>';
   }
   else if (acao === "ver-codigo") {
     document.getElementById("modal").innerHTML =
