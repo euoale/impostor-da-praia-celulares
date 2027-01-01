@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 102;
+var VERSAO_ATUAL = 103;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -640,10 +640,10 @@ function telaOrdemComeca() {
 }
 function encerrarVotacao() {
   var faltam = jogadoresAtivos().filter(function (j) { return !ui.rodada.votos[j.id]; });
-  if (!faltam.length) { fecharModal(); apurarVotos(); if (ui.modo === "sala") transmitirEstado(); render(); return; }
+  if (!faltam.length) { fecharModal(); if (ui.modo === "sala" && !souAnfitriao()) { render(); return; } apurarVotos(); if (ui.modo === "sala") transmitirEstado(); render(); return; }
   document.getElementById("modal").innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa"><h3>Faltou votar</h3>' +
-    '<p class="dica">Toque no avatar de quem faltou pra votar por ela.</p>' +
+    '<p class="dica">Pergunte o voto de quem ainda não o fez e registre pra ele(a).</p>' +
     '<div class="lista-jogadores">' + faltam.map(function (j) {
       return '<button class="jogador" data-action="votar-por" data-id="' + j.id + '">' + imgAvatar(j) +
         '<span class="nome">' + esc(j.nome) + '</span></button>';
@@ -868,7 +868,7 @@ function telaVotacao() {
         (meuVoto === id ? '<span class="selo">seu voto</span>' : '') + '</button>';
     }).join("") + '</div>' +
     (meuVoto ? '<p class="dica">Voto registrado! Você pode trocar até a votação encerrar.</p>' : '') +
-    (souAnfitriao() ? '<button class="btn" data-action="encerrar-votacao">Encerrar a votação</button>' : '') +
+    '<button class="btn" data-action="encerrar-votacao">Encerrar a votação</button>' +
     '<button class="btn btn-claro" style="margin-top:12px" data-action="sair-sala">Sair da sala</button>' +
     '</div></div>';
 }
@@ -1417,6 +1417,13 @@ function receberAcao(msg) {
       transmitirEstado();
       render();
     }
+  } else if (msg.tipo === "votar-por" && ui.fase === "votacao") {
+    if (jogadorPorId(msg.de) && jogadorPorId(msg.por) && jogadorPorId(msg.alvo) && msg.alvo !== msg.por) {
+      ui.rodada.votos[msg.por] = msg.alvo;
+      if (Object.keys(ui.rodada.votos).length >= jogadoresAtivos().length) apurarVotos();
+      transmitirEstado();
+      render();
+    }
   } else if (msg.tipo === "palpite" && ui.fase === "palpite") {
     if (msg.de === ui.rodada.impostorId) {
       ui.rodada.palpite = String(msg.texto || "").slice(0, 40);
@@ -1695,9 +1702,11 @@ document.addEventListener("click", function (ev) {
   else if (acao === "voto-sala") {
     if (ui.votandoPor) {
       if (id !== ui.votandoPor) {
-        ui.rodada.votos[ui.votandoPor] = id;
+        var porId = ui.votandoPor;
+        ui.rodada.votos[porId] = id;
         ui.votandoPor = null;
-        if (ui.modo === "sala") transmitirEstado();
+        if (ui.modo === "sala" && souAnfitriao()) transmitirEstado();
+        else if (ui.modo === "sala") { aguardarServidor("Registrando o voto…"); publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "votar-por", de: ui.sala.meuId, por: porId, alvo: id }); }
         encerrarVotacao();
         render();
       }

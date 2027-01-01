@@ -121,3 +121,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v100** — bloco “Quem votou em quem” só com avatares abaixo da revelação.
 - **v101** — contorno arredondado tracejado no segredo (verde leve revelado, vermelho leve impostor); tocar em qualquer área da tela revela/esconde.
 - **v102** — ordem de quem começa: só o adm monta a ordem no lobby (setinhas subir/descer); a cada rodada começa a próxima pessoa ativa da ordem, sem escolher no pop-up. Quem entra depois entra no fim; inativos são pulados. Sem ordem definida, escolha manual como antes.
+- **v103** — qualquer pessoa pode encerrar a votação votando por quem faltou.
