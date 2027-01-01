@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 98;
+var VERSAO_ATUAL = 99;
 var PROTO = 1;
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 25;
@@ -98,11 +98,11 @@ function embaralhar(arr) {
 }
 function uid() { return "j" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 var toastTimer = null;
-function toast(msg) {
+function toast(msg, duracao) {
   var el = document.getElementById("toast");
   el.textContent = msg; el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.hidden = true; }, 3200);
+  toastTimer = setTimeout(function () { el.hidden = true; }, duracao || 3200);
 }
 
 /* Recolore o detalhe liso da roupa do genérico para a cor escolhida. */
@@ -930,11 +930,16 @@ function desenharQR(el) {
   } catch (e) { el.innerHTML = ""; }
 }
 
-function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
+function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar, opcoes) {
   var meuId = uid();
   ui.sala = {
     codigo: codigo, meuId: meuId, anfitriao: anfitriao,
     anfitriaoId: anfitriao ? meuId : null, epoca: 0,
+    /* dono original: quem criou a sala; o comando volta pra essa pessoa se ela voltar */
+    donoOriginal: !!(anfitriao || (opcoes && opcoes.donoOriginal)),
+    donoId: anfitriao ? meuId : null,
+    donoPersonagem: anfitriao && meuJogadorDados ? meuJogadorDados.personagem : null,
+    minhaEscolha: meuJogadorDados || null,
     ultimoSinalAnfitriao: Date.now(),
     cliente: null, conectado: false, privado: null, brokerIdx: 0
   };
@@ -942,7 +947,7 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
   clearInterval(ui._migracaoTimer);
   ui._migracaoTimer = setInterval(verificarMigracao, 2000);
   ui.modo = "sala";
-  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao, quando: Date.now() })); } catch (e) {}
+  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao, dono: ui.sala.donoOriginal, quando: Date.now() })); } catch (e) {}
   if (anfitriao) {
     ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 }, meuJogadorDados)];
   } else {
@@ -991,12 +996,12 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar) {
   }
   function pedirEntrada() {
     publicar(topicoSala(codigo) + "/acao", {
-      tipo: "entrar", de: meuId, jogador: meuJogadorDados
+      tipo: "entrar", de: meuId, jogador: meuJogadorDados, dono: !!(ui.sala && ui.sala.donoOriginal)
     });
     if (aoEntrar) aoEntrar();
     ui.sala._pedidoTimer = setInterval(function () {
       if (!ui.sala || jogadorPorId(meuId)) { clearInterval(ui.sala && ui.sala._pedidoTimer); return; }
-      publicar(topicoSala(codigo) + "/acao", { tipo: "entrar", de: meuId, jogador: meuJogadorDados });
+      publicar(topicoSala(codigo) + "/acao", { tipo: "entrar", de: meuId, jogador: meuJogadorDados, dono: !!(ui.sala && ui.sala.donoOriginal) });
     }, 4000);
   }
   ligar();
@@ -1040,6 +1045,7 @@ function estadoPublico() {
   }
   return {
     tipo: "estado", quando: Date.now(), anfitriaoId: ui.sala.anfitriaoId, epoca: ui.sala.epoca || 0,
+    donoId: ui.sala.donoId || null, donoPersonagem: ui.sala.donoPersonagem || null,
     jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
     rodada: r ? {
       categoria: r.categoria, modo: r.modo || "classico", ordem: r.ordem, votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
@@ -1083,7 +1089,19 @@ function receberEstado(msg) {
   ui.sala.epoca = epocaMsg;
   ui.sala.anfitriaoId = msg.anfitriaoId;
   ui.sala.ultimoSinalAnfitriao = Date.now();
-  if (trocouComando) toast("O comando da sala passou pra outra pessoa.");
+  /* quem e o dono original (salas antigas: primeira pessoa da lista) */
+  var listaMsg = msg.jogadores || [];
+  ui.sala.donoId = msg.donoId || (listaMsg[0] && listaMsg[0].id) || ui.sala.donoId;
+  ui.sala.donoPersonagem = msg.donoPersonagem || (listaMsg[0] && listaMsg[0].personagem) || ui.sala.donoPersonagem;
+  if (trocouComando) {
+    var novaDona = listaMsg.find(function (j) { return j.id === msg.anfitriaoId; });
+    var nomeNova = novaDona ? novaDona.nome : "outra pessoa";
+    if (msg.anfitriaoId && msg.anfitriaoId === ui.sala.donoId) {
+      toast("O comando da sala voltou pra " + nomeNova + ", quem criou a sala.", 6000);
+    } else {
+      toast("Quem comandava a sala saiu. Agora quem comanda é " + nomeNova + ".", 6000);
+    }
+  }
   ui.jogadores = msg.jogadores || [];
   if (msg.rodada) {
     var anterior = ui.rodada || {};
@@ -1108,6 +1126,12 @@ function receberEstado(msg) {
     ui.tela = "lobby";
   }
   render();
+  /* dono original voltou: o comando volta pra ele automaticamente */
+  var euNaSala = jogadorPorId(ui.sala.meuId);
+  var souDono = !!euNaSala && msg.anfitriaoId !== ui.sala.meuId &&
+    (ui.sala.donoId === ui.sala.meuId ||
+     (ui.sala.donoOriginal && euNaSala.personagem === ui.sala.donoPersonagem));
+  if (souDono) retomarComandoDono();
 }
 function receberPrivado(msg) {
   pararAguardar();
@@ -1142,7 +1166,28 @@ function receberAcaoConvidado(msg) {
 }
 function verificarMigracao() {
   if (!ui.sala || ui.modo !== "sala" || ui.sala.anfitriao) return;
-  if (!jogadorPorId(ui.sala.meuId)) return; // ainda nao entrei na sala
+  if (!jogadorPorId(ui.sala.meuId)) {
+    /* dono original voltando pra uma sala sem ninguem comandando (ninguem migrou):
+       reassume com a lista guardada no estado, recuperando o proprio lugar */
+    if (ui.jogadores.length && Date.now() - (ui.sala.ultimoSinalAnfitriao || 0) >= MIGRACAO_TIMEOUT) {
+      var entradaDono = jogadorPorId(ui.sala.donoId) ||
+        ui.jogadores.find(function (j) { return j.personagem === ui.sala.donoPersonagem; });
+      if (entradaDono && ui.sala.minhaEscolha &&
+          entradaDono.personagem === ui.sala.minhaEscolha.personagem &&
+          (ui.sala.donoOriginal || entradaDono === ui.jogadores[0])) {
+        var antigoId = entradaDono.id;
+        entradaDono.id = ui.sala.meuId;
+        delete entradaDono.inativo;
+        ui.sala.donoId = ui.sala.meuId;
+        if (ui.rodada) {
+          if (ui.rodada.votos && ui.rodada.votos[antigoId]) { ui.rodada.votos[ui.sala.meuId] = ui.rodada.votos[antigoId]; delete ui.rodada.votos[antigoId]; }
+          if (ui.rodada.viu && ui.rodada.viu[antigoId]) { ui.rodada.viu[ui.sala.meuId] = true; delete ui.rodada.viu[antigoId]; }
+        }
+        retomarComandoDono(true);
+      }
+    }
+    return; // ainda nao entrei na sala
+  }
   if (Date.now() - (ui.sala.ultimoSinalAnfitriao || 0) < MIGRACAO_TIMEOUT) return;
   /* eleicao deterministica: primeira pessoa ativa na ordem da sala (fora quem comandava) */
   var agora = Date.now();
@@ -1158,6 +1203,9 @@ function assumirComando() {
   ui.sala.anfitriaoAnteriorId = ui.sala.anfitriaoId;
   var antiga = jogadorPorId(ui.sala.anfitriaoId);
   if (antiga) antiga.inativo = true; // fica na lista p/ recuperar pontos, fora das rodadas
+  /* o dono original continua sendo quem criou, mesmo com outra pessoa comandando */
+  if (!ui.sala.donoId && antiga) { ui.sala.donoId = antiga.id; ui.sala.donoPersonagem = antiga.personagem; }
+  if (!ui.sala.donoId && ui.jogadores[0]) { ui.sala.donoId = ui.jogadores[0].id; ui.sala.donoPersonagem = ui.jogadores[0].personagem; }
   ui.sala.anfitriao = true;
   ui.sala.anfitriaoId = ui.sala.meuId;
   ui.sala.epoca = (ui.sala.epoca || 0) + 1;
@@ -1173,12 +1221,53 @@ function assumirComando() {
     ui.sala.privado = null;
   }
   ui.tela = ui.fase === "resultado" ? "jogo" : "lobby";
+  var euAssumindo = jogadorPorId(ui.sala.meuId);
+  var souDonoAssumindo = ui.sala.donoId === ui.sala.meuId ||
+    (ui.sala.donoOriginal && euAssumindo && euAssumindo.personagem === ui.sala.donoPersonagem);
+  if (souDonoAssumindo) { ui.sala.donoId = ui.sala.meuId; ui.sala.donoOriginal = true; }
   try {
     var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
-    if (u && u.codigo === ui.sala.codigo) { u.anfitriao = true; u.quando = Date.now(); localStorage.setItem("impostor-ultima-sala", JSON.stringify(u)); }
+    if (u && u.codigo === ui.sala.codigo) { u.anfitriao = true; u.dono = !!souDonoAssumindo; u.quando = Date.now(); localStorage.setItem("impostor-ultima-sala", JSON.stringify(u)); }
   } catch (e) {}
   transmitirEstado();
-  toast("Quem criou a sala saiu. Agora você comanda a sala!");
+  if (souDonoAssumindo) {
+    toast("Você voltou! O comando da sala voltou pra você" + (euAssumindo ? ", " + euAssumindo.nome : "") + ".", 6000);
+  } else {
+    toast("Quem comandava a sala saiu. Agora quem comanda é você" + (euAssumindo ? ", " + euAssumindo.nome : "") + ".", 6000);
+  }
+  render();
+}
+/* dono original voltou: publica epoca maior assumindo; quem comandava cede ao ver a epoca */
+function retomarComandoDono(anteriorSaiu) {
+  if (!ui.sala || ui.sala.anfitriao) return;
+  ui.sala.anfitriaoAnteriorId = ui.sala.anfitriaoId;
+  var anterior = jogadorPorId(ui.sala.anfitriaoId);
+  if (anterior && anteriorSaiu) anterior.inativo = true; // so marca quem realmente saiu
+  ui.sala.anfitriao = true;
+  ui.sala.anfitriaoId = ui.sala.meuId;
+  ui.sala.donoOriginal = true;
+  ui.sala.donoId = ui.sala.meuId;
+  var eu = jogadorPorId(ui.sala.meuId);
+  if (eu) { delete eu.inativo; ui.sala.donoPersonagem = eu.personagem; }
+  ui.sala.epoca = (ui.sala.epoca || 0) + 1;
+  ui.sala.ultimoSinalAnfitriao = Date.now();
+  if (ui.sala._pedidoTimer) clearInterval(ui.sala._pedidoTimer);
+  ui._presenca = ui._presenca || {};
+  ui._presenca[ui.sala.meuId] = Date.now();
+  /* rodada comandada por outra pessoa cancela (o dono nao sabe os segredos dela);
+     jogadores e pontos ficam */
+  if (ui.fase && ui.fase !== "resultado") {
+    ui.rodada = null;
+    ui.fase = null;
+    ui.sala.privado = null;
+  }
+  ui.tela = ui.fase === "resultado" ? "jogo" : "lobby";
+  try {
+    var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
+    if (u && u.codigo === ui.sala.codigo) { u.anfitriao = true; u.dono = true; u.quando = Date.now(); localStorage.setItem("impostor-ultima-sala", JSON.stringify(u)); }
+  } catch (e) {}
+  transmitirEstado();
+  toast("Você voltou! O comando da sala voltou pra você" + (eu ? ", " + eu.nome : "") + ".", 6000);
   render();
 }
 function receberAcao(msg) {
@@ -1199,15 +1288,18 @@ function receberAcao(msg) {
     var p = personagem(dados.personagem);
     var existente = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
     var ativo = existente && existente.id !== ui.sala.anfitriaoAnteriorId && (existente.id === ui.sala.meuId || (ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 5000)));
-    if (existente && !p.generico && ativo) {
+    var ehDonoVoltando = !!existente && ((ui.sala.donoId && existente.id === ui.sala.donoId) ||
+      (msg.dono && ui.sala.donoPersonagem && dados.personagem === ui.sala.donoPersonagem && existente.personagem === ui.sala.donoPersonagem));
+    if (existente && (!p.generico || ehDonoVoltando) && ativo) {
       publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
         { tipo: "recusado", motivo: "Outra pessoa já escolheu esse personagem. Escolha outro!" });
       return;
     }
-    if (existente && !p.generico) {
+    if (existente && (!p.generico || ehDonoVoltando)) {
       // voltou pra sala: recupera o lugar, votos e segredo
       var antigo = existente.id;
       existente.id = msg.de;
+      if (ehDonoVoltando || antigo === ui.sala.donoId) ui.sala.donoId = msg.de;
       delete existente.inativo;
       if (ui.rodada) {
         if (ui.rodada.votos[antigo]) { ui.rodada.votos[msg.de] = ui.rodada.votos[antigo]; delete ui.rodada.votos[antigo]; }
@@ -1395,7 +1487,7 @@ document.addEventListener("click", function (ev) {
   else if (acao === "qtd-impostores") { ui.qtdImpostores = parseInt(id, 10); render(); }
   else if (acao === "voltar-sala") {
     var u = ultimaSala();
-    if (u) conectarSala(u.codigo, false, u.escolha);
+    if (u) conectarSala(u.codigo, false, u.escolha, null, { donoOriginal: !!u.dono });
   }
   else if (acao === "comecar-rodada") {
     if (ui._aguardando) return;
