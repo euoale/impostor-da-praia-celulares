@@ -115,3 +115,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v94** — chinelos anatomicos com tira em Y.
 - **v95** — comandos com conchas do pacote aprovado.
 - **v96** — passagem automatica de comando: se quem criou sair, a sala continua com outra dona, mantendo jogadores e pontos.
+- **v97** — ícone D4 aprovado.
