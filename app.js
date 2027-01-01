@@ -1,6 +1,6 @@
 "use strict";
-var VERSAO_ATUAL = 108;
-var PROTO = 1;
+var VERSAO_ATUAL = 109;
+var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
 
@@ -99,6 +99,25 @@ function embaralhar(arr) {
   return a;
 }
 function uid() { return "j" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+/* Identidade do celular: codigo unico guardado NESTE aparelho. E ele que
+   reconhece a pessoa ao voltar pra sala (mesmo avatar, mesmos pontos),
+   sem login. Some se limpar dados do navegador/desinstalar/trocar aparelho. */
+function idCelular() {
+  try {
+    var id = localStorage.getItem("impostor-celular-id");
+    if (!id) { id = uid(); localStorage.setItem("impostor-celular-id", id); }
+    return id;
+  } catch (e) { return uid(); }
+}
+function identidadeSala(codigo) {
+  try { return JSON.parse(localStorage.getItem("impostor-identidade-" + codigo) || "null"); } catch (e) { return null; }
+}
+function guardarIdentidadeSala(codigo, dados) {
+  try { localStorage.setItem("impostor-identidade-" + codigo, JSON.stringify(dados)); } catch (e) {}
+}
+function apagarIdentidadeSala(codigo) {
+  try { localStorage.removeItem("impostor-identidade-" + codigo); } catch (e) {}
+}
 var toastTimer = null;
 function toast(msg, duracao) {
   var el = document.getElementById("toast");
@@ -185,11 +204,11 @@ var ui = {
   soloQtd: 6,
   soloSlots: [],
   seletor: null,            // {personagem,cor,nome,aoConfirmar,ocupados}
-  sala: null,               // {codigo,meuId,anfitriao,cliente,estado,privado,conectado}
+  sala: null,               // {codigo,meuId,meusIds,versao,cliente,privado,conectado}
   entradaCodigo: "",
   palpiteTexto: "",
   perspectiva: null, // sala teste XXX: jogador que voce esta controlando
-  ordemComeca: null,        // ordem definida pelo adm: [ids] ou null (escolher a cada rodada)
+  ordemComeca: null,        // ordem definida pela turma: [ids] ou null (escolher a cada rodada)
   ultimoComecaId: null,     // quem comecou a rodada anterior (proxima pessoa da ordem)
   ordemRascunho: null       // edicao em andamento na tela Ordem de quem comeca
 };
@@ -234,15 +253,31 @@ function registrarHistorico(palavra, impostores) {
     localStorage.setItem("impostor-historico", JSON.stringify(h.slice(-500)));
   } catch (e) {}
 }
-function souAnfitriao() { return ui.modo === "solo" || ui.modo === "teste" || (ui.sala && ui.sala.anfitriao); }
-function meuJogador() { if (ui.modo === "teste") return jogadorPorId(ui.perspectiva); return ui.sala ? jogadorPorId(ui.sala.meuId) : null; }
+/* Sem comandante: todo mundo tem todos os botoes; vale quem apertou primeiro. */
+function souAnfitriao() { return true; }
+function meusIds() {
+  if (ui.modo === "teste") return ui.jogadores.map(function (j) { return j.id; });
+  return ui.sala ? (ui.sala.meusIds || [ui.sala.meuId]) : [];
+}
+function idEfetivo() {
+  if (ui.modo === "teste" || (ui.sala && ui.sala.doisUsuarios)) return ui.perspectiva;
+  return ui.sala ? ui.sala.meuId : null;
+}
+function meuJogador() { return jogadorPorId(idEfetivo()); }
+function estouAguardando() { var eu = meuJogador(); return !!(eu && eu.aguardando); }
+function avisoAguardando() {
+  return estouAguardando()
+    ? '<p class="dica"><strong>Você entrou no meio da rodada.</strong><br>Aguarde a próxima rodada para jogar.</p>' : "";
+}
 function botaoCodigo() {
   if (ui.modo !== "sala" || !ui.sala) return "";
   return '<button class="codigo-botao" data-action="ver-codigo">Código da sala: <strong>' + esc(ui.sala.codigo) + '</strong></button>';
 }
 function barraPerspectiva() {
-  if (ui.modo !== "teste") return "";
-  return '<div class="barra-teste">' + ui.jogadores.map(function (j) {
+  var lista = ui.modo === "teste" ? ui.jogadores
+    : (ui.sala && ui.sala.doisUsuarios ? meusIds().map(jogadorPorId).filter(Boolean) : null);
+  if (!lista) return "";
+  return '<div class="barra-teste">' + lista.map(function (j) {
     return '<button class="chip-teste' + (j.id === ui.perspectiva ? " ativo" : "") + '" data-action="perspectiva" data-id="' + j.id + '" aria-label="' + esc(j.nome) + '">' + imgAvatar(j) + '</button>';
   }).join("") + '</div>';
 }
@@ -253,7 +288,7 @@ function iniciarSalaTeste(escolha) {
   ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 }, escolha)].concat(turma.map(function (p, i) {
     return { id: uid(), nome: p.nome, personagem: p.id, cor: coresTeste[i], pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 };
   }));
-  ui.sala = { codigo: "XXX", meuId: meuId, anfitriao: true, anfitriaoId: meuId, cliente: null, conectado: true, privado: null, brokerIdx: 0 };
+  ui.sala = { codigo: "XXX", meuId: meuId, meusIds: [meuId], versao: 0, cliente: null, conectado: true, privado: null, brokerIdx: 0 };
   ui.modo = "teste";
   ui.perspectiva = meuId;
   ui.rodada = null; ui.fase = null;
@@ -512,6 +547,7 @@ function novaRodada(categoriaIdx) {
   var palavra = pool[Math.floor(Math.random() * pool.length)];
   var falsas = cat.palavras.filter(function (p) { return p !== palavra; });
   var palavraFalsa = falsas[Math.floor(Math.random() * falsas.length)];
+  ui.jogadores.forEach(function (j) { if (!j.inativo) delete j.aguardando; });
   var qtd = Math.max(1, Math.min(3, ui.qtdImpostores || 1, jogadoresAtivos().length - 1));
   var contagemHist = {};
   hist.forEach(function (e) { (e.impostores || []).forEach(function (k) { contagemHist[k] = (contagemHist[k] || 0) + 1; }); });
@@ -564,8 +600,8 @@ function todosViram() {
 }
 setInterval(function () {
   if (!ui.rodada || ui.modo === "solo") return;
-  var meuId = ui.modo === "teste" ? ui.perspectiva : (ui.sala && ui.sala.meuId);
-  if (!meuId) return;
+  var meuId = idEfetivo();
+  if (!meuId || estouAguardando()) return;
   var pendente = (ui.fase === "revelar" && !(ui.rodada.viu || {})[meuId]) ||
                  (ui.fase === "votacao" && !ui.rodada.votos[meuId]);
   if (!pendente) return;
@@ -606,7 +642,7 @@ function mostrarQuemComeca() {
     '<p class="dica">Depois segue no <strong>sentido horário</strong>. ↻</p>' +
     '<button class="btn" data-action="fechar-modal">Vamos lá!</button></div></div>';
 }
-/* ---------- ordem de quem comeca (definida pelo adm) ---------- */
+/* ---------- ordem de quem comeca (qualquer pessoa pode definir) ---------- */
 function ordemComecaNormalizada() {
   if (!ui.ordemComeca || !ui.ordemComeca.length) return null;
   var vistos = {}, ordem = [];
@@ -651,7 +687,7 @@ function telaOrdemComeca() {
 }
 function encerrarVotacao() {
   var faltam = participantesRodada().filter(function (j) { return !ui.rodada.votos[j.id]; });
-  if (!faltam.length) { fecharModal(); if (ui.modo === "sala" && !souAnfitriao()) { render(); return; } apurarVotos(); if (ui.modo === "sala") transmitirEstado(); render(); return; }
+  if (!faltam.length) { fecharModal(); if (ui.modo === "sala") despacharAcao({ tipo: "apurar" }); else apurarVotos(); render(); return; }
   document.getElementById("modal").innerHTML =
     '<div class="modal-fundo"><div class="modal-caixa"><h3>Faltou votar</h3>' +
     '<p class="dica">Pergunte o voto de quem ainda não o fez e registre pra ele(a).</p>' +
@@ -765,11 +801,9 @@ function telaJogo() {
     var acoes = "";
     if (ui.modo === "solo") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
       '<button class="btn btn-claro btn-pequeno" data-action="esqueceu">← Alguém esqueceu? Ver o segredo de novo</button>';
-    else if (ui.modo === "teste") acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>';
-    else if (souAnfitriao()) acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
-      '<button class="btn btn-claro btn-pequeno" data-action="ver-palavra">Ver a palavra de novo</button>';
-    else acoes = '<p class="dica">Quando a turma terminar de falar, quem criou a sala chama a votação.</p>' +
-      '<button class="btn btn-claro btn-pequeno" data-action="ver-palavra">Ver a palavra de novo</button>';
+    else if (estouAguardando()) acoes = avisoAguardando();
+    else acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
+      (ui.modo === "teste" ? '' : '<button class="btn btn-claro btn-pequeno" data-action="ver-palavra">Ver a palavra de novo</button>');
     return '<div class="tela tela-areia">' + topo("Hora de falar", null) + botaoCodigo() + barraPerspectiva() +
       '<div class="conteudo">' +
         '<p class="dica">Categoria: <strong>' + esc(r.categoria) + '</strong><br>' +
@@ -820,7 +854,7 @@ function telaRevelar() {
           : '') +
       '</div></div>';
   }
-  var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : ui.sala.privado;
+  var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : derivarPrivado();
   var eu = meuJogador();
   var viu = r.viu || {};
   var todos = todosViram();
@@ -833,14 +867,14 @@ function telaRevelar() {
       ui.jogadores.filter(function (j) { return viu[j.id]; }).length + " de " + ui.jogadores.length + " já viram o segredo.") + '</p>' +
     '<div class="revelar-centro">' +
       (eu ? imgAvatar(eu, "avatar-grande") : "") +
-      (priv
-        ? segredoHTML(priv.impostor, priv.palavra, priv.categoria)
-        : '<p class="dica">Recebendo seu segredo…</p>') +
-      (souAnfitriao()
-        ? (todos
+      (estouAguardando() ? avisoAguardando()
+        : priv
+          ? segredoHTML(priv.impostor, priv.palavra, priv.categoria)
+          : '<p class="dica">Recebendo seu segredo…</p>') +
+      (estouAguardando() ? ''
+        : todos
           ? '<button class="btn" data-action="ir-discussao">Todos viram — começar!</button>'
-          : '<p class="dica">Esperando todo mundo ver o segredo pra começar…</p>')
-        : '<p class="dica">Quando todo mundo tiver visto, quem criou a sala começa.</p>') +
+          : '<p class="dica">Esperando todo mundo ver o segredo pra começar…</p>') +
     '</div></div>';
 }
 
@@ -858,12 +892,12 @@ function telaVotacao() {
       '<div class="rodape-acoes"><button class="btn" data-action="confirmar-voto-solo"' +
       (ui.votoSelecionado ? "" : " disabled") + '>Confirmar a acusação</button></div></div>';
   }
-  var meuIdEfetivo = ui.votandoPor || (ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId);
+  var meuIdEfetivo = ui.votandoPor || idEfetivo();
   var meuVoto = r.votos[meuIdEfetivo];
   var totalVotos = Object.keys(r.votos).length;
   var porQuem = ui.votandoPor ? jogadorPorId(ui.votandoPor) : null;
   return '<div class="tela tela-areia">' + topo(porQuem ? "Votando por " + porQuem.nome : "Quem é o impostor?", null) + botaoCodigo() + barraPerspectiva() +
-    '<div class="conteudo"><div class="quem-viu">' + ui.jogadores.map(function (j) {
+    '<div class="conteudo">' + avisoAguardando() + '<div class="quem-viu">' + ui.jogadores.map(function (j) {
       var votou = !!r.votos[j.id];
       return '<span class="viu-chip' + (votou ? " sim" : "") + '">' + imgAvatar(j) +
         (votou ? '<span class="viu-check">✓</span>' : '') + '</span>';
@@ -874,7 +908,7 @@ function telaVotacao() {
       var j = jogadorPorId(id);
       var eu = id === meuIdEfetivo;
       return '<button class="voto-card' + (meuVoto === id ? " selecionado" : "") + (eu ? " eu" : "") +
-        '" data-action="voto-sala" data-id="' + id + '"' + (eu ? " disabled" : "") + '>' +
+        '" data-action="voto-sala" data-id="' + id + '"' + ((eu || (estouAguardando() && !ui.votandoPor)) ? " disabled" : "") + '>' +
         imgAvatar(j) + '<span class="nome">' + esc(j.nome) + (eu ? " (você)" : "") + '</span>' +
         (meuVoto === id ? '<span class="selo">seu voto</span>' : '') + '</button>';
     }).join("") + '</div>' +
@@ -913,13 +947,8 @@ function telaResultado() {
   if (r.empate) { titulo = "Empate na votação!"; texto = "Ninguém foi acusado, e " + (impostores.length > 1 ? "os impostores escaparam." : "o impostor escapou."); }
   else if (!descoberto) { titulo = "Acusaram a pessoa errada!"; texto = (acusado ? acusado.nome : "") + " não era " + (impostores.length > 1 ? "um dos impostores." : "o impostor."); }
   else { titulo = "A turma venceu!"; texto = impostores.length > 1 ? "Um dos impostores foi descoberto." : "O impostor foi descoberto."; }
-  var acoes = "";
-  if (souAnfitriao()) {
-    acoes = '<button class="btn" data-action="nova-rodada">Nova rodada</button>' +
-      '<button class="btn btn-claro btn-pequeno" data-action="encerrar">Encerrar o jogo</button>';
-  } else {
-    acoes = '<p class="dica">Esperando quem criou a sala chamar a próxima rodada…</p>';
-  }
+  var acoes = '<button class="btn" data-action="nova-rodada">Nova rodada</button>' +
+    '<button class="btn btn-claro btn-pequeno" data-action="encerrar">Encerrar o jogo</button>';
   var nomes = impostores.map(function (j) { return j.nome; }).join(", ");
   return '<div class="tela tela-areia">' + topo("Resultado", null) + barraPerspectiva() +
     '<div class="conteudo">' +
@@ -957,7 +986,7 @@ function telaSalaEntrada() {
       '</div>' +
       '<div class="cartao texto-centro">' +
         '<p style="font-size:19px;font-weight:800;margin:4px 0">Entrar numa sala</p>' +
-        '<p class="dica">Digite o código de 3 letras que aparece no celular de quem criou a sala.</p>' +
+        '<p class="dica">Digite o código de 3 letras da sala.</p>' +
         '<input id="codigo-entrada" class="campo texto-centro" maxlength="3" placeholder="CÓDIGO" ' +
           'style="text-transform:uppercase;font-size:28px;font-weight:900;letter-spacing:6px" autocomplete="off" value="' + esc(ui.entradaCodigo) + '">' +
         '<div style="height:12px"></div>' +
@@ -967,12 +996,14 @@ function telaSalaEntrada() {
 }
 function telaLobby() {
   var s = ui.sala;
-  var podeComecar = souAnfitriao() && jogadoresAtivos().length >= MIN_JOGADORES;
+  var podeComecar = jogadoresAtivos().length >= MIN_JOGADORES;
   return '<div class="tela tela-areia">' + topo("Sala da turma", "sair-sala") +
     '<div class="conteudo">' +
       '<p class="dica" style="margin-bottom:0">Código da sala</p>' +
       '<div class="codigo-sala">' + esc(s.codigo) + '</div>' +
-      (ui.modo === "teste" ? '<p class="dica">' + emojiImg("teste", "emoji-inline") + ' Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>' : '<button class="mostrar-qr" data-action="ver-codigo">Mostrar QR Code</button>') +
+      (ui.modo === "teste" ? '<p class="dica">' + emojiImg("teste", "emoji-inline") + ' Sala de teste: você controla todos os jogadores. Troque de personagem na barra de cima durante a partida pra ver o segredo e votar por cada um.</p>'
+        : s.doisUsuarios ? '<p class="dica">' + emojiImg("teste", "emoji-inline") + ' Sala de teste em dois celulares: você controla dois jogadores. Troque de personagem na barra de cima durante a partida.</p>'
+        : '<button class="mostrar-qr" data-action="ver-codigo">Mostrar QR Code</button>') +
       '<p class="dica">' +
         (ui.modo === "teste" ? emojiImg("teste", "emoji-inline") + " Sala teste" : (s.conectado ? "🟢 Conectado" : "🟡 Conectando…")) + ' · ' + ui.jogadores.length + ' na sala</p>' +
       '<div class="grade-lobby">' + ui.jogadores.map(function (j) {
@@ -983,10 +1014,8 @@ function telaLobby() {
         ? '<p class="dica">É preciso pelo menos três pessoas para começar.</p>' : '') +
     '</div>' +
     '<div class="rodape-acoes">' +
-      (souAnfitriao()
-        ? '<button class="btn" data-action="lobby-comecar"' + (podeComecar ? "" : " disabled") + '>Escolher a categoria</button>' +
-          '<button class="btn btn-claro btn-pequeno" data-action="abrir-ordem">Ordem de quem começa</button>'
-        : '<p class="dica">Esperando quem criou a sala começar…</p>') +
+      '<button class="btn" data-action="lobby-comecar"' + (podeComecar ? "" : " disabled") + '>Escolher a categoria</button>' +
+      '<button class="btn btn-claro btn-pequeno" data-action="abrir-ordem">Ordem de quem começa</button>' +
     '</div></div>';
 }
 function desenharQR(el) {
@@ -1039,7 +1068,7 @@ function abrirSegredoFechado() {
   } catch (e) { return false; }
 }
 /* copia completa da sala guardada neste celular: sobrevive a fechar o app
-   e serve pra assumir/continuar se quem comandava sumir */
+   e serve pra continuar a sala mesmo se alguem sair */
 function salvarCopiaSala() {
   if (!ui.sala || ui.modo !== "sala") return;
   try {
@@ -1055,51 +1084,84 @@ function carregarCopiaSala(codigo) {
     return copia.estado;
   } catch (e) { return null; }
 }
+function decodificarFechado(fechado) {
+  if (!fechado) return null;
+  try {
+    var bytes = atob(fechado), chave = chaveFechado(), saida = "";
+    for (var i = 0; i < bytes.length; i++) saida += String.fromCharCode(bytes.charCodeAt(i) ^ chave.charCodeAt(i % chave.length));
+    var texto = decodeURIComponent(escape(saida));
+    if (texto.indexOf("IP1:") !== 0) return null;
+    return JSON.parse(texto.slice(4));
+  } catch (e) { return null; }
+}
+/* segredo DESTE celular, derivado do envelope da sala (palavra e da sala,
+   nao de uma pessoa). Quem esta aguardando a proxima rodada nao recebe. */
+function derivarPrivado() {
+  if (!ui.sala || !ui.rodada || ui.modo === "teste") return ui.sala ? ui.sala.privado : null;
+  var eu = meuJogador();
+  if (!eu || eu.aguardando || (ui.rodada.ordem || []).indexOf(eu.id) < 0) { ui.sala.privado = null; return null; }
+  var dados = (ui.rodada.palavra && (ui.rodada.impostores || ui.rodada.impostorId))
+    ? { palavra: ui.rodada.palavra, palavraFalsa: ui.rodada.palavraFalsa, impostores: ui.rodada.impostores || [ui.rodada.impostorId] }
+    : decodificarFechado(ui.rodada.fechado);
+  if (!dados) { ui.sala.privado = null; return null; }
+  var impostor = (dados.impostores || []).indexOf(eu.id) >= 0;
+  ui.sala.privado = {
+    impostor: impostor && ui.rodada.modo !== "infiltrado",
+    palavra: impostor && ui.rodada.modo === "infiltrado" ? dados.palavraFalsa
+      : impostor ? null : dados.palavra,
+    categoria: ui.rodada.categoria
+  };
+  return ui.sala.privado;
+}
+function enviarPrivados() { derivarPrivado(); }
 function aplicarCopiaLocal(estado) {
   ui.jogadores = estado.jogadores || [];
-  ui.sala.epoca = estado.epoca || 0;
-  ui.sala.anfitriaoId = estado.anfitriaoId || null;
-  ui.sala.donoId = estado.donoId || ui.sala.donoId;
-  ui.sala.donoPersonagem = estado.donoPersonagem || ui.sala.donoPersonagem;
+  if (ui.sala) ui.sala.versao = estado.versao || 0;
   ui.ordemComeca = estado.ordemComeca || null;
   ui.ultimoComecaId = estado.ultimoComecaId || null;
   ui.rodada = estado.rodada || null;
   ui.fase = estado.fase || null;
   ui.tela = ui.rodada ? "jogo" : "lobby";
+  derivarPrivado();
 }
-function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar, opcoes) {
-  var meuId = uid();
+/* conectarSala(codigo, criando, escolha, aoEntrar, opcoes)
+   criando=true: sala nova (quem cria e so mais um jogador, sem comando).
+   opcoes.escolhas=[e1,e2]: sala teste ZZZ, dois usuarios neste celular. */
+function conectarSala(codigo, criando, meuJogadorDados, aoEntrar, opcoes) {
+  opcoes = opcoes || {};
+  var base = idCelular();
+  var escolhas = opcoes.escolhas || (meuJogadorDados ? [meuJogadorDados] : []);
+  var meusIds = escolhas.length > 1 ? [base + "-1", base + "-2"] : [base];
   ui.sala = {
-    codigo: codigo, meuId: meuId, anfitriao: anfitriao,
-    anfitriaoId: anfitriao ? meuId : null, epoca: 0,
-    /* dono original: quem criou a sala; o comando volta pra essa pessoa se ela voltar */
-    donoOriginal: !!(anfitriao || (opcoes && opcoes.donoOriginal)),
-    donoId: anfitriao ? meuId : null,
-    donoPersonagem: anfitriao && meuJogadorDados ? meuJogadorDados.personagem : null,
-    minhaEscolha: meuJogadorDados || null,
-    ultimoSinalAnfitriao: Date.now(),
-    cliente: null, conectado: false, privado: null, brokerIdx: 0
+    codigo: codigo, meuId: meusIds[0], meusIds: meusIds,
+    doisUsuarios: escolhas.length > 1, criando: !!criando,
+    versao: 0, minhaEscolha: escolhas[0] || null, minhasEscolhas: escolhas,
+    cliente: null, conectado: false, privado: null, brokerIdx: 0,
+    _eventos: {}, _respondeu: !!criando, _voltando: !criando
   };
-  ui._presenca = {}; ui._presenca[meuId] = Date.now();
-  clearInterval(ui._migracaoTimer);
-  ui._migracaoTimer = setInterval(verificarMigracao, 2000);
+  ui.perspectiva = meusIds[0];
+  ui._presenca = {}; meusIds.forEach(function (id) { ui._presenca[id] = Date.now(); });
+  clearInterval(ui._presencaCheckTimer);
+  ui._presencaCheckTimer = setInterval(verificarPresenca, 2000);
   ui.modo = "sala";
   ui.ordemComeca = null; ui.ultimoComecaId = null; ui.ordemRascunho = null;
-  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: meuJogadorDados, anfitriao: anfitriao, dono: ui.sala.donoOriginal, quando: Date.now() })); } catch (e) {}
-  if (anfitriao) {
-    ui.jogadores = [Object.assign({ id: meuId, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 }, meuJogadorDados)];
-    ui.tela = "lobby";
-  } else {
-    ui.jogadores = [];
-    ui.tela = "lobby";
-    /* copia guardada neste celular: ja mostra a sala como ela estava;
-       a confirmacao de que ela ainda existe vem do estado/resposta */
-    var copia = carregarCopiaSala(codigo);
-    if (copia) aplicarCopiaLocal(copia);
-    ui.sala._respondeu = false;
+  ui.rodada = null; ui.fase = null; ui.revelado = false; ui.votandoPor = null; ui._meuVoto = null;
+  guardarIdentidadeSala(codigo, escolhas.length > 1 ? { escolhas: escolhas } : { escolha: escolhas[0] });
+  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: escolhas[0], escolhas: escolhas, quando: Date.now() })); } catch (e) {}
+  ui.jogadores = [];
+  ui.tela = "lobby";
+  var copia = carregarCopiaSala(codigo);
+  if (copia && !criando) aplicarCopiaLocal(copia);
+  if (criando) {
+    ui.jogadores = escolhas.map(function (e, i) {
+      return Object.assign({ id: meusIds[i], pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0 }, e);
+    });
+    ui.sala.versao = 1;
+  }
+  if (!criando && codigo !== "ZZZ") {
     ui.sala._entradaTimer = setTimeout(function () {
-      if (!ui.sala || ui.sala.codigo !== codigo || ui.sala._respondeu || jogadorPorId(meuId)) return;
-      sairSala();
+      if (!ui.sala || ui.sala.codigo !== codigo || ui.sala._respondeu) return;
+      sairSala(true);
       ui.modo = null;
       ui.entradaCodigo = codigo;
       ui.tela = "sala-entrada";
@@ -1112,7 +1174,7 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar, opcoes) {
   function ligar() {
     if (!ui.sala || ui.sala.codigo !== codigo) return;
     var cliente = mqtt.connect(BROKERS[ui.sala.brokerIdx % BROKERS.length], {
-      clientId: "impostor-" + meuId, clean: true, connectTimeout: 8000, reconnectPeriod: 3000
+      clientId: "impostor-" + base + "-" + uid(), clean: true, connectTimeout: 8000, reconnectPeriod: 3000
     });
     ui.sala.cliente = cliente;
     cliente.on("connect", function () {
@@ -1120,17 +1182,21 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar, opcoes) {
       ui.sala.conectado = true;
       cliente.subscribe(topicoSala(codigo) + "/estado");
       cliente.subscribe(topicoSala(codigo) + "/acao");
-      cliente.subscribe(topicoSala(codigo) + "/jogador/" + meuId);
-      if (ui.sala.anfitriao) { transmitirEstado(); if (ui.rodada) enviarPrivados(); }
-      else {
-        pedirEntrada();
-        /* reconexao robusta: pede o estado atualizado a quem estiver na sala */
-        publicar(topicoSala(codigo) + "/acao", { tipo: "pedir-estado", de: meuId });
-      }
-      /* presenca de todos (inclusive de quem comanda): e o heartbeat da sala */
+      meusIds.forEach(function (id) { cliente.subscribe(topicoSala(codigo) + "/jogador/" + id); });
+      /* entra (ou volta) com cada usuario deste celular; quem ja esta na
+         sala responde com o estado atual: caio direto na tela da turma */
+      escolhas.forEach(function (e, i) {
+        despacharAcao({ tipo: "entrar", de: meusIds[i], jogador: e }, true);
+      });
+      publicar(topicoSala(codigo) + "/acao", { tipo: "pedir-estado", de: meusIds[0] });
+      if (criando) transmitirEstado();
       clearInterval(ui.sala._presencaTimer);
       ui.sala._presencaTimer = setInterval(function () {
-        if (ui.sala) publicar(topicoSala(codigo) + "/acao", { tipo: "presenca", de: meuId });
+        if (!ui.sala) return;
+        meusIds.forEach(function (id) {
+          ui._presenca[id] = Date.now();
+          publicar(topicoSala(codigo) + "/acao", { tipo: "presenca", de: id });
+        });
       }, 5000);
       render();
     });
@@ -1138,28 +1204,15 @@ function conectarSala(codigo, anfitriao, meuJogadorDados, aoEntrar, opcoes) {
       var msg;
       try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
       if (!msg || msg.proto !== PROTO) return;
-      if (topico.endsWith("/acao")) {
-        if (ui.sala && ui.sala.anfitriao) receberAcao(msg);
-        else receberAcaoConvidado(msg);
-      }
+      if (topico.endsWith("/acao")) aplicarAcao(msg);
       else if (topico.endsWith("/estado")) receberEstado(msg);
-      else if (topico.endsWith("/jogador/" + meuId)) receberPrivado(msg);
+      else if (meusIds.some(function (id) { return topico.endsWith("/jogador/" + id); })) receberPrivado(msg);
     });
     cliente.on("close", function () { if (ui.sala) { ui.sala.conectado = false; render(); } });
     cliente.on("error", function () {
       /* nao troca de servidor: todos da sala precisam estar no mesmo */
       if (ui.sala) { ui.sala.conectado = false; render(); }
     });
-  }
-  function pedirEntrada() {
-    publicar(topicoSala(codigo) + "/acao", {
-      tipo: "entrar", de: meuId, jogador: meuJogadorDados, dono: !!(ui.sala && ui.sala.donoOriginal)
-    });
-    if (aoEntrar) aoEntrar();
-    ui.sala._pedidoTimer = setInterval(function () {
-      if (!ui.sala || jogadorPorId(meuId)) { clearInterval(ui.sala && ui.sala._pedidoTimer); return; }
-      publicar(topicoSala(codigo) + "/acao", { tipo: "entrar", de: meuId, jogador: meuJogadorDados, dono: !!(ui.sala && ui.sala.donoOriginal) });
-    }, 4000);
   }
   ligar();
   if (!ui._onlineHandler) {
@@ -1187,15 +1240,26 @@ function pararAguardar() {
   var el = document.getElementById("aguardando");
   if (el) el.classList.remove("visivel");
 }
-function publicarAcaoConvidado(msg) {
-  ui._pendentes = (ui._pendentes || []).filter(function (a) { return a.tipo !== msg.tipo || a.por !== msg.por; });
-  ui._pendentes.push(msg);
-  publicar(topicoSala(ui.sala.codigo) + "/acao", msg);
-}
 function publicar(topico, msg, retido) {
   if (!ui.sala || !ui.sala.cliente) return;
   msg.proto = PROTO;
   try { ui.sala.cliente.publish(topico, JSON.stringify(msg), { qos: 1, retain: !!retido }); } catch (e) {}
+}
+function rodadaPublica() {
+  var r = ui.rodada;
+  if (!r) return null;
+  return {
+    categoria: r.categoria, modo: r.modo || "classico", ordem: r.ordem,
+    votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
+    acusadoId: ui.fase === "resultado" ? r.acusadoId : null,
+    empate: !!r.empate,
+    palavra: ui.fase === "resultado" ? r.palavra : null,
+    palavraFalsa: ui.fase === "resultado" ? (r.palavraFalsa || null) : null,
+    impostores: ui.fase === "resultado" ? (r.impostores || [r.impostorId]) : null,
+    impostorId: ui.fase === "resultado" ? r.impostorId : null,
+    pontosRodada: r.pontosRodada || {},
+    fechado: ui.fase === "resultado" ? null : fecharSegredo()
+  };
 }
 function estadoPublico() {
   var r = ui.rodada;
@@ -1206,408 +1270,261 @@ function estadoPublico() {
     });
   }
   return {
-    tipo: "estado", quando: Date.now(), anfitriaoId: ui.sala.anfitriaoId, epoca: ui.sala.epoca || 0,
-    donoId: ui.sala.donoId || null, donoPersonagem: ui.sala.donoPersonagem || null,
+    tipo: "estado", quando: Date.now(), de: ui.sala.meuId,
+    versao: ui.sala.versao || 0, semComandante: true,
     ordemComeca: ordemComecaNormalizada(), ultimoComecaId: ui.ultimoComecaId || null,
-    jogadores: ui.jogadores, tela: ui.tela, fase: ui.fase,
-    rodada: r ? {
-      categoria: r.categoria, modo: r.modo || "classico", ordem: r.ordem, votos: r.votos, viu: r.viu || {}, comecaId: r.comecaId || null,
-      acusadoId: ui.fase === "palpite" || ui.fase === "resultado" ? r.acusadoId : null,
-      empate: r.empate,
-      palavra: ui.fase === "resultado" ? r.palavra : null,
-      palavraFalsa: ui.fase === "resultado" ? (r.palavraFalsa || null) : null,
-      impostores: ui.fase === "resultado" ? (r.impostores || [r.impostorId]) : null,
-      impostorId: ui.fase === "resultado" ? r.impostorId : null,
-      palpite: ui.fase === "resultado" ? r.palpite : null,
-      pontosRodada: r.pontosRodada,
-      fechado: ui.fase === "resultado" ? null : fecharSegredo()
-    } : null
+    jogadores: ui.jogadores, fase: ui.fase, rodada: rodadaPublica()
   };
 }
 function transmitirEstado() {
-  if (!ui.sala || !ui.sala.anfitriao) return;
+  if (!ui.sala || ui.modo !== "sala") return;
   publicar(topicoSala(ui.sala.codigo) + "/estado", estadoPublico(), true);
   salvarCopiaSala();
 }
-function enviarPrivados() {
-  if (!ui.rodada || !abrirSegredoFechado()) return;
-  ui.jogadores.forEach(function (j) {
-    var seg = segredoDe(j.id);
-    publicar(topicoSala(ui.sala.codigo) + "/jogador/" + j.id, {
-      tipo: "segredo", impostor: seg.impostor, palavra: seg.palavra, categoria: seg.categoria
-    }, true);
-  });
-  ui.sala.privado = segredoDe(ui.sala.meuId);
+/* Despacha uma acao da sala: aplica aqui e avisa a turma. Acao de etapa
+   carrega a fase esperada; se a etapa ja avancou, ela e ignorada em
+   todos os celulares (vale quem apertou primeiro). */
+function despacharAcao(msg, silencioso) {
+  if (!ui.sala) return false;
+  msg.evento = uid();
+  msg.quando = Date.now();
+  msg.versaoBase = ui.sala.versao || 0;
+  if (!msg.de) msg.de = idEfetivo();
+  var aplicou = aplicarAcao(msg, true);
+  publicar(topicoSala(ui.sala.codigo) + "/acao", msg);
+  if (aplicou && !silencioso) transmitirEstado();
+  if (aplicou) render();
+  return aplicou;
+}
+function sincronizarTela() {
+  if (ui.tela === "categoria" && !ui.rodada) return; /* escolhendo categoria localmente */
+  if (ui.tela === "ordem-comeca" && !ui.rodada) return;
+  ui.tela = ui.rodada ? "jogo" : "lobby";
 }
 function receberEstado(msg) {
   if (!ui.sala) return;
-  if (msg.anfitriaoId === ui.sala.meuId) return; // meu proprio estado
-  var epocaMsg = msg.epoca || 0;
-  if (epocaMsg < (ui.sala.epoca || 0)) return; // estado de uma dona antiga
-  if (ui.sala.anfitriao && epocaMsg < (ui.sala.epoca || 0)) return;
-  if (ui.sala.anfitriao && epocaMsg === (ui.sala.epoca || 0) &&
-      !(epocaMsg > 0 && msg.anfitriaoId < ui.sala.meuId)) return; // eu comando; empate resolve pelo menor id
-  if (msg.quando && Date.now() - msg.quando > 6 * 60 * 60 * 1000) return; // estado retido velho
+  if (msg.quando && Date.now() - msg.quando > 6 * 60 * 60 * 1000) return;
+  var versaoMsg = msg.versao || 0;
+  var versaoLocal = ui.sala.versao || 0;
+  var estouNaMsg = (msg.jogadores || []).some(function (j) { return meusIds().indexOf(j.id) >= 0; });
+  var estouLocal = ui.jogadores.some(function (j) { return meusIds().indexOf(j.id) >= 0; });
+  /* estado mais velho que o meu nao volta a sala pra tras */
+  if (versaoMsg < versaoLocal) return;
+  if (versaoMsg === versaoLocal && estouLocal && ui.jogadores.length) return;
+  if (versaoMsg === versaoLocal && !estouNaMsg && ui.jogadores.length) return;
   pararAguardar();
-  ui.sala._respondeu = true;
-  var trocouComando = ui.sala.anfitriaoId && msg.anfitriaoId !== ui.sala.anfitriaoId && !msg.copia;
-  ui.sala.anfitriao = false; // epoca maior: outra pessoa assumiu, eu viro jogador comum
-  ui.sala.epoca = epocaMsg;
-  ui.sala.anfitriaoId = msg.anfitriaoId;
-  /* estado-copia de um convidado nao prova que quem comanda esta vivo */
-  if (!msg.copia) ui.sala.ultimoSinalAnfitriao = Date.now();
-  /* quem e o dono original (salas antigas: primeira pessoa da lista) */
-  var listaMsg = msg.jogadores || [];
-  ui.sala.donoId = msg.donoId || (listaMsg[0] && listaMsg[0].id) || ui.sala.donoId;
-  ui.sala.donoPersonagem = msg.donoPersonagem || (listaMsg[0] && listaMsg[0].personagem) || ui.sala.donoPersonagem;
-  if (trocouComando) {
-    var novaDona = listaMsg.find(function (j) { return j.id === msg.anfitriaoId; });
-    var nomeNova = novaDona ? novaDona.nome : "outra pessoa";
-    if (msg.anfitriaoId && msg.anfitriaoId === ui.sala.donoId) {
-      toast("O comando da sala voltou pra " + nomeNova + ", quem criou a sala.", 6000);
-    } else {
-      toast("Quem comandava a sala saiu. Agora quem comanda é " + nomeNova + ".", 6000);
-    }
-  }
+  var faseAntes = ui.fase;
+  ui.sala.versao = versaoMsg;
   ui.jogadores = msg.jogadores || [];
+  ui.jogadores.forEach(function (j) {
+    if (!ui._presenca[j.id]) ui._presenca[j.id] = Date.now();
+    /* estou aqui: estado antigo nao me marca inativo de volta */
+    if (meusIds().indexOf(j.id) >= 0) delete j.inativo;
+  });
   if ("ordemComeca" in msg) ui.ordemComeca = msg.ordemComeca || null;
   if ("ultimoComecaId" in msg) ui.ultimoComecaId = msg.ultimoComecaId || null;
   if (msg.rodada) {
     var anterior = ui.rodada || {};
     ui.rodada = Object.assign({}, anterior, msg.rodada);
-    /* nao apaga segredo ja aberto aqui com o null do estado publico */
-    if (!msg.rodada.palavra && anterior.palavra) {
+    if (!msg.rodada.palavra && anterior.palavra && msg.fase === "resultado") {
       ui.rodada.palavra = anterior.palavra;
-      ui.rodada.palavraFalsa = anterior.palavraFalsa;
-      ui.rodada.impostores = anterior.impostores;
-      ui.rodada.impostorId = anterior.impostorId;
     }
-    if (msg.fase === "revelar" && ui.fase !== "revelar") { ui.revelado = false; ui._brilhou = false; }
-    var entrouDiscussao = msg.fase === "discussao" && ui.fase !== "discussao";
+    if (msg.fase === "resultado") { abrirSegredoFechado(); ui.rodada._finalizada = true; }
+    if (msg.fase === "revelar" && faseAntes !== "revelar") { ui.revelado = false; ui._brilhou = false; }
     ui.fase = msg.fase;
-    ui.tela = "jogo";
-    if (msg.fase === "votacao" && ui._meuVoto && ui.rodada.votos[ui.sala.meuId] !== ui._meuVoto) {
-      ui.rodada.votos[ui.sala.meuId] = ui._meuVoto;
-      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "votar", de: ui.sala.meuId, alvo: ui._meuVoto });
-    }
+    derivarPrivado();
     conferirTodosViram();
-    if (entrouDiscussao) setTimeout(mostrarQuemComeca, 50);
-    if (ui.rodada && !ui.sala.privado && ui.fase !== "resultado") {
-      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "pedir-segredo", de: ui.sala.meuId });
+    /* quem voltou cai direto na tela atual: sem pop-up do que ja passou */
+    if (msg.fase === "discussao" && faseAntes === "revelar" && !ui.sala._voltando) {
+      setTimeout(mostrarQuemComeca, 50);
     }
   } else {
     ui.sala.privado = null;
     ui.rodada = null;
     ui.fase = null;
-    ui.tela = "lobby";
   }
+  if (estouNaMsg) ui.sala._voltando = false;
+  sincronizarTela();
   salvarCopiaSala();
-  /* acoes feitas enquanto quem comandava estava fora: reenvia pra nova dona */
-  if (trocouComando && ui._pendentes && ui._pendentes.length) {
-    var pendentes = ui._pendentes; ui._pendentes = [];
-    pendentes.forEach(function (a) { publicar(topicoSala(ui.sala.codigo) + "/acao", a); });
-  }
   render();
-  /* dono original voltou: o comando volta pra ele automaticamente */
-  var euNaSala = jogadorPorId(ui.sala.meuId);
-  var souDono = !!euNaSala && msg.anfitriaoId !== ui.sala.meuId &&
-    (ui.sala.donoId === ui.sala.meuId ||
-     (ui.sala.donoOriginal && euNaSala.personagem === ui.sala.donoPersonagem));
-  if (souDono) retomarComandoDono();
 }
 function receberPrivado(msg) {
   pararAguardar();
-  if (msg.tipo === "segredo") {
-    ui.sala.privado = { impostor: msg.impostor, palavra: msg.palavra, categoria: msg.categoria };
-    render();
-  } else if (msg.tipo === "recusado") {
+  if (msg.tipo === "recusado") {
     var codigo = ui.sala.codigo;
+    var ocupados = ui.jogadores.map(function (j) { return { personagem: j.personagem, cor: j.cor }; });
     toast(msg.motivo || "Esse usuário já foi selecionado. Escolha outro!");
-    sairSala();
+    apagarIdentidadeSala(codigo);
+    sairSala(true);
     ui.entradaCodigo = codigo;
     ui.tela = "sala-entrada";
     render();
     abrirSeletor({
-      ocupados: [], online: true,
+      ocupados: ocupados, online: true,
       aoConfirmar: function (escolha) { conectarSala(codigo, false, escolha); }
     });
   }
 }
-/* ---------- passagem automatica de comando ---------- */
-var MIGRACAO_TIMEOUT = 12000; // sem sinal de quem comanda por 12s, a sala elege outra dona
-function receberAcaoConvidado(msg) {
-  if (!ui.sala) return;
+/* Presenca: quem some por mais de 15s fica inativo (fora de "todos viram"
+   e da votacao), mas continua na sala com pontos e avatar. Ao voltar,
+   entra direto no lugar dele. Ninguem assume comando nenhum. */
+function verificarPresenca() {
+  if (!ui.sala || ui.modo !== "sala") return;
+  var agora = Date.now(), mudou = false;
+  ui.jogadores.forEach(function (j) {
+    if (meusIds().indexOf(j.id) >= 0) { ui._presenca[j.id] = agora; return; }
+    if (!j.inativo && ui._presenca[j.id] && agora - ui._presenca[j.id] > 15000) {
+      j.inativo = true; mudou = true;
+    }
+  });
+  if (mudou) { transmitirEstado(); render(); }
+}
+function verificarMigracao() { verificarPresenca(); } /* compatibilidade */
+function aplicarAcao(msg, local) {
+  if (!ui.sala || ui.modo !== "sala") return false;
+  if (msg.evento) {
+    ui.sala._eventos = ui.sala._eventos || {};
+    if (ui.sala._eventos[msg.evento]) return false;
+    ui.sala._eventos[msg.evento] = true;
+    var chaves = Object.keys(ui.sala._eventos);
+    if (chaves.length > 300) chaves.slice(0, 100).forEach(function (k) { delete ui.sala._eventos[k]; });
+  }
+  var souEu = meusIds().indexOf(msg.de) >= 0;
   if (msg.tipo === "presenca") {
-    ui._presenca = ui._presenca || {};
     ui._presenca[msg.de] = Date.now();
-    if (msg.de === ui.sala.anfitriaoId) ui.sala.ultimoSinalAnfitriao = Date.now();
-  } else if (msg.tipo === "anfitriao-saiu" && msg.de === ui.sala.anfitriaoId) {
-    ui.sala.ultimoSinalAnfitriao = 0;
-    verificarMigracao();
-  } else if (msg.tipo === "sala-viva" && msg.para === ui.sala.meuId) {
-    /* alguem da sala respondeu: nao e sala vazia, espera a aceitacao */
-    ui.sala._respondeu = true;
-  } else if ((msg.tipo === "entrar" || msg.tipo === "pedir-estado") && msg.de !== ui.sala.meuId && jogadorPorId(ui.sala.meuId)) {
-    /* qualquer pessoa ativa da sala responde, nao so quem comanda:
-       manda a copia do estado e avisa que a sala esta viva */
-    var agora = Date.now();
-    if (!ui.sala._ultimaCopia || agora - ui.sala._ultimaCopia > 2000) {
-      ui.sala._ultimaCopia = agora;
+    return false;
+  }
+  if (msg.tipo === "sala-viva") {
+    if (meusIds().indexOf(msg.para) >= 0) { ui.sala._respondeu = true; pararAguardar(); }
+    return false;
+  }
+  if (msg.tipo === "pedir-estado") {
+    if (!souEu && ui.jogadores.some(function (j) { return meusIds().indexOf(j.id) >= 0 && !j.inativo; })) {
       var copia = estadoPublico(); copia.copia = true;
       publicar(topicoSala(ui.sala.codigo) + "/estado", copia, false);
+      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "sala-viva", de: ui.sala.meuId, para: msg.de });
     }
-    publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "sala-viva", de: ui.sala.meuId, para: msg.de });
-    /* quem comandava sumiu e alguem quer entrar: elege ja, sem esperar o timeout */
-    if (msg.tipo === "entrar" && !jogadorPorId(msg.de) &&
-        agora - (ui.sala.ultimoSinalAnfitriao || 0) > 5000) {
-      ui._entradaPendente = msg;
-      verificarMigracao(true);
-    }
+    return false;
   }
-}
-function verificarMigracao(forcada) {
-  if (!ui.sala || ui.modo !== "sala" || ui.sala.anfitriao) return;
-  if (!jogadorPorId(ui.sala.meuId)) {
-    /* dono original voltando pra uma sala sem ninguem comandando (ninguem migrou):
-       reassume com a lista guardada no estado, recuperando o proprio lugar */
-    if (ui.jogadores.length && Date.now() - (ui.sala.ultimoSinalAnfitriao || 0) >= MIGRACAO_TIMEOUT) {
-      var entradaDono = jogadorPorId(ui.sala.donoId) ||
-        ui.jogadores.find(function (j) { return j.personagem === ui.sala.donoPersonagem; });
-      if (entradaDono && ui.sala.minhaEscolha &&
-          entradaDono.personagem === ui.sala.minhaEscolha.personagem &&
-          (ui.sala.donoOriginal || entradaDono === ui.jogadores[0])) {
-        var antigoId = entradaDono.id;
-        entradaDono.id = ui.sala.meuId;
-        if (ui.ordemComeca) ui.ordemComeca = ui.ordemComeca.map(function (x) { return x === antigoId ? ui.sala.meuId : x; });
-        if (ui.ultimoComecaId === antigoId) ui.ultimoComecaId = ui.sala.meuId;
-        delete entradaDono.inativo;
-        ui.sala.donoId = ui.sala.meuId;
-        if (ui.rodada) {
-          if (ui.rodada.votos && ui.rodada.votos[antigoId]) { ui.rodada.votos[ui.sala.meuId] = ui.rodada.votos[antigoId]; delete ui.rodada.votos[antigoId]; }
-          if (ui.rodada.viu && ui.rodada.viu[antigoId]) { ui.rodada.viu[ui.sala.meuId] = true; delete ui.rodada.viu[antigoId]; }
-        }
-        retomarComandoDono(true);
-      }
-    }
-    return; // ainda nao entrei na sala
-  }
-  if (!forcada && Date.now() - (ui.sala.ultimoSinalAnfitriao || 0) < MIGRACAO_TIMEOUT) return;
-  /* eleicao deterministica: primeira pessoa ativa na ordem da sala (fora quem comandava) */
-  var agora = Date.now();
-  var eleita = ui.jogadores.find(function (j) {
-    if (j.id === ui.sala.anfitriaoId) return false;
-    if (j.id === ui.sala.meuId) return true;
-    return ui._presenca && (agora - (ui._presenca[j.id] || 0) < 5000);
-  });
-  if (eleita && eleita.id === ui.sala.meuId) assumirComando();
-}
-function assumirComando() {
-  if (!ui.sala || ui.sala.anfitriao) return;
-  ui.sala.anfitriaoAnteriorId = ui.sala.anfitriaoId;
-  var antiga = jogadorPorId(ui.sala.anfitriaoId);
-  if (antiga) antiga.inativo = true; // fica na lista p/ recuperar pontos, fora das rodadas
-  /* o dono original continua sendo quem criou, mesmo com outra pessoa comandando */
-  if (!ui.sala.donoId && antiga) { ui.sala.donoId = antiga.id; ui.sala.donoPersonagem = antiga.personagem; }
-  if (!ui.sala.donoId && ui.jogadores[0]) { ui.sala.donoId = ui.jogadores[0].id; ui.sala.donoPersonagem = ui.jogadores[0].personagem; }
-  ui.sala.anfitriao = true;
-  ui.sala.anfitriaoId = ui.sala.meuId;
-  ui.sala.epoca = (ui.sala.epoca || 0) + 1;
-  ui.sala.ultimoSinalAnfitriao = Date.now();
-  if (ui.sala._pedidoTimer) clearInterval(ui.sala._pedidoTimer);
-  ui._presenca = ui._presenca || {};
-  ui._presenca[ui.sala.meuId] = Date.now();
-  /* jogadores, pontos e a RODADA ficam: o segredo fechado que todos
-     guardam e aberto aqui e a turma termina a rodada normalmente.
-     So cancela se nao houver envelope (sala de versao antiga). */
-  var continuaRodada = !!(ui.fase && ui.fase !== "resultado" && ui.rodada && abrirSegredoFechado());
-  if (ui.fase && ui.fase !== "resultado" && !continuaRodada) {
-    ui.rodada = null;
-    ui.fase = null;
-    ui.sala.privado = null;
-  }
-  ui.tela = ui.fase ? "jogo" : "lobby";
-  var euAssumindo = jogadorPorId(ui.sala.meuId);
-  var souDonoAssumindo = ui.sala.donoId === ui.sala.meuId ||
-    (ui.sala.donoOriginal && euAssumindo && euAssumindo.personagem === ui.sala.donoPersonagem);
-  if (souDonoAssumindo) { ui.sala.donoId = ui.sala.meuId; ui.sala.donoOriginal = true; }
-  try {
-    var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
-    if (u && u.codigo === ui.sala.codigo) { u.anfitriao = true; u.dono = !!souDonoAssumindo; u.quando = Date.now(); localStorage.setItem("impostor-ultima-sala", JSON.stringify(u)); }
-  } catch (e) {}
-  if (continuaRodada) {
-    enviarPrivados();
-    if (ui.fase === "votacao" && Object.keys(ui.rodada.votos || {}).length >= participantesRodada().length) apurarVotos();
-  }
-  transmitirEstado();
-  if (ui._entradaPendente) { var pend = ui._entradaPendente; ui._entradaPendente = null; receberAcao(pend); }
-  if (souDonoAssumindo) {
-    toast("Você voltou! O comando da sala voltou pra você" + (euAssumindo ? ", " + euAssumindo.nome : "") + ".", 6000);
-  } else {
-    toast("Quem comandava a sala saiu. Agora quem comanda é você" + (euAssumindo ? ", " + euAssumindo.nome : "") + ".", 6000);
-  }
-  render();
-}
-/* dono original voltou: publica epoca maior assumindo; quem comandava cede ao ver a epoca */
-function retomarComandoDono(anteriorSaiu) {
-  if (!ui.sala || ui.sala.anfitriao) return;
-  ui.sala.anfitriaoAnteriorId = ui.sala.anfitriaoId;
-  var anterior = jogadorPorId(ui.sala.anfitriaoId);
-  if (anterior && anteriorSaiu) anterior.inativo = true; // so marca quem realmente saiu
-  ui.sala.anfitriao = true;
-  ui.sala.anfitriaoId = ui.sala.meuId;
-  ui.sala.donoOriginal = true;
-  ui.sala.donoId = ui.sala.meuId;
-  var eu = jogadorPorId(ui.sala.meuId);
-  if (eu) { delete eu.inativo; ui.sala.donoPersonagem = eu.personagem; }
-  ui.sala.epoca = (ui.sala.epoca || 0) + 1;
-  ui.sala.ultimoSinalAnfitriao = Date.now();
-  if (ui.sala._pedidoTimer) clearInterval(ui.sala._pedidoTimer);
-  ui._presenca = ui._presenca || {};
-  ui._presenca[ui.sala.meuId] = Date.now();
-  /* rodada em curso continua: o segredo fechado guardado em todos os
-     celulares e aberto aqui; so cancela sem envelope (versao antiga) */
-  var continuaRodada = !!(ui.fase && ui.fase !== "resultado" && ui.rodada && abrirSegredoFechado());
-  if (ui.fase && ui.fase !== "resultado" && !continuaRodada) {
-    ui.rodada = null;
-    ui.fase = null;
-    ui.sala.privado = null;
-  }
-  ui.tela = ui.fase ? "jogo" : "lobby";
-  try {
-    var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
-    if (u && u.codigo === ui.sala.codigo) { u.anfitriao = true; u.dono = true; u.quando = Date.now(); localStorage.setItem("impostor-ultima-sala", JSON.stringify(u)); }
-  } catch (e) {}
-  if (continuaRodada) {
-    enviarPrivados();
-    if (ui.fase === "votacao" && Object.keys(ui.rodada.votos || {}).length >= participantesRodada().length) apurarVotos();
-  }
-  transmitirEstado();
-  toast("Você voltou! O comando da sala voltou pra você" + (eu ? ", " + eu.nome : "") + ".", 6000);
-  render();
-}
-function receberAcao(msg) {
-  if (!ui.sala || !ui.sala.anfitriao) return;
-  if (msg.tipo === "presenca") {
-    ui._presenca = ui._presenca || {};
-    ui._presenca[msg.de] = Date.now();
-    return;
-  }
-  if (msg.tipo === "pedir-estado") { transmitirEstado(); return; }
-  if (msg.tipo === "sala-viva") return;
+  if (msg.tipo === "pedir-segredo") return false; /* segredo deriva do envelope */
+  var aplicou = false;
   if (msg.tipo === "entrar") {
-    if (jogadorPorId(msg.de)) { transmitirEstado(); return; }
-    if (ui.jogadores.length >= MAX_JOGADORES) {
-      publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
-        { tipo: "recusado", motivo: "A sala já está cheia." });
-      return;
-    }
     var dados = msg.jogador || {};
-    var p = personagem(dados.personagem);
-    var existente = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
-    var ativo = existente && existente.id !== ui.sala.anfitriaoAnteriorId && (existente.id === ui.sala.meuId || (ui._presenca && (Date.now() - (ui._presenca[existente.id] || 0) < 5000)));
-    var ehDonoVoltando = !!existente && ((ui.sala.donoId && existente.id === ui.sala.donoId) ||
-      (msg.dono && ui.sala.donoPersonagem && dados.personagem === ui.sala.donoPersonagem && existente.personagem === ui.sala.donoPersonagem));
-    if (existente && (!p.generico || ehDonoVoltando) && ativo) {
-      publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
-        { tipo: "recusado", motivo: "Outra pessoa já escolheu esse personagem. Escolha outro!" });
-      return;
-    }
-    if (existente && (!p.generico || ehDonoVoltando)) {
-      // voltou pra sala: recupera o lugar, votos e segredo
-      var antigo = existente.id;
-      existente.id = msg.de;
-      if (ehDonoVoltando || antigo === ui.sala.donoId) ui.sala.donoId = msg.de;
-      delete existente.inativo;
-      if (ui.ordemComeca) ui.ordemComeca = ui.ordemComeca.map(function (x) { return x === antigo ? msg.de : x; });
-      if (ui.ultimoComecaId === antigo) ui.ultimoComecaId = msg.de;
-      if (ui.rodada && ui.rodada.comecaId === antigo) ui.rodada.comecaId = msg.de;
-      if (ui.rodada) {
-        if (ui.rodada.votos[antigo]) { ui.rodada.votos[msg.de] = ui.rodada.votos[antigo]; delete ui.rodada.votos[antigo]; }
-        if (ui.rodada.viu && ui.rodada.viu[antigo]) { ui.rodada.viu[msg.de] = true; delete ui.rodada.viu[antigo]; }
-        ui.rodada.ordem = ui.rodada.ordem.map(function (id) { return id === antigo ? msg.de : id; });
-        if (ui.rodada.impostorId === antigo) ui.rodada.impostorId = msg.de;
-        if (ui.rodada.impostores) ui.rodada.impostores = ui.rodada.impostores.map(function (x) { return x === antigo ? msg.de : x; });
-        if (ui.rodada.acusadoId === antigo) ui.rodada.acusadoId = msg.de;
-        enviarPrivados();
+    var existente = jogadorPorId(msg.de);
+    if (existente) {
+      /* mesmo celular voltando: mesmo avatar/pontos, direto na tela atual */
+      if (existente.inativo) { delete existente.inativo; aplicou = true; }
+      if (existente.aguardando && (!ui.rodada || (ui.rodada.ordem || []).indexOf(msg.de) >= 0)) {
+        delete existente.aguardando; aplicou = true;
       }
+      ui._presenca[msg.de] = Date.now();
+    } else {
+      var p = personagem(dados.personagem);
+      var mesmoPersonagem = ui.jogadores.find(function (j) { return j.personagem === dados.personagem; });
+      var limite = ui.sala.codigo === "ZZZ" ? 4 : MAX_JOGADORES;
+      if (!souEu && ui.jogadores.length >= limite) {
+        publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
+          { tipo: "recusado", motivo: "A sala já está cheia." });
+        return false;
+      }
+      if (!p.generico && mesmoPersonagem) {
+        if (!souEu) publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
+          { tipo: "recusado", motivo: "Outra pessoa já escolheu esse personagem. Escolha outro!" });
+        return false;
+      }
+      if (ui.jogadores.some(function (j) { return j.cor === dados.cor; })) dados.cor = corAleatoria(ui.jogadores);
+      var novo = {
+        id: msg.de, nome: String(dados.nome || "Jogador").slice(0, 20),
+        personagem: dados.personagem, cor: dados.cor,
+        pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0
+      };
+      /* entrou no meio da rodada: assiste e aguarda a proxima */
+      if (ui.rodada && ui.fase && ui.fase !== "resultado") novo.aguardando = true;
+      ui.jogadores.push(novo);
+      ui._presenca[msg.de] = Date.now();
+      if (ui.ordemComeca && ui.ordemComeca.indexOf(msg.de) < 0) ui.ordemComeca.push(msg.de);
+      aplicou = true;
+    }
+    if (!souEu && ui.jogadores.some(function (j) { return meusIds().indexOf(j.id) >= 0 && !j.inativo; })) {
+      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "sala-viva", de: ui.sala.meuId, para: msg.de });
       transmitirEstado();
-      render();
-      return;
     }
-    if (!p.generico && ui.jogadores.some(function (j) { return j.personagem === dados.personagem; })) {
-      publicar(topicoSala(ui.sala.codigo) + "/jogador/" + msg.de,
-        { tipo: "recusado", motivo: "Esse personagem já está na sala. Escolha outro!" });
-      return;
+  } else if (msg.tipo === "sair") {
+    var quemSaiu = jogadorPorId(msg.de);
+    if (quemSaiu && !quemSaiu.inativo) { quemSaiu.inativo = true; aplicou = true; }
+    /* rodada e palavra sao da sala: sair nao reinicia nada */
+  } else if (msg.tipo === "comecar-rodada") {
+    if (ui.rodada && ui.fase && ui.fase !== "resultado") return false; /* ja comecou: vale o primeiro */
+    if (msg.jogadores) ui.jogadores = msg.jogadores;
+    ui.rodada = msg.rodada;
+    ui.fase = "revelar";
+    ui.revelado = false; ui._brilhou = false; ui._meuVoto = null; ui.votandoPor = null;
+    derivarPrivado();
+    aplicou = true;
+  } else if (msg.tipo === "etapa") {
+    if (!ui.rodada || ui.fase !== msg.deFase) return false; /* etapa ja avancou */
+    var faseAntesEtapa = ui.fase;
+    ui.fase = msg.paraFase;
+    if (msg.paraFase === "discussao" && msg.comecaId) {
+      ui.rodada.comecaId = msg.comecaId;
+      ui.ultimoComecaId = msg.comecaId;
     }
-    if (ui.jogadores.some(function (j) { return j.cor === dados.cor; })) {
-      dados.cor = corAleatoria(ui.jogadores);   // cor repetida: sorteia outra
+    aplicou = true;
+    if (msg.paraFase === "discussao" && faseAntesEtapa === "revelar" && (!ui.sala._voltando || local)) {
+      setTimeout(mostrarQuemComeca, 50);
     }
-    ui.jogadores.push({
-      id: msg.de, nome: String(dados.nome || "Jogador").slice(0, 20),
-      personagem: dados.personagem, cor: dados.cor, pontos: 0, vezesImpostor: 0, escapou: 0, votosCertos: 0
-    });
-    if (ui.ordemComeca && ui.ordemComeca.indexOf(msg.de) < 0) ui.ordemComeca.push(msg.de);
-    transmitirEstado();
-    render();
-  } else if (msg.tipo === "pedir-segredo" && ui.rodada) {
-    enviarPrivados();
-  } else if (msg.tipo === "viu" && ui.fase === "revelar") {
-    if (jogadorPorId(msg.de)) {
+  } else if (msg.tipo === "viu" && ui.fase === "revelar" && ui.rodada) {
+    if (jogadorPorId(msg.de) && (ui.rodada.ordem || []).indexOf(msg.de) >= 0) {
       ui.rodada.viu = ui.rodada.viu || {};
-      ui.rodada.viu[msg.de] = true;
+      if (!ui.rodada.viu[msg.de]) { ui.rodada.viu[msg.de] = true; aplicou = true; }
       conferirTodosViram();
-      transmitirEstado();
-      render();
     }
-  } else if (msg.tipo === "votar" && ui.fase === "votacao") {
-    if (jogadorPorId(msg.de) && jogadorPorId(msg.alvo) && msg.alvo !== msg.de) {
-      ui.rodada.votos[msg.de] = msg.alvo;
+  } else if ((msg.tipo === "votar" || msg.tipo === "votar-por") && ui.fase === "votacao" && ui.rodada) {
+    var votante = msg.tipo === "votar-por" ? msg.por : msg.de;
+    if (jogadorPorId(votante) && jogadorPorId(msg.alvo) && msg.alvo !== votante &&
+        (ui.rodada.ordem || []).indexOf(votante) >= 0) {
+      ui.rodada.votos[votante] = msg.alvo;
+      aplicou = true;
       if (Object.keys(ui.rodada.votos).length >= participantesRodada().length) apurarVotos();
-      transmitirEstado();
-      render();
     }
-  } else if (msg.tipo === "votar-por" && ui.fase === "votacao") {
-    if (jogadorPorId(msg.de) && jogadorPorId(msg.por) && jogadorPorId(msg.alvo) && msg.alvo !== msg.por) {
-      ui.rodada.votos[msg.por] = msg.alvo;
-      if (Object.keys(ui.rodada.votos).length >= participantesRodada().length) apurarVotos();
-      transmitirEstado();
-      render();
-    }
-  } else if (msg.tipo === "palpite" && ui.fase === "palpite") {
+  } else if (msg.tipo === "apurar" && ui.fase === "votacao" && ui.rodada) {
+    apurarVotos();
+    aplicou = true;
+  } else if (msg.tipo === "ordem") {
+    ui.ordemComeca = msg.ordemComeca || null;
+    aplicou = true;
+  } else if (msg.tipo === "voltar-lobby") {
+    if (!ui.rodada && !ui.fase) return false;
+    ui.rodada = null; ui.fase = null; ui.sala.privado = null;
+    ui.jogadores.forEach(function (j) { delete j.aguardando; });
+    aplicou = true;
+  } else if (msg.tipo === "palpite" && ui.fase === "palpite" && ui.rodada) {
     if (msg.de === ui.rodada.impostorId) {
       ui.rodada.palpite = String(msg.texto || "").slice(0, 40);
       finalizarRodada();
-      transmitirEstado();
-      render();
+      aplicou = true;
     }
-  } else if (msg.tipo === "sair") {
-    ui.jogadores = ui.jogadores.filter(function (j) { return j.id !== msg.de; });
-    if (ui.ordemComeca) ui.ordemComeca = ui.ordemComeca.filter(function (x) { return x !== msg.de; });
-    if (ui.rodada && ui.jogadores.length) {
-      ui.rodada.impostores = (ui.rodada.impostores || [ui.rodada.impostorId]).filter(function (id) { return jogadorPorId(id); });
-      var alvoQtd = Math.min(ui.qtdImpostores || 1, ui.jogadores.length - 1);
-      while (ui.rodada.impostores.length < Math.max(1, alvoQtd)) {
-        var livres = ui.jogadores.filter(function (j) { return ui.rodada.impostores.indexOf(j.id) < 0; });
-        if (!livres.length) break;
-        var novo = livres[Math.floor(Math.random() * livres.length)];
-        ui.rodada.impostores.push(novo.id);
-        garantirStats(novo); novo.vezesImpostor++;
-      }
-      ui.rodada.impostorId = ui.rodada.impostores[0];
-      enviarPrivados();
-    }
-    transmitirEstado();
-    render();
   }
+  if (aplicou) {
+    ui.sala.versao = Math.max(ui.sala.versao || 0, (msg.versaoBase || 0) + 1);
+    derivarPrivado();
+    sincronizarTela();
+    salvarCopiaSala();
+    if (!local) render();
+  }
+  return aplicou;
 }
-function sairSala() {
+function receberAcao(msg) { return aplicarAcao(msg); }
+function sairSala(semAvisar) {
   if (ui.sala) {
-    if (ui.sala.anfitriao) publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "anfitriao-saiu", de: ui.sala.meuId });
-    else publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "sair", de: ui.sala.meuId });
-    if (ui.sala._pedidoTimer) clearInterval(ui.sala._pedidoTimer);
+    if (!semAvisar && ui.modo === "sala") {
+      meusIds().forEach(function (id) {
+        despacharAcao({ tipo: "sair", de: id });
+      });
+    }
     if (ui.sala._entradaTimer) clearTimeout(ui.sala._entradaTimer);
     if (ui.sala._presencaTimer) clearInterval(ui.sala._presencaTimer);
-    clearInterval(ui._migracaoTimer);
+    clearInterval(ui._presencaCheckTimer);
     if (ui.sala.cliente) { try { ui.sala.cliente.end(true); } catch (e) {} }
   }
   ui.sala = null;
@@ -1757,16 +1674,14 @@ function tocarSegredo() {
       if (ui.revelarIdx >= ui.rodada.ordem.length - 1) ui.fase = "discussao";
       else ui.revelarIdx++;
     } else {
+      if (estouAguardando()) { render(); return; }
       ui.revelado = !ui.revelado;
       if (ui.revelado && ui.modo !== "solo" && ui.rodada) {
-        var meuIdViu = ui.modo === "teste" ? ui.perspectiva : ui.sala.meuId;
+        var meuIdViu = idEfetivo();
         ui.rodada.viu = ui.rodada.viu || {};
         if (!ui.rodada.viu[meuIdViu]) {
-          ui.rodada.viu[meuIdViu] = true;
-          if (ui.modo === "sala") {
-            if (ui.sala.anfitriao) transmitirEstado();
-            else { aguardarServidor(); publicarAcaoConvidado({ tipo: "viu", de: meuIdViu }); }
-          }
+          if (ui.modo === "sala") despacharAcao({ tipo: "viu", de: meuIdViu });
+          else ui.rodada.viu[meuIdViu] = true;
         }
         conferirTodosViram();
       }
@@ -1840,7 +1755,12 @@ document.addEventListener("click", function (ev) {
   else if (acao === "qtd-impostores") { ui.qtdImpostores = parseInt(id, 10); render(); }
   else if (acao === "voltar-sala") {
     var u = ultimaSala();
-    if (u) conectarSala(u.codigo, false, u.escolha, null, { donoOriginal: !!u.dono });
+    if (u) {
+      var ident = identidadeSala(u.codigo);
+      var escolhasVolta = (ident && ident.escolhas) || u.escolhas ||
+        [(ident && ident.escolha) || u.escolha];
+      conectarSala(u.codigo, false, escolhasVolta[0], null, { escolhas: escolhasVolta });
+    }
   }
   else if (acao === "comecar-rodada") {
     if (ui._aguardando) return;
@@ -1849,7 +1769,12 @@ document.addEventListener("click", function (ev) {
     alvo.textContent = "Aguarde…";
     setTimeout(function () { ui._aguardando = false; }, 1200);
     novaRodada(ui.categoriaSel);
-    if (ui.modo === "sala") { enviarPrivados(); transmitirEstado(); }
+    if (ui.modo === "sala") {
+      var rodadaEvento = rodadaPublica();
+      var jogadoresEvento = JSON.parse(JSON.stringify(ui.jogadores));
+      ui.rodada = null; ui.fase = null; /* aplicar o evento monta a rodada da sala */
+      despacharAcao({ tipo: "comecar-rodada", rodada: rodadaEvento, jogadores: jogadoresEvento });
+    }
     render();
   }
   else if (acao === "esqueceu") {
@@ -1893,13 +1818,15 @@ document.addEventListener("click", function (ev) {
   else if (acao === "ir-discussao") {
     var proximo = proximoDaOrdem();
     if (proximo) {
-      /* ordem definida pelo adm: comeca a proxima pessoa, sem escolher */
-      ui.rodada.comecaId = proximo;
-      ui.ultimoComecaId = proximo;
-      ui.fase = "discussao";
-      if (ui.modo === "sala") transmitirEstado();
-      render();
-      mostrarQuemComeca();
+      /* ordem definida: comeca a proxima pessoa, sem escolher */
+      if (ui.modo === "sala") despacharAcao({ tipo: "etapa", deFase: "revelar", paraFase: "discussao", comecaId: proximo });
+      else {
+        ui.rodada.comecaId = proximo;
+        ui.ultimoComecaId = proximo;
+        ui.fase = "discussao";
+        render();
+        mostrarQuemComeca();
+      }
       return;
     }
     document.getElementById("modal").innerHTML =
@@ -1911,19 +1838,20 @@ document.addEventListener("click", function (ev) {
       }).join("") + '</div></div></div>';
   }
   else if (acao === "quem-comeca") {
-    ui.rodada.comecaId = id;
-    ui.ultimoComecaId = id;
-    ui.fase = "discussao";
     fecharModal();
-    if (ui.modo === "sala") transmitirEstado();
-    render();
-    mostrarQuemComeca();
+    if (ui.modo === "sala") despacharAcao({ tipo: "etapa", deFase: "revelar", paraFase: "discussao", comecaId: id });
+    else {
+      ui.rodada.comecaId = id;
+      ui.ultimoComecaId = id;
+      ui.fase = "discussao";
+      render();
+      mostrarQuemComeca();
+    }
   }
   else if (acao === "ir-votacao") {
-    ui.fase = "votacao";
     ui.votoSelecionado = null;
-    if (ui.modo === "sala") transmitirEstado();
-    render();
+    if (ui.modo === "sala") despacharAcao({ tipo: "etapa", deFase: "discussao", paraFase: "votacao" });
+    else { ui.fase = "votacao"; render(); }
   }
   else if (acao === "voto-solo") { ui.votoSelecionado = id; render(); }
   else if (acao === "confirmar-voto-solo") {
@@ -1933,18 +1861,17 @@ document.addEventListener("click", function (ev) {
     render();
   }
   else if (acao === "perspectiva") {
-    ui.perspectiva = id; ui.revelado = false; render();
-    if (ui.fase === "discussao" && ui.rodada && ui.rodada.comecaId) mostrarQuemComeca();
+    ui.perspectiva = id; ui.revelado = false; derivarPrivado(); render();
+    if (ui.modo === "teste" && ui.fase === "discussao" && ui.rodada && ui.rodada.comecaId) mostrarQuemComeca();
   }
   else if (acao === "voto-sala") {
     if (ui.votandoPor) {
       if (id !== ui.votandoPor) {
         var porId = ui.votandoPor;
-        ui.rodada.votos[porId] = id;
         ui.votandoPor = null;
-        if (ui.modo === "sala" && souAnfitriao()) transmitirEstado();
-        else if (ui.modo === "sala") { aguardarServidor("Registrando o voto…"); publicarAcaoConvidado({ tipo: "votar-por", de: ui.sala.meuId, por: porId, alvo: id }); }
-        encerrarVotacao();
+        if (ui.modo === "sala") despacharAcao({ tipo: "votar-por", por: porId, alvo: id });
+        else ui.rodada.votos[porId] = id;
+        if (ui.fase === "votacao") encerrarVotacao();
         render();
       }
     } else if (ui.modo === "teste") {
@@ -1957,17 +1884,9 @@ document.addEventListener("click", function (ev) {
         } else ui.perspectiva = faltam[0].id;
         render();
       }
-    } else if (souAnfitriao()) {
-      if (id !== ui.sala.meuId) {
-        ui.rodada.votos[ui.sala.meuId] = id;
-        if (Object.keys(ui.rodada.votos).length >= participantesRodada().length) apurarVotos();
-        transmitirEstado();
-        render();
-      }
-    } else {
-      ui.rodada.votos[ui.sala.meuId] = id;
+    } else if (!estouAguardando() && id !== idEfetivo()) {
       ui._meuVoto = id;
-      aguardarServidor("Registrando seu voto…"); publicarAcaoConvidado({ tipo: "votar", de: ui.sala.meuId, alvo: id });
+      despacharAcao({ tipo: "votar", de: idEfetivo(), alvo: id });
       render();
     }
   }
@@ -1975,27 +1894,19 @@ document.addEventListener("click", function (ev) {
     var input = document.getElementById("palpite");
     var texto = input ? input.value.trim() : "";
     if (!texto) { toast("Escreva uma palavra pra chutar."); return; }
-    if (ui.modo === "solo" || souAnfitriao()) {
-      ui.rodada.palpite = texto;
-      finalizarRodada();
-      if (ui.modo === "sala") transmitirEstado();
+    if (ui.modo === "sala") {
+      despacharAcao({ tipo: "palpite", de: idEfetivo(), texto: texto });
       render();
     } else {
-      publicar(topicoSala(ui.sala.codigo) + "/acao", { tipo: "palpite", de: ui.sala.meuId, texto: texto });
-      toast("Palpite enviado!");
-      alvo.disabled = true;
+      ui.rodada.palpite = texto;
+      finalizarRodada();
+      render();
     }
   }
   else if (acao === "nova-rodada") {
     ui.categoriaSel = null;
-    ui.tela = "categoria";
-    if (ui.modo === "sala") {
-      /* avisa a turma que volta pro lobby enquanto escolhe a categoria */
-      var rodadaGuardada = ui.rodada;
-      ui.rodada = null; ui.fase = null;
-      transmitirEstado();
-      ui.rodada = rodadaGuardada;
-    }
+    if (ui.modo === "sala") despacharAcao({ tipo: "voltar-lobby" });
+    ui.tela = "categoria"; /* eu escolho; a turma espera no lobby */
     render();
   }
   else if (acao === "encerrar") {
@@ -2003,8 +1914,8 @@ document.addEventListener("click", function (ev) {
       ui.rodada = null; ui.fase = null; ui.tela = "lobby";
       render();
     } else if (ui.modo === "sala") {
-      ui.rodada = null; ui.fase = null; ui.tela = "lobby";
-      transmitirEstado();
+      despacharAcao({ tipo: "voltar-lobby" });
+      ui.tela = "lobby";
       render();
     } else {
       ui.tela = "home"; ui.modo = null; ui.rodada = null; ui.fase = null;
@@ -2032,6 +1943,13 @@ document.addEventListener("click", function (ev) {
     }
     if (codigo.length !== 3) { toast("Digite o código de 3 letras da sala."); return; }
     ui.entradaCodigo = codigo;
+    /* celular que ja escolheu avatar nesta sala entra direto, sem seletor */
+    var ident = identidadeSala(codigo);
+    if (ident && (ident.escolhas || ident.escolha)) {
+      var escolhasIdent = ident.escolhas || [ident.escolha];
+      conectarSala(codigo, false, escolhasIdent[0], null, { escolhas: escolhasIdent });
+      return;
+    }
     /* busca quem ja esta na sala pra deixar os escolhidos inativos */
     aguardarServidor("Procurando a sala…");
     var achou = false;
@@ -2040,6 +1958,24 @@ document.addEventListener("click", function (ev) {
       if (achou) return; achou = true;
       pararAguardar();
       try { temp.end(true); } catch (e) {}
+      if (codigo === "ZZZ") {
+        /* sala teste em dois celulares reais: cada celular cria DOIS usuarios */
+        toast("Escolha o primeiro usuário deste celular.", 4000);
+        abrirSeletor({
+          ocupados: ocupados, online: true,
+          aoConfirmar: function (primeira) {
+            toast("Agora escolha o segundo usuário deste celular.", 4000);
+            abrirSeletor({
+              ocupados: ocupados.concat([{ personagem: primeira.personagem, cor: primeira.cor }]),
+              online: true,
+              aoConfirmar: function (segunda) {
+                conectarSala(codigo, false, primeira, null, { escolhas: [primeira, segunda] });
+              }
+            });
+          }
+        });
+        return;
+      }
       abrirSeletor({
         ocupados: ocupados, online: true,
         aoConfirmar: function (escolha) { conectarSala(codigo, false, escolha); }
@@ -2056,7 +1992,7 @@ document.addEventListener("click", function (ev) {
     setTimeout(function () { abrirCom([]); }, 3000);
   }
   else if (acao === "ver-palavra") {
-    var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : ui.sala.privado;
+    var priv = ui.modo === "teste" ? segredoDe(ui.perspectiva) : derivarPrivado();
     ui.revelado = true;
     document.getElementById("modal").innerHTML =
       '<div class="modal-fundo modal-centro" data-action="fechar-modal"><div class="modal-caixa"><h3>Seu segredo</h3>' +
@@ -2075,12 +2011,11 @@ document.addEventListener("click", function (ev) {
   else if (acao === "votar-por") { ui.votandoPor = id; fecharModal(); render(); }
   else if (acao === "voto-por-ela") {
     var partes = id.split(":");
-    ui.rodada.votos[partes[0]] = partes[1];
-    if (ui.modo === "sala") transmitirEstado();
-    encerrarVotacao();
+    if (ui.modo === "sala") despacharAcao({ tipo: "votar-por", por: partes[0], alvo: partes[1] });
+    else ui.rodada.votos[partes[0]] = partes[1];
+    if (ui.fase === "votacao") encerrarVotacao();
   }
   else if (acao === "abrir-ordem") {
-    if (!souAnfitriao()) return;
     ui.ordemRascunho = (ordemComecaNormalizada() || ui.jogadores.map(function (j) { return j.id; })).slice();
     ui.tela = "ordem-comeca";
     render();
@@ -2096,11 +2031,11 @@ document.addEventListener("click", function (ev) {
     }
   }
   else if (acao === "ordem-confirmar") {
-    if (!souAnfitriao()) return;
-    ui.ordemComeca = (ui.ordemRascunho || []).slice();
+    var novaOrdem = (ui.ordemRascunho || []).slice();
     ui.ordemRascunho = null;
     ui.tela = "lobby";
-    if (ui.modo === "sala") transmitirEstado();
+    if (ui.modo === "sala") despacharAcao({ tipo: "ordem", ordemComeca: novaOrdem });
+    else ui.ordemComeca = novaOrdem;
     toast("Ordem de quem começa salva.");
     render();
   }
@@ -2132,7 +2067,7 @@ if (window.requestIdleCallback) requestIdleCallback(function () {
   render();
 })();
 
-window.__impostor = { ui: ui, PERSONAGENS: PERSONAGENS, CORES: CORES, CATEGORIAS: CATEGORIAS, VERSAO_ATUAL: VERSAO_ATUAL, receberAcao: receberAcao, transmitirEstado: transmitirEstado, render: render, sairSala: sairSala, verificarMigracao: verificarMigracao };
+window.__impostor = { ui: ui, PERSONAGENS: PERSONAGENS, CORES: CORES, CATEGORIAS: CATEGORIAS, VERSAO_ATUAL: VERSAO_ATUAL, receberAcao: receberAcao, aplicarAcao: aplicarAcao, despacharAcao: despacharAcao, transmitirEstado: transmitirEstado, render: render, sairSala: sairSala, verificarMigracao: verificarMigracao, verificarPresenca: verificarPresenca, idCelular: idCelular };
 
 // Verifica se ha versao nova ao abrir e recarrega sozinho.
 (function verificarAtualizacao() {
