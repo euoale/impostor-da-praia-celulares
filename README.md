@@ -111,3 +111,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v90** — estatisticas em colunas, placar lado a lado, titulos fixos, frases embaixo.
 - **v91** — frase dentro do quadro do segredo.
 - **v92** — placas direcionais de madeira em todas as telas.
+- **v93** — chinelos de praia pequenos substituem placas/pranchas.

@@ -448,3 +448,19 @@ html,body{background:#bfeef2}
 @keyframes frase-acende-vermelho{0%,10%,16%,100%{color:#fff8ec;text-shadow:none}12%,14%{color:#fff;text-shadow:0 0 6px #ffb3a0,0 0 16px #ff7b57,0 0 30px #e83e1f}}
 @keyframes frase-acende-azul{0%,10%,16%,100%{color:#fff8ec;text-shadow:none}12%,14%{color:#fff;text-shadow:0 0 6px #bff3ff,0 0 16px #19c2d6,0 0 30px #087f96}}
 .home-botoes .btn[data-action="voltar-sala"] span{color:#5a3a22}
+/* chinelos de praia */
+.home-botoes::before{display:none}
+.btn,.btn-claro,.btn[data-action="modo-solo"],.btn-azul{width:min(280px,74%);padding:15px 52px 15px 24px;font-size:17px;clip-path:none;border-radius:52% 48% 50% 50%/78% 82% 72% 68%;background:radial-gradient(ellipse at 35% 25%,#f2a08e,#d96a5a 60%,#c25447);filter:drop-shadow(0 7px 9px rgba(90,50,20,.35))}
+.btn::after{display:block;content:'';position:absolute;right:16px;top:50%;width:30px;height:30px;transform:translateY(-50%) rotate(45deg);border-top:6px solid #f7e8c8;border-right:6px solid #f7e8c8;border-radius:8px;pointer-events:none}
+.btn-claro,.btn[data-action="modo-solo"],.btn-azul{background:radial-gradient(ellipse at 65% 25%,#6fd3de,#2ea8b8 60%,#23909f);padding:15px 24px 15px 52px;border-radius:48% 52% 50% 50%/82% 78% 68% 72%}
+.btn-claro::after,.btn[data-action="modo-solo"]::after,.btn-azul::after{right:auto;left:16px;transform:translateY(-50%) rotate(-135deg)}
+.btn-pequeno{width:min(220px,64%);padding:11px 40px 11px 18px;font-size:14px;background:radial-gradient(ellipse at 65% 25%,#f7ecd2,#e8d3ac 65%,#d9bd8a);color:#5a3a22}
+.btn-pequeno::after{width:22px;height:22px;border-top-color:#c98a4b;border-right-color:#c98a4b}
+.home-botoes .btn[data-action="voltar-sala"]{width:min(240px,66%);background:radial-gradient(ellipse at 35% 25%,#f7ecd2,#e8d3ac 65%,#d9bd8a);color:#5a3a22;padding:12px 46px 12px 20px;font-size:15px}
+.home-botoes .btn[data-action="voltar-sala"]::after{border-top-color:#e07a4f;border-right-color:#e07a4f}
+.cancelar-frase{background:radial-gradient(ellipse at 50% 25%,#f7ecd2,#e8d3ac);clip-path:none;border-radius:52% 48% 50% 50%/78% 82% 72% 68%;padding:11px 30px}
+.rodape-acoes.rodape-frases .btn{background:radial-gradient(ellipse at 35% 25%,#f2a08e,#d96a5a 60%,#c25447);padding:11px 40px 11px 16px}
+.rodape-acoes.rodape-frases .btn:last-child{background:radial-gradient(ellipse at 65% 25%,#f7ecd2,#e8d3ac 65%,#d9bd8a);color:#5a3a22}
+.btn,.btn-claro,.btn[data-action="modo-solo"],.btn-azul{border-radius:50%/50%;width:min(260px,70%)}
+.btn::after{width:24px;height:24px;right:20px}
+.btn-claro::after,.btn[data-action="modo-solo"]::after,.btn-azul::after{left:20px}
