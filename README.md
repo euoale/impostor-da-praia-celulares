@@ -113,3 +113,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v92** — placas direcionais de madeira em todas as telas.
 - **v93** — chinelos de praia pequenos substituem placas/pranchas.
 - **v94** — chinelos anatomicos com tira em Y.
+- **v95** — comandos com conchas do pacote aprovado.

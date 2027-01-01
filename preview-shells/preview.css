@@ -1,0 +1,23 @@
+/* Preview-only skin; never deployed. */
+button.preview-acao{width:max-content!important;max-width:100%!important;min-height:44px!important;margin-left:auto!important;margin-right:auto!important;box-shadow:none!important;filter:none!important;border:none!important;border-radius:0!important;background:transparent!important;clip-path:none!important;text-decoration:none!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;padding:4px 8px!important;line-height:1.2!important;font-size:17px!important;font-weight:800!important;color:#0b5a63!important;white-space:normal!important;flex:0 0 auto!important}
+button.preview-acao::after,button.preview-acao::before{display:none!important;content:none!important}
+button.preview-acao > img.preview-icone{width:32px;height:32px;object-fit:contain;flex:none;pointer-events:none}
+button.preview-acao > .preview-texto{color:#0b5a63;max-width:100%;text-decoration:none}
+button.preview-acao.preview-secundaria{font-size:13px!important;font-weight:650!important;color:#59655f!important;gap:6px!important}
+button.preview-secundaria > span.preview-texto{color:#59655f!important}
+button.preview-secundaria > img.preview-icone{width:22px;height:22px}
+button.preview-acao:disabled{opacity:.42!important}
+button.preview-acao.voltar{width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;gap:2px!important;font-size:15px!important;margin:0!important}
+button.preview-acao.voltar > img.preview-icone{width:21px;height:21px}
+button.preview-acao.carta-segredo{min-height:0!important;flex-direction:column!important;gap:6px!important;padding:8px!important;width:min(100%,340px)!important}
+button.preview-acao.carta-segredo .interrogacao{font-size:46px;color:#0b5a63;text-shadow:none}
+button.preview-acao.carta-segredo .palavra{font-size:30px;color:#0b5a63}
+button.preview-acao.carta-segredo.impostor .palavra{color:#a63f35}
+button.preview-acao.carta-segredo .toque{color:#0b5a63;display:flex;align-items:center;gap:8px;font-size:15px}
+button.preview-acao.carta-segredo .toque img{width:32px;height:32px;object-fit:contain}
+.rodape-acoes.rodape-frases button.preview-acao{max-width:60%!important}
+.rodape-acoes.rodape-frases button.preview-secundaria{max-width:40%!important}
+.home-botoes .preview-acao{margin-top:0!important}
+.home-botoes .preview-acao[data-action="como-jogar"]{font-size:14px!important}
+@keyframes frase-acende-vermelho{0%,10%,16%,100%{color:#0b5a63;text-shadow:none}12%,14%{color:#a74131;text-shadow:0 0 6px #ffb3a0,0 0 16px #ff7b57,0 0 30px #e83e1f}}
+@keyframes frase-acende-azul{0%,10%,16%,100%{color:#0b5a63;text-shadow:none}12%,14%{color:#0b5a63;text-shadow:0 0 6px #bff3ff,0 0 16px #19c2d6,0 0 30px #087f96}}
