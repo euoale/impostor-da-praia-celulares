@@ -134,3 +134,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 - **v112** — nova tela título: “Entrar numa sala” e “Criar sala” lado a lado em destaque (brilho vermelho/azul), campo do código como buraco retangular na areia embaixo do Entrar (sem rótulo, “entrar” aparece na terceira letra), “Usar um celular” e “Como jogar” menores à direita, “Voltar para a sala” em vermelho quando existe. QR Code abre a tela título com o código preenchido.
 
 - **v113** — tela título corrigida para ficar igual ao preview aprovado: posições, campo menor, secundários à direita e Voltar vermelho abaixo deles.
+- **v114** — controles da tela título ancorados pela base, abaixo dos pés dos personagens no iPhone real (área segura), campo 182×47 e secundários à direita logo abaixo.

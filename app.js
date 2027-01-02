@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 113;
+var VERSAO_ATUAL = 114;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;

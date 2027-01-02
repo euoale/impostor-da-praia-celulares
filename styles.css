@@ -546,3 +546,11 @@ body .home-secundarios button.preview-acao>img.preview-icone{width:24px;height:2
 .home-botoes .voltar-vermelho{transform:translateY(-38px);margin:0 auto}
 @media(max-height:700px){.bloco-sala{transform:translateY(-30px)}.home-secundarios{transform:none;margin-top:8px}.home-botoes .voltar-vermelho{transform:none}}
 @media(max-width:360px){.bloco-sala{grid-template-columns:172px auto;column-gap:12px}.campo-linha,.campo-areia{width:160px}}
+
+/* v114: controles da home ancorados pela base (safe-area do iPhone desloca o fundo) */
+.home-botoes{position:absolute;left:18px;right:18px;bottom:48px;margin:0;gap:4px;width:auto}
+.bloco-sala{transform:none;margin:0 auto}
+.home-secundarios{transform:none;margin-top:14px}
+.home-botoes .voltar-vermelho{transform:none;margin:0 auto}
+.home-conteudo .versao{position:absolute;left:0;right:0;bottom:24px;margin:0}
+@media(max-height:700px){.home-botoes{bottom:44px}.home-secundarios{margin-top:6px}}
