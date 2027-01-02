@@ -562,3 +562,9 @@ body .home-secundarios button[data-action="modo-solo"].preview-acao .preview-tex
 .home-conteudo .versao{color:#DFBE85}
 .campo-areia{color:#E5BA72}
 .home-botoes.com-codigo button[data-action="criar-sala"],.home-botoes.com-codigo button[data-action="modo-solo"]{opacity:.38!important;filter:grayscale(1)!important}
+
+/* v116: Digite codigo da sala; Criar sala na posicao original, reduzido para dar respiro */
+.bloco-sala{grid-template-columns:196px 112px;column-gap:40px}
+body .bloco-sala button[data-action="criar-sala"].preview-acao{font-size:14px!important;gap:7px!important;padding:4px 6px!important}
+body .bloco-sala button[data-action="criar-sala"]>img.preview-icone{width:26px!important;height:26px!important}
+@media(max-width:380px){.bloco-sala{grid-template-columns:172px auto;column-gap:12px}}

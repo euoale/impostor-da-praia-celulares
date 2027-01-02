@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 115;
+var VERSAO_ATUAL = 116;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
@@ -335,7 +335,7 @@ function telaHome() {
       '<p class="subtitulo">Descubra quem é!</p>' +
       '<div class="home-botoes' + ((ui.entradaCodigo||"").length ? " com-codigo" : "") + '">' +
         '<div class="home-principais bloco-sala">' +
-          '<button class="btn" data-action="entrar-home"><span>Entrar numa sala</span></button>' +
+          '<button class="btn" data-action="entrar-home"><span>Digite código da sala</span></button>' +
           '<button class="btn" data-action="criar-sala"><span>Criar sala</span></button>' +
           '<div class="home-codigo-linha campo-linha">' +
           '<input id="codigo-entrada" class="campo-areia" maxlength="3" aria-label="Código da sala" ' +
