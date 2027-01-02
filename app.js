@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 116;
+var VERSAO_ATUAL = 117;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
@@ -316,9 +316,15 @@ function render() {
   document.documentElement.style.backgroundColor = corTopo;
 }
 
+function salaTeste(codigo) { return codigo === "XXX" || codigo === "ZZZ"; }
 function ultimaSala() {
   try {
     var u = JSON.parse(localStorage.getItem("impostor-ultima-sala") || "null");
+    /* salas teste nao ficam salvas: limpa registro antigo de XXX/ZZZ ao abrir */
+    if (u && salaTeste(u.codigo)) {
+      localStorage.removeItem("impostor-ultima-sala");
+      return null;
+    }
     if (u && u.quando && Date.now() - u.quando > 24 * 60 * 60 * 1000) {
       localStorage.removeItem("impostor-ultima-sala");
       return null;
@@ -1157,7 +1163,10 @@ function conectarSala(codigo, criando, meuJogadorDados, aoEntrar, opcoes) {
   ui.ordemComeca = null; ui.ultimoComecaId = null; ui.ordemRascunho = null;
   ui.rodada = null; ui.fase = null; ui.revelado = false; ui.votandoPor = null; ui._meuVoto = null;
   guardarIdentidadeSala(codigo, escolhas.length > 1 ? { escolhas: escolhas } : { escolha: escolhas[0] });
-  try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: escolhas[0], escolhas: escolhas, quando: Date.now() })); } catch (e) {}
+  /* sala teste (XXX/ZZZ) nao grava "voltar para a sala" */
+  if (!salaTeste(codigo)) {
+    try { localStorage.setItem("impostor-ultima-sala", JSON.stringify({ codigo: codigo, escolha: escolhas[0], escolhas: escolhas, quando: Date.now() })); } catch (e) {}
+  }
   ui.jogadores = [];
   ui.tela = "lobby";
   var copia = carregarCopiaSala(codigo);

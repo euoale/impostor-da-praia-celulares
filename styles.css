@@ -568,3 +568,6 @@ body .home-secundarios button[data-action="modo-solo"].preview-acao .preview-tex
 body .bloco-sala button[data-action="criar-sala"].preview-acao{font-size:14px!important;gap:7px!important;padding:4px 6px!important}
 body .bloco-sala button[data-action="criar-sala"]>img.preview-icone{width:26px!important;height:26px!important}
 @media(max-width:380px){.bloco-sala{grid-template-columns:172px auto;column-gap:12px}}
+
+/* v117: brilhos periodicos da home dessincronizados (Digite ~10s, Criar ~20s, Todos ~40s do ciclo de 80s) */
+.home-secundarios [data-action="modo-solo"] .preview-texto{animation-delay:30s}
