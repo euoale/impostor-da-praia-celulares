@@ -529,3 +529,20 @@ body .home-secundarios button.preview-acao>img.preview-icone{width:24px;height:2
 .home-conteudo .versao{margin-top:8dvh}
 @media(max-height:700px){.home-conteudo .versao{margin-top:10px}.home-secundarios{margin-top:12px}}
 @media(max-width:360px){body .home-principais button.preview-acao{font-size:15px!important}.campo-areia{width:158px}}
+
+/* v113: home igual ao preview aprovado (posicoes do preview vermelho) */
+.home-conteudo .versao{margin-top:12px}
+.home-botoes{gap:5px;width:100%;align-items:stretch}
+.home-botoes>*{margin-left:auto;margin-right:auto}
+.bloco-sala{transform:translateY(-78px);display:grid;grid-template-columns:196px auto;justify-content:center;align-items:center;column-gap:22px;margin:6px auto 0;width:max-content;max-width:100%}
+.bloco-sala .preview-acao{font-size:17px!important;white-space:nowrap!important;width:max-content!important;max-width:none!important}
+.bloco-sala .preview-texto{white-space:nowrap!important}
+.campo-linha{grid-column:1;position:relative;display:flex;align-items:center;margin-top:2px;width:182px;padding-left:0}
+.campo-areia{width:182px;height:47px;border-radius:5px;background:linear-gradient(180deg,rgba(120,84,38,.13),rgba(120,84,38,.04) 18%,rgba(255,233,189,0) 45%,rgba(255,240,205,.05));box-shadow:inset 0 12px 12px -6px rgba(84,54,20,.30),inset 10px 0 12px -8px rgba(84,54,20,.18),inset -10px 0 12px -8px rgba(84,54,20,.18),inset 0 -10px 12px -6px rgba(255,244,210,.85),inset 0 2px 0 rgba(84,54,20,.22),0 3px 4px rgba(255,246,220,.75),0 -2px 3px rgba(120,84,38,.16);font-size:34px;font-weight:700;letter-spacing:16px;padding-left:16px;transform:perspective(300px) rotateX(14deg)}
+.entrar-palavra{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);font-size:17px!important}
+.home-secundarios{transform:translateY(-18px);display:flex;width:100%;margin:0;justify-content:flex-end;align-items:center;gap:10px}
+.home-secundarios .preview-acao{flex:0 0 auto!important;width:auto!important;min-width:0!important;margin:0!important}
+.home-secundarios .preview-icone{width:22px!important;height:22px!important}
+.home-botoes .voltar-vermelho{transform:translateY(-38px);margin:0 auto}
+@media(max-height:700px){.bloco-sala{transform:translateY(-30px)}.home-secundarios{transform:none;margin-top:8px}.home-botoes .voltar-vermelho{transform:none}}
+@media(max-width:360px){.bloco-sala{grid-template-columns:172px auto;column-gap:12px}.campo-linha,.campo-areia{width:160px}}

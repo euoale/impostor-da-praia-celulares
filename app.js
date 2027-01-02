@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 112;
+var VERSAO_ATUAL = 113;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
@@ -334,14 +334,14 @@ function telaHome() {
       '<h1 class="titulo">Impostor<br>da <span class="praia">Praia</span></h1>' +
       '<p class="subtitulo">Descubra quem é!</p>' +
       '<div class="home-botoes">' +
-        '<div class="home-principais">' +
+        '<div class="home-principais bloco-sala">' +
           '<button class="btn" data-action="entrar-home"><span>Entrar numa sala</span></button>' +
           '<button class="btn" data-action="criar-sala"><span>Criar sala</span></button>' +
-        '</div>' +
-        '<div class="home-codigo-linha">' +
+          '<div class="home-codigo-linha campo-linha">' +
           '<input id="codigo-entrada" class="campo-areia" maxlength="3" aria-label="Código da sala" ' +
             'autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(ui.entradaCodigo) + '">' +
-          '<button class="entrar-codigo preview-acao' + ((ui.entradaCodigo||"").length===3 ? "" : " oculta") + '" data-action="entrar-sala">entrar</button>' +
+          '<button class="entrar-codigo preview-acao entrar-palavra' + ((ui.entradaCodigo||"").length===3 ? "" : " oculta") + '" data-action="entrar-sala">entrar</button>' +
+          '</div>' +
         '</div>' +
         '<div class="home-secundarios">' +
           '<button class="btn" data-action="modo-solo"><span>Usar um celular</span></button>' +
