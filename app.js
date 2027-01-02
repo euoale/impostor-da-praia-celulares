@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 109;
+var VERSAO_ATUAL = 110;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
@@ -804,7 +804,7 @@ function telaJogo() {
     else if (estouAguardando()) acoes = avisoAguardando();
     else acoes = '<button class="btn" data-action="ir-votacao">Ir pra votação</button>' +
       (ui.modo === "teste" ? '' : '<button class="btn btn-claro btn-pequeno" data-action="ver-palavra">Ver a palavra de novo</button>');
-    return '<div class="tela tela-areia">' + topo("Hora de falar", null) + botaoCodigo() + barraPerspectiva() +
+    return '<div class="tela tela-areia">' + topo("Hora de falar", "voltar-home") + botaoCodigo() + barraPerspectiva() +
       '<div class="conteudo">' +
         '<p class="dica">Categoria: <strong>' + esc(r.categoria) + '</strong><br>' +
         'Cada um fala <strong>uma palavra</strong> ligada à palavra secreta. ' +
@@ -858,7 +858,7 @@ function telaRevelar() {
   var eu = meuJogador();
   var viu = r.viu || {};
   var todos = todosViram();
-  return '<div class="tela tela-areia' + (todos ? " brilha" : "") + '">' + topo("Seu segredo", null) + botaoCodigo() + barraPerspectiva() +
+  return '<div class="tela tela-areia' + (todos ? " brilha" : "") + '">' + topo("Seu segredo", "voltar-home") + botaoCodigo() + barraPerspectiva() +
     '<div class="quem-viu">' + ui.jogadores.map(function (j) {
       return '<span class="viu-chip' + (viu[j.id] ? " sim" : "") + '">' + imgAvatar(j) +
         (viu[j.id] ? '<span class="viu-check">✓</span>' : '') + '</span>';
