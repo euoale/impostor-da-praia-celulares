@@ -507,3 +507,25 @@ button.preview-acao.video-botao{margin:2px auto 10px!important}
 .video-preparando{color:#fff8e8;font-weight:800;font-size:17px;text-align:center;margin:0 24px}
 .video-preparando-trilho{width:min(78vw,340px);height:10px;border-radius:999px;background:rgba(255,248,232,.25);overflow:hidden}
 .video-preparando-barra{display:block;height:100%;background:#ff8a3d;border-radius:999px;transition:width .25s ease}
+
+/* v112: nova tela titulo */
+.home-botoes{gap:10px}
+.home-principais{display:flex;align-items:center;justify-content:center;gap:6px}
+.home-principais .btn{width:auto}
+.home-codigo-linha{display:flex;align-items:center;gap:14px;padding-left:2%}
+.campo-areia{width:182px;height:47px;flex:none;border:0;border-radius:6px;outline:none;background:rgba(214,178,116,.20);box-shadow:inset 0 7px 10px rgba(101,67,25,.38),inset 0 -3px 5px rgba(255,246,214,.85),inset 5px 0 8px rgba(101,67,25,.20),inset -5px 0 8px rgba(255,246,214,.45);color:#543a18;font-size:32px;font-weight:900;font-style:italic;letter-spacing:14px;text-align:center;text-transform:uppercase;text-shadow:0 2px 1px rgba(255,244,205,.9);transform:perspective(300px) rotateX(18deg);touch-action:manipulation}
+.entrar-codigo{background:none;border:0;color:#0b5a63;font-size:19px;font-weight:800;padding:10px 6px;min-height:44px}
+.entrar-codigo.oculta{visibility:hidden}
+.home-secundarios{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:26px}
+.home-secundarios .btn{width:auto}
+.home-botoes .voltar-vermelho{margin:2px auto 0}
+.home-botoes .voltar-vermelho .preview-texto{color:#c0392b!important}
+body .home-principais button.preview-acao{font-size:17px!important}
+body .home-secundarios button.preview-acao{font-size:14px!important;color:#59655f!important}
+body .home-secundarios button.preview-acao .preview-texto{color:#59655f!important}
+body .home-secundarios button.preview-acao>img.preview-icone{width:24px;height:24px}
+.home-principais [data-action="entrar-home"] .preview-texto{animation:frase-acende-vermelho 80s ease-in-out infinite}
+.home-principais [data-action="criar-sala"] .preview-texto{animation:frase-acende-azul 80s ease-in-out infinite;animation-delay:10s}
+.home-conteudo .versao{margin-top:8dvh}
+@media(max-height:700px){.home-conteudo .versao{margin-top:10px}.home-secundarios{margin-top:12px}}
+@media(max-width:360px){body .home-principais button.preview-acao{font-size:15px!important}.campo-areia{width:158px}}

@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 111;
+var VERSAO_ATUAL = 112;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
@@ -334,10 +334,20 @@ function telaHome() {
       '<h1 class="titulo">Impostor<br>da <span class="praia">Praia</span></h1>' +
       '<p class="subtitulo">Descubra quem é!</p>' +
       '<div class="home-botoes">' +
-        '<button class="btn" data-action="modo-sala"><span>Vários celulares</span></button>' +
-        '<button class="btn btn-azul" data-action="modo-solo"><span>Um celular</span></button>' +
-        (ultimaSala() ? '<button class="btn" data-action="voltar-sala"><span>Voltar para a sala ' + esc(ultimaSala().codigo) + '</span></button>' : '') +
-        '<button class="como-jogar-link" data-action="como-jogar">Como jogar</button>' +
+        '<div class="home-principais">' +
+          '<button class="btn" data-action="entrar-home"><span>Entrar numa sala</span></button>' +
+          '<button class="btn" data-action="criar-sala"><span>Criar sala</span></button>' +
+        '</div>' +
+        '<div class="home-codigo-linha">' +
+          '<input id="codigo-entrada" class="campo-areia" maxlength="3" aria-label="Código da sala" ' +
+            'autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(ui.entradaCodigo) + '">' +
+          '<button class="entrar-codigo preview-acao' + ((ui.entradaCodigo||"").length===3 ? "" : " oculta") + '" data-action="entrar-sala">entrar</button>' +
+        '</div>' +
+        '<div class="home-secundarios">' +
+          '<button class="btn" data-action="modo-solo"><span>Usar um celular</span></button>' +
+          '<button class="como-jogar-link" data-action="como-jogar">Como jogar</button>' +
+        '</div>' +
+        (ultimaSala() ? '<button class="btn voltar-vermelho" data-action="voltar-sala"><span>Voltar para a sala ' + esc(ultimaSala().codigo) + '</span></button>' : '') +
       '</div>' +
       '<div class="versao">Impostor da Praia · versão ' + VERSAO_ATUAL + '</div>' +
     '</div></div>';
@@ -1689,6 +1699,19 @@ function tocarSegredo() {
     render();
 }
 
+document.addEventListener("input", function (ev) {
+  if (ev.target && ev.target.id === "codigo-entrada") {
+    var v = ev.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+    ev.target.value = v; ui.entradaCodigo = v;
+    var b = document.querySelector(".entrar-codigo");
+    if (b) b.classList.toggle("oculta", v.length !== 3);
+  }
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.target && ev.target.id === "codigo-entrada" && ev.key === "Enter") {
+    var b = document.querySelector('[data-action="entrar-sala"]'); if (b) b.click();
+  }
+});
 document.addEventListener("click", function (ev) {
   var alvo = ev.target.closest("[data-action]");
   if (!alvo) {
@@ -1702,7 +1725,7 @@ document.addEventListener("click", function (ev) {
   var id = alvo.getAttribute("data-id");
 
   if (acao === "modo-solo") iniciarSolo();
-  else if (acao === "modo-sala") { ui.tela = "sala-entrada"; render(); }
+  else if (acao === "modo-sala" || acao === "entrar-home") { var _c=document.getElementById("codigo-entrada"); if(_c){_c.focus();} }
   else if (acao === "como-jogar") abrirComoJogar();
   else if (acao === "ver-video") abrirVideo();
   else if (acao === "fechar-video") fecharVideo();
@@ -2062,7 +2085,7 @@ if (window.requestIdleCallback) requestIdleCallback(function () {
   var m = location.hash.match(/sala=([A-Za-z]{3})/);
   if (m) {
     ui.entradaCodigo = m[1].toUpperCase();
-    ui.tela = "sala-entrada";
+    ui.tela = "home";
   }
   render();
 })();
