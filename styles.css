@@ -554,3 +554,11 @@ body .home-secundarios button.preview-acao>img.preview-icone{width:24px;height:2
 .home-botoes .voltar-vermelho{transform:none;margin:0 auto}
 .home-conteudo .versao{position:absolute;left:0;right:0;bottom:24px;margin:0}
 @media(max-height:700px){.home-botoes{bottom:44px}.home-secundarios{margin-top:6px}}
+
+/* v115: Todos num celular a esquerda, cores aprovadas, aparencia desabilitada com letra no campo */
+.home-secundarios{justify-content:space-between}
+body .home-secundarios button[data-action="modo-solo"].preview-acao{color:#7aa79d!important}
+body .home-secundarios button[data-action="modo-solo"].preview-acao .preview-texto{color:#7aa79d!important}
+.home-conteudo .versao{color:#DFBE85}
+.campo-areia{color:#E5BA72}
+.home-botoes.com-codigo button[data-action="criar-sala"],.home-botoes.com-codigo button[data-action="modo-solo"]{opacity:.38!important;filter:grayscale(1)!important}

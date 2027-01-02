@@ -135,3 +135,4 @@ A turma da praia (Alê esportista, Edu arara, Jorge torcedor, Valentina baby, So
 
 - **v113** — tela título corrigida para ficar igual ao preview aprovado: posições, campo menor, secundários à direita e Voltar vermelho abaixo deles.
 - **v114** — controles da tela título ancorados pela base, abaixo dos pés dos personagens no iPhone real (área segura), campo 182×47 e secundários à direita logo abaixo.
+- **v115** — “Todos num celular” em tom mais claro (#7aa79d) alinhado à esquerda, “Como jogar” à direita, texto da versão em #DFBE85 e letras do código da sala em #E5BA72 (nível 2). Com alguma letra no campo, “Criar sala” e “Todos num celular” ficam com aparência de desabilitados (opacidade 0,38, cinza), mas continuam clicáveis e funcionando normalmente.

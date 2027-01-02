@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 114;
+var VERSAO_ATUAL = 115;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
@@ -333,7 +333,7 @@ function telaHome() {
     '<div class="home-conteudo">' +
       '<h1 class="titulo">Impostor<br>da <span class="praia">Praia</span></h1>' +
       '<p class="subtitulo">Descubra quem é!</p>' +
-      '<div class="home-botoes">' +
+      '<div class="home-botoes' + ((ui.entradaCodigo||"").length ? " com-codigo" : "") + '">' +
         '<div class="home-principais bloco-sala">' +
           '<button class="btn" data-action="entrar-home"><span>Entrar numa sala</span></button>' +
           '<button class="btn" data-action="criar-sala"><span>Criar sala</span></button>' +
@@ -344,7 +344,7 @@ function telaHome() {
           '</div>' +
         '</div>' +
         '<div class="home-secundarios">' +
-          '<button class="btn" data-action="modo-solo"><span>Usar um celular</span></button>' +
+          '<button class="btn" data-action="modo-solo"><span>Todos num celular</span></button>' +
           '<button class="como-jogar-link" data-action="como-jogar">Como jogar</button>' +
         '</div>' +
         (ultimaSala() ? '<button class="btn voltar-vermelho" data-action="voltar-sala"><span>Voltar para a sala ' + esc(ultimaSala().codigo) + '</span></button>' : '') +
@@ -1705,6 +1705,8 @@ document.addEventListener("input", function (ev) {
     ev.target.value = v; ui.entradaCodigo = v;
     var b = document.querySelector(".entrar-codigo");
     if (b) b.classList.toggle("oculta", v.length !== 3);
+    var hb = document.querySelector(".home-botoes");
+    if (hb) hb.classList.toggle("com-codigo", v.length > 0);
   }
 });
 document.addEventListener("keydown", function (ev) {
