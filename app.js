@@ -1,5 +1,5 @@
 "use strict";
-var VERSAO_ATUAL = 110;
+var VERSAO_ATUAL = 111;
 var PROTO = 2; /* v109: sala sem comandante (protocolo de eventos da sala) */
 var MIN_JOGADORES = 3;
 var MAX_JOGADORES = 27;
@@ -840,7 +840,7 @@ function telaRevelar() {
   if (ui.modo === "solo") {
     var atual = jogadorPorId(r.ordem[ui.revelarIdx]);
     var ultimo = ui.revelarIdx >= r.ordem.length - 1;
-    return '<div class="tela tela-areia">' + topo("Segredo", null) +
+    return '<div class="tela tela-areia">' + topo("Segredo", "voltar-home") +
       '<div class="revelar-centro">' +
         (ui.rever ? '' : '<div class="progresso">' + (ui.revelarIdx + 1) + ' de ' + r.ordem.length + '</div>') +
         imgAvatar(atual, "avatar-grande") +
